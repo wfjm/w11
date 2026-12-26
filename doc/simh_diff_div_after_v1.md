@@ -5,7 +5,7 @@
 The state of the N and Z condition codes is specified as unspecified for
 the `DIV` instruction when V=1 is set after a zero divide or an overflow
 condition.
-See [1979 processor handbook](http://www.bitsavers.org/pdf/dec/pdp11/handbooks/PDP11_Handbook1979.pdf) on page 75.
+See [1979 processor handbook](http://www.bitsavers.org/pdf/dec/pdp11/handbooks/PDP-11_Handbook1979.pdf) on page 75.
 
 The 11/70 leaves the N and Z condition codes and the result registers in a
 state depending on the abort point in the microcode state flow. That results

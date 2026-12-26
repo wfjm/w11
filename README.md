@@ -10,16 +10,16 @@ a
 [PDP-11/70](http://www.bitsavers.org/pdf/dec/pdp11/1170/EK-KB11C-TM-001_1170procMan.pdf)
 CPU with a memory management unit, but without a floating point unit,
 a complete set of mass storage peripherals
-([RK11/RK05](http://www.bitsavers.org/pdf/dec/unibus/RK11-C_manual1971.pdf),
+([RK11/RK05](http://www.bitsavers.org/pdf/dec/unibus/RK11-C/RK11-C_manual1971.pdf),
 [RL11/RL02](http://www.bitsavers.org/pdf/dec/disc/rl01_rl02/EK-RL122-TM-001_techAug82.pdf),
-[RH70](http://www.bitsavers.org/pdf/dec/unibus/CSS-MO-F-5.2-27_RH70_Option_Description_Feb77.pdf)/[RP06](http://www.bitsavers.org/pdf/dec/disc/rp04_rp05_rp06/EK-RP056-MM-01_maint_Dec75.pdf),
+[RH70](http://www.bitsavers.org/pdf/dec/unibus/RH70/CSS-MO-F-5.2-27_RH70_Option_Description_Feb77.pdf)/[RP06](http://www.bitsavers.org/pdf/dec/disc/rp04_rp05_rp06/EK-RP056-MM-01_maint_Dec75.pdf),
 [TM11/TU10](http://www.bitsavers.org/pdf/dec/magtape/tm11/TM11_Manual.pdf))
 and a rather complete set of UNIBUS peripherals
-([DL11](http://www.bitsavers.org/pdf/dec/unibus/EK-DL11-TM-003_DL11_Asynchronous_Line_Interface_Manual_Sep75.pdf),
-[LP11](http://www.bitsavers.org/pdf/dec/unibus/LP11_UsersMan.pdf),
-[PC11](http://www.bitsavers.org/pdf/dec/unibus/PC11_Reader-Punch_Manual.pdf),
-[DZ11](http://www.bitsavers.org/pdf/dec/unibus/EK-DZ110-TM-002_DZ11_Asynchronous_Multiplexer_Technical_Manual_Oct78.pdf), and
-[DEUNA](http://www.bitsavers.org/pdf/dec/unibus/EK-DEUNA-TM-PRE_TechMan_Dec82.pdf)),
+([DL11](http://www.bitsavers.org/pdf/dec/unibus/DL11/EK-DL11-TM-003_DL11_Asynchronous_Line_Interface_Manual_Sep75.pdf),
+[LP11](http://www.bitsavers.org/pdf/dec/unibus/LP11/LP11_UsersMan.pdf),
+[PC11](http://www.bitsavers.org/pdf/dec/unibus/PC11/PC11_Reader-Punch_Manual.pdf),
+[DZ11](http://www.bitsavers.org/pdf/dec/unibus/DZ11/EK-DZ110-TM-002_DZ11_Asynchronous_Multiplexer_Technical_Manual_Oct78.pdf), and
+[DEUNA](http://www.bitsavers.org/pdf/dec/unibus/DEUNA/EK-DEUNA-TM-PRE_TechMan_Dec82.pdf)),
 and last but not least a cache and memory controllers for SRAM, PSRAM and
 SDRAM (via Xilinx MIG core).
 The design is **FPGA proven**, runs currently on Digilent

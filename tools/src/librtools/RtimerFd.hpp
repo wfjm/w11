@@ -18,6 +18,8 @@
 #ifndef included_Retro_RtimerFd
 #define included_Retro_RtimerFd 1
 
+#include <cstdint>
+
 #include <time.h>
 
 #include "Rfd.hpp"

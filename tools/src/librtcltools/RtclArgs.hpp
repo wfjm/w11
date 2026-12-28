@@ -30,6 +30,7 @@
 #include "tcl.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 #include <limits>
 #include <sstream>

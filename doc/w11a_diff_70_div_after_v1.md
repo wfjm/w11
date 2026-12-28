@@ -5,7 +5,7 @@
 The state of the N and Z condition codes is specified as unspecified for
 the `DIV` instruction when V=1 is set after a zero divide or an overflow
 condition.
-See [1979 processor handbook](http://www.bitsavers.org/pdf/dec/pdp11/handbooks/PDP11_Handbook1979.pdf) on page 75.
+See [1979 processor handbook](http://www.bitsavers.org/pdf/dec/pdp11/handbooks/PDP-11_Handbook1979.pdf) on page 75.
 
 After a `DIV` overflow, the w11 returns Z=0 and N based on the sign of the
 full 32-bit result, as can be easily determined by xor'ing of the sign

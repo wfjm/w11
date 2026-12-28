@@ -22,6 +22,7 @@
 #include "tcl.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <sstream>
 #include <vector>

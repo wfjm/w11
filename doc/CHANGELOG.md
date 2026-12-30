@@ -57,6 +57,7 @@ The full set of tests is only run for tagged releases.
       [ECO-041](ECO-041-vpush_abort_psw.md)
   - tools/bin/asm-11
     - BUGFIX: fix directly nested .if behavior
+    - BUGFIX: fix unary operator after binary operator in expressions
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

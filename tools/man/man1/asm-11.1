@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: asm-11.1 1360 2023-01-29 11:51:48Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH ASM-11 1 2023-01-27 "Retro Project" "Retro Project Manual"
+.TH ASM-11 1 2026-12-30 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 asm-11 \- simple assembler for MACRO-11 style PDP-11 code
@@ -65,7 +64,7 @@ Activated with the \fB\-\-lst\fP or \fB\-\-olst\fP options.
   .endm     end of macro
   .endr     end of .rept repeat block
   .error    raise error
-  .even     ensure word aligment
+  .even     ensure word alignment
   .include  include another source file
   .if       assembles block if condition is met
   .iff      assembles block if condition tests false
@@ -73,7 +72,7 @@ Activated with the \fB\-\-lst\fP or \fB\-\-olst\fP options.
   .iftf     assembles block regardless of condition
   .list     minimal support for cnd,me,meb
   .nlist    minimal support for cnd,me,meb
-  .macro    starts macro defintion (subset)
+  .macro    starts macro definition (subset)
   .mcall    load macro definitions
   .mdelete  delete macro definitions
   .mexit    terminate macro or .rept expansion
@@ -86,7 +85,7 @@ Activated with the \fB\-\-lst\fP or \fB\-\-olst\fP options.
   .word     store words of data
 .EE
 
-and thus restricted macro support and no psect support.
+Macro support is restricted, and there is no psect support.
 .
 .SS Differences between asm-11 and MACRO-11
 .RS 2
@@ -94,7 +93,11 @@ and thus restricted macro support and no psect support.
 .IP "-" 2
 only single \.asect supported, no \.psect support
 .IP "-"
-assembler stops with error code 'S' when '.' exceeds 160000
+assembler stops with error code 'S' when '.' is above 160000 and below 161000
+.IP "-"
+opcodes, directives, register names and \&.if conditions must be in lower case,
+macro and macro argument names are case-sensitive. Symbols and labels are
+case-insensitive
 .IP "-"
 registers must be named r0,..,r5,sp,pc
 .IP "-"
@@ -102,7 +105,7 @@ the %n notation and register expressions are not supported
 .IP "-"
 labeled assignment statements cause a 'Q' error (MACRO-11 accepts)
 .IP "-"
-the \.emt and \.trap instruction must have the trap number specified
+the emt and trap instructions must have the trap number specified
 .IP "-"
 a .macro definition must end with \.endm (\.endr not accepted)
 .IP "-"
@@ -110,13 +113,16 @@ a .rept block must end with \.endr (\.endm not accepted)
 .IP "-"
 macros: the \\ operator accepts only symbols, no expressions
 .IP "-"
+macros: <...> arguments can't be nested, use ^/.../ when the argument
+contains < or >
+.IP "-"
 a \.if dif/idn doesn't work with blank arguments
 .IP "-"
 a \.if df/ndf sees opcodes as defined (MACRO-11 doesn't)
 .IP "-"
 a \.if df/ndf sees register names as undefined (MACRO-11 doesn't)
 .IP "-"
-error codes on invail statements differ, especially 'A' and 'Q'
+error codes on invalid statements differ, especially 'A' and 'Q'
 .IP "-"
 the \.(n)list acts only on cnd, me and meb, ignores other values
 .IP "-"
@@ -167,19 +173,22 @@ The following directives will be added in future releases
 .IP "\fB\-I\fI path\fR"
 adds \fIpath\fP to the .include search path.
 The default search path is '.'  plus \fI$RETROBASE/tools/asm-11\fP if
-\fBRETROBASE\fP is defined. Each \fB\-I\fP adds \fIpath\fP after '.'.
-\fB\-I\fP can be given multiple times und must have a single path name.
+\fBRETROBASE\fP is defined. The paths are searched in the order '.', all
+\fB\-I\fP paths as given, and finally the default path.
+\fB\-I\fP can be given multiple times, each \fB\-I\fP takes exactly one path.
 .
 .\" ----------------------------------------------
 .IP "\fB\-L\fI path\fR"
 adds \fIpath\fP to the .library search path used by the \.mcall directive.
-The default search path is \fI$RETROBASE/tools/asm-11\fP if \fBRETROBASE\fP is
-defined.
-\fB\-L\fP can be given multiple times und must have a single path name.
+The default search path is \fI$RETROBASE/tools/asm-11/mlib\fP if
+\fBRETROBASE\fP is defined.
+The \fB\-L\fP paths are searched in the order given, before the default path.
+\fB\-L\fP can be given multiple times, each \fB\-L\fP takes exactly one path.
 .
 .\" ----------------------------------------------
 .IP "\fB\-E\fR"
-write .include processed code to \fIstdout\fP and stop after 1st pass.
+write the source to \fIstdout\fP, with all .include and .mcall directives
+replaced by the contents of the files, and stop after 1st pass.
 No other outputs are created, options like \fB\-\-lst\fR are ignored.
 Useful for the generation of self-contained macro files that are free
 of .include and .mcall directives and thus free of external references.
@@ -189,7 +198,8 @@ Was inspired by the -E option of gcc(1).
 .IP "\fB\-M\fR"
 write rules to \fIstdout\fP suitable for \fBmake\fP(1) describing the
 dependencies of generated .lda and .lst files from the source files.
-Outputs for .lda and .lst targets one rule per input or included file.
+For each input or included file, one rule for the .lda and one for the .lst
+target is written.
 Only useful when \fIFILE\fP is not '-'. Was inspired by the -M option of gcc(1).
 .
 .\" ----------------------------------------------
@@ -214,7 +224,7 @@ If \fIFILE\fP is '-' the output is written to \fIstdout\fP.
 .IP "\fB\-\-olda=\fIfnam\fR"
 create absolute loader output in \fBlda-11\fP(5) format and write it to
 file \fIfnam\fR.
-If \fIfnam\fP is '-' the compound output is written to \fIstdout\fP.
+If \fIfnam\fP is '-' the output is written to \fIstdout\fP.
 .
 .\" ----------------------------------------------
 .IP "\fB\-\-cof\fR"
@@ -226,7 +236,7 @@ If \fIFILE\fP is '-' the output is written to \fIstdout\fP.
 .IP "\fB\-\-ocof=\fIfnam\fR"
 create compound output in \fBcof-11\fP(5) format and write it to file \fIfnam\fR.
 If \fIfnam\fP is '-' the compound output is written to \fIstdout\fP.
-If both \fB\-\-olst=-\fP and \fB\-\-ocof=-\fP and are specified, the listing
+If both \fB\-\-olst=-\fP and \fB\-\-ocof=-\fP are specified, the listing
 output comes first, followed by the compound output.
 .
 .\" ----------------------------------------------
@@ -239,7 +249,7 @@ If \fIFILE\fP is '-' the output is written to \fIstdout\fP.
 .IP "\fB\-\-olsm=\fIfnam\fR"
 create lsmem style memory dump in \fBlsm-11\fP(5) format and write it to
 file \fIfnam\fR.
-If \fIfnam\fP is '-' the compound output is written to \fIstdout\fP.
+If \fIfnam\fP is '-' the output is written to \fIstdout\fP.
 .
 .\" ----------------------------------------------
 .IP "\fB\-list\fI opt\fR"
@@ -296,7 +306,63 @@ trace output file write.
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT
 .IP \fBRETROBASE\fP
-If defined adds an include path to the \fBasm-11\fP standard library.
+If defined, adds the default paths for .include and .mcall, see \fB\-I\fP
+and \fB\-L\fP.
+.
+.\" ------------------------------------------------------------------
+.SH ERROR CODES
+Source lines with errors are flagged with one or several single letter error
+codes, shown in the first columns of the listing. If no listing is requested,
+the lines with errors are written to \fIstderr\fP. A summary with the number of
+errors for each code is always written to \fIstderr\fP.
+The error codes are
+.RS 2
+.PD 0
+.IP "\fBA\fP" 4
+assembly error: missing or invalid argument of a directive, missing string
+delimiter, or branch target out of range. Also used when the argument of
+\&.blkb, \&.blkw, \&.rept, emt, trap, spl or mark is undefined
+.IP "\fBB\fP"
+bounding error: instruction or word data at an odd address, '.' is
+incremented by one
+.IP "\fBD\fP"
+reference to a multiply defined symbol
+.IP "\fBE\fP"
+end of input reached without \&.end while a \&.macro, \&.rept or \&.if block
+is still open
+.IP "\fBI\fP"
+invalid character, only 7 bit ASCII is accepted. The line is ignored
+.IP "\fBM\fP"
+multiple definition of a label
+.IP "\fBN\fP"
+number error: digit not allowed for the radix, e.g. an 8 in an octal number
+.IP "\fBO\fP"
+opcode error: directive not allowed in this context, e.g. \&.endc without
+\&.if or \&.end inside an open block. Also used for \&.macro without a name and
+for \&.mdelete of an unknown macro
+.IP "\fBP\fP"
+phase error: value of a label differs between pass 1 and pass 2. Also set
+by the \&.error directive
+.IP "\fBQ\fP"
+questionable syntax: unexpected, missing or surplus items in a line
+.IP "\fBR\fP"
+register expected, but something else found
+.IP "\fBS\fP"
+size error: '.' exceeds 160000, the assembly is stopped. Not checked for
+addresses of 161000 and above to support boot PROM code (asm-11 specific)
+.IP "\fBT\fP"
+truncation error: number exceeds 16 bit, value too large for the field of
+the instruction or for a byte in \&.ascii and \&.asciz, or floating point
+accumulator not in the range r0 to r3
+.IP "\fBU\fP"
+undefined symbol, or macro requested with \&.mcall not found
+.IP "\fBZ\fP"
+zero divide in an expression, the result of the division is set to 0
+.PD
+.RE
+.PP
+A line can have more than one error code, e.g. 'AU' for an unknown keyword
+argument in a macro call.
 .
 .\" ------------------------------------------------------------------
 .SH EXIT STATUS
@@ -322,23 +388,23 @@ integrating \fBasm-11\fP with other tools.
 .IP "\fBfrom ti_w11 command line\fR" 4
 The \fB-e\fP option of the \fBti_w11\fP command uses \fBasm-11\fP to compile a
 \fI.mac\fP source file and load the binary in either a
-w11 design on an FGPA or a test bench. Example
+w11 design on an FPGA or a test bench. Example
 .EX
   ti_w11 -n4d -e $RETROBASE/tools/mcode/dl11/dl11echo.mac
 .EE
 .
 .IP "\fBfrom ti_w11 command prompt\fR"
-The \fBlsasm\fP subcommand of a CPU object uses \fBasm-11\fP to compile a
+The \fBldasm\fP subcommand of a CPU object uses \fBasm-11\fP to compile a
 \fI.mac\fP source file, load the binary, and capture the listing and
 the symbol table.
 
 .EX
   cpu0 ldasm -file "test.mac" -sym sym -lst lst
-  cpu0 cp stapc $sym(...end)
+  cpu0 cp -stapc $sym(...end)
 .EE
 
-compiles \fItest.mac\fP and leaves the listing in Tcl variable \fIsym\fP and
-the symbol table in Tcl array \fIlst\fP. If the code specified a start address
+compiles \fItest.mac\fP and leaves the listing in Tcl variable \fIlst\fP and
+the symbol table in Tcl array \fIsym\fP. If the code specified a start address
 via a \fI.end\fP directive it can be accessed via \fI$sym(...end)\fP.
 
 .EX
@@ -348,7 +414,7 @@ via a \fI.end\fP directive it can be accessed via \fI$sym(...end)\fP.
 .EE
 
 compiles and loads a code snippet embedded in the Tcl script.
-Again, the symbol table in Tcl array \fIlst\fP.
+Again, the symbol table is available in Tcl array \fIsym\fP.
 This usage style is heavily used in test benches.
 The direct and easy access to the symbol table allows a very tight
 interaction between the verification code in the test bench and the

@@ -1,0 +1,34 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2026- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test Z error code (Zero divide)
+; the result of the division is 0
+;
+        .asect
+        . = 1000
+;
+        n0 = 0
+        .word   1/0             ;;!!Z 001000: 000000
+        .word   100/n0          ;;!!Z 001002: 000000
+        .word   100/n1          ;;!!Z 001004: 000000
+        .word   <3/0>+5         ;;!!Z 001006: 000005
+        .word   1/0,2/0         ;;!!Z 001010: 000000 000000
+        a = 100/n0              ;;!!Z 000000
+        .word   a               ;;!! 001014: 000000
+        mov     #4/0,r0         ;;!!Z 001016: 012700 000000
+        n1 = 0
+;
+        .if     ne,1/0          ;;!!Z
+        .word   1
+        .endc
+        .rept   1/0             ;;!!Z 000000
+        .word   2
+        .endr
+        .blkw   1/0             ;;!!Z 001022:
+        .word   377             ;;!! 001022: 000377
+;
+        .if     ne,0            ; not evaluated in dropped code
+        .word   1/0
+        .endc
+;
+        .end

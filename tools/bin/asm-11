@@ -2017,7 +2017,12 @@ sub eval_exp {
       } elsif ($bop eq '*') {               # '*': multiplication
         $v = int16($v1) * int16($v2);
       } elsif ($bop eq '/') {               # '/': division
-        $v = int(int16($v1) / int16($v2));
+        if (int16($v2) == 0) {              # zero divide: Z error, result 0
+          add_err($rl, 'Z');
+          $v = 0;
+        } else {
+          $v = int(int16($v1) / int16($v2));
+        }
       } elsif ($bop eq '&') {               # '&': bit-wise and
         $v = int($v1) & int($v2);
       } elsif ($bop eq '!') {               # '!': bit-wise or

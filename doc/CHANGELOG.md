@@ -58,6 +58,7 @@ The full set of tests is only run for tagged releases.
   - tools/bin/asm-11
     - BUGFIX: fix directly nested .if behavior
     - BUGFIX: fix unary operator after binary operator in expressions
+    - BUGFIX: division by zero now gives a 'Z' error, was a Perl abort
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

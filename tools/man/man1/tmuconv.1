@@ -1,11 +1,10 @@
 .\" -*- nroff -*-
-.\" $Id: tmuconv.1 1348 2023-01-08 13:33:01Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TMUCONV 1 2023-01-08 "Retro Project" "Retro Project Manual"
+.TH TMUCONV 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 tmuconv \- convert w11a tmu output into human readable format
@@ -17,14 +16,16 @@ tmuconv \- convert w11a tmu output into human readable format
 .I FILE
 .
 .SY tmuconv
-.B \-\-help
+.B \-help
 .YS
 .
 .\" ------------------------------------------------------------------
 .SH DESCRIPTION
 Converts the output of the \fBw11a\fR trace and monitoring unit (tmu)
-into a human readable format. If no options are given, the default
-output is \fB\-t_id\fR \fB\-t_vf\fR.
+into a human readable format. The input \fIFILE\fP is usually the file
+\fItmu_ofile\fP written by a simulation started with the \fB\-tmu\fP option of
+\fBti_w11\fP(1). If no dump or trace option is given, the default
+is \fB\-t_id\fR \fB\-t_vf\fR.
 .
 .\" ------------------------------------------------------------------
 .SH OPTIONS
@@ -39,7 +40,9 @@ dump only changes relative to previous cycle.
 .
 .\" ----------------------------------------------
 .IP "\fB\-emcancel\fR"
-show em 'cancel' cycles when \fB\-t_ib\fR active.
+show em 'cancel' cycles when \fB\-t_ib\fR is active. Only effective when
+\fB\-t_em\fR or \fB\-t_all\fR is also given, because \fB\-t_emm\fR and
+\fB\-t_vf\fR never show 'cancel' cycles.
 .
 .\" ----------------------------------------------
 .IP "\fB\-t_id\fR"
@@ -56,11 +59,14 @@ trace register updates for r0-r5 and sp (subset of \fB\-t_ru\fR).
 .\" ----------------------------------------------
 .IP "\fB\-t_em\fR"
 trace em transactions (external memory bus).
-em transactions that converted to an ib transaction are labeled 'cancel'.
-They are not shown when \fB\-t_ib\fR is active and no \fB\-emcancel\fR option
-is given. This gives the most readable output for \fB\-t_all\fR.
+em transactions that are converted to an ib transaction are labeled 'cancel'.
+The same label is used for em transactions that are aborted due to an odd
+address, an MMU abort, or an access to non-existent memory.
+Transactions labeled 'cancel' are not shown when \fB\-t_ib\fR is active and no \fB\-emcancel\fR option
+is given. This gives the most readable output for \fB\-t_all\fR,
+but also hides the aborted accesses. Use \fB\-emcancel\fR to see them.
 
-Each transaction is associated with type
+Each transaction is associated with a type
 .RS
 .RS 3
 .PD 0
@@ -85,19 +91,20 @@ addresses. This is very helpful for the detection of interrupts.
 .
 .\" ----------------------------------------------
 .IP "\fB\-t_emm\fR"
-trace only em transaction that are not type i or c and are not canceled
-(subset of  \fB\-t_em\fR).
+trace only em transactions that are not type i or c and are not canceled
+(subset of \fB\-t_em\fR).
 Useful in conjunction with \fB\-t_id\fR because the information of the
 instruction fetch read is included in the \fB\-t_id\fR output.
 
 .\" ----------------------------------------------
 .IP "\fB\-t_vf\fR"
-trace only vector fetch em transactions (subset of \fB\-t_em\fR)
+trace only vector fetch em transactions (subset of \fB\-t_em\fR).
+The associated stack pushes are not shown.
 .
 .\" ----------------------------------------------
 .IP "\fB\-t_ib\fR"
-trace ib transactions (ibus cycles). em 'cancel' transactions are not shown
-unless the \fB\-emcancel\fR option is given.
+trace ib transactions (ibus cycles). em 'cancel' transactions,
+which include aborted accesses, are not shown unless the \fB\-emcancel\fR option is given.
 .
 .\" ----------------------------------------------
 .IP "\fB\-t_flow\fR"
@@ -116,7 +123,7 @@ equivalent to \fB\-t_id\fR \fB\-t_ru06\fR \fB\-t_vf\fR \fB\-t_ib\fR
 .
 .\" ----------------------------------------------
 .IP "\fB\-t_flei\fR"
-combination of "\fB\-t_fle\fR" and "\fB\-t_fli\fR",
+combination of \fB\-t_fle\fR and \fB\-t_fli\fR,
 is equivalent to \fB\-t_id\fR \fB\-t_ru06\fR \fB\-t_emm\fR \fB\-t_ib\fR
 .
 .\" ----------------------------------------------
@@ -129,8 +136,10 @@ print full help text and exit.
 .
 .\" ------------------------------------------------------------------
 .SH TRACE OUTPUT FORMAT
-Each output line starts with the cycle number and the trace type.
-The format of the rest of the line depends on trace type.
+The output starts with one header line for each active trace type. The header
+lines start with a '#' and give the column names. All other trace lines start
+with the cycle number and the trace type.
+The format of the rest of the line depends on the trace type.
 
 \fB\-t_id\fP: the instruction decode trace gives
 .RS 2
@@ -142,7 +151,8 @@ the PSW at the beginning(!) of the instruction
 .IP "-"
 the instruction word (as loaded into the instruction register)
 .IP "-"
-the instruction in MACRO-11 syntax
+the instruction in MACRO-11 syntax, with index and immediate values shown
+as 'nnn'
 .IP "-"
 the number of cycles of the previous(!) instruction
 .PD
@@ -161,7 +171,7 @@ the number of cycles of the previous(!) instruction
 .IP "-" 2
 the byte update indicator
 .IP "-"
-the register set (0 pr 1)
+the register set (0 or 1)
 .IP "-"
 the register number (0 to 7)
 .IP "-"
@@ -177,6 +187,9 @@ the symbolic name of the register
 .RE
 .PP
 
+In the lists of stack pointer and R0-R5 values the updated register is marked
+with a '*' after the value.
+
 .EX
   cycle       b sr     data 
   71578 ru    0 07   006102 pc
@@ -188,7 +201,7 @@ the symbolic name of the register
 .RS 2
 .PD 0
 .IP "-" 2
-the access type flag (values see \fB\-t_em\fP descriprion)
+the access type flag (values see \fB\-t_em\fP description)
 .IP "-"
 the r/w flag
 .IP "-"
@@ -202,7 +215,7 @@ the data received from memory
 .IP "-"
 four flag bits 'crwh' indicating cancel, read, write, and cache-hit
 .IP "-"
-the number of extra wait cycles
+the number of cycles from request to response (1 or larger)
 .IP "-"
 in case of vector fetches and associated stack pushes some descriptive text
 .PD
@@ -239,7 +252,7 @@ the data written to bus
 .IP "-"
 the data received from bus
 .IP "-"
-the acknowledge flag
+the acknowledge flag, or the text 'no ACK, no BUSY' if no device responded
 .IP "-"
 the number of extra wait cycles
 .IP "-"
@@ -256,7 +269,7 @@ if known, the symbolic name of the register
 .EE
 
 The w11 CPU starts a cache cycle for each read or write, and cancels the
-cache request when an ibus access is detected. These transactions are usually
+cache request when an ibus access is detected. These transactions are
 suppressed when \fB\-t_ib\fP is active but are shown when \fB\-emcancel\fP
 is given, resulting in output like
 
@@ -265,10 +278,23 @@ is given, resulting in output like
    52583 ib -- w 11   177570 000001            1 (0) sdreg
 .EE
 
+\fB\-dump\fP and \fB\-cdump\fP: for each cycle a line with the cycle number
+is followed by one line per signal with name, type (b, d, or o for binary,
+decimal, or octal), and value. The value is preceded by '<=' if it
+changed relative to the previous cycle in the input file, and by '=' otherwise.
+\fB\-cdump\fP shows only the changed signals, and gives in parentheses the number
+of cycles since the last shown cycle.
+
+.EX
+cycle      514 -------------------------------- (1)
+   vm.ibmreq.re    :b <= 1
+   vm.ibsres.dout  :o <= 024777
+.EE
+
 .
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
-.IP "\fBtmuconv --t_id --t_em --t_ib tmu_ofile\fR" 4
+.IP "\fBtmuconv \-t_id \-t_em \-t_ib tmu_ofile\fR" 4
 Produces an output with all instruction decodes and external memory interface
 and ibus transactions. The execution of a 'bisb #4,4(r4)' instruction which
 accesses the output CSR of a DL11 interface will look like
@@ -277,13 +303,13 @@ accesses the output CSR of a DL11 interface will look like
    429 id           002002 000340 152764  bisb #nnn,nnn(r4)      (5)
    431 em    r 01 00002004        000004  0100 (1)
    433 em    r 11 00002006        000004  0100 (1)
-   436 ib -- rm01   177564        000200     1 (0) to.csr
-   439 ib -- wm01   177564 000204            1 (0) to.csr
+   436 ib -- rm01   177564        000200     1 (0) toa.csr
+   439 ib -- wm01   177564 000204            1 (0) toa.csr
 .EE
 
 and shows the ibus read-modify-write.
 
-.IP "\fBtmuconv --t_all tmu_ofile\fR" 4
+.IP "\fBtmuconv \-t_all tmu_ofile\fR" 4
 Like above, in addition, also all register updates are shown. The execution
 of a 'cmp (r2),(r4)+' where r2 points to the psw will look like
 
@@ -296,7 +322,7 @@ of a 'cmp (r2),(r4)+' where r2 points to the psw will look like
 
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"
-.BR ti_rri (1)
+.BR ti_w11 (1)
 
 .\" ------------------------------------------------------------------
 .SH AUTHOR

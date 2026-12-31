@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: tbfilt.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2016-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TBFILT 1 2022-05-02 "Retro Project" "Retro Project Manual"
+.TH TBFILT 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 tbfilt \- filter for and analysis of test bench log files
@@ -36,15 +35,15 @@ as a filter during test bench execution, typically in a setup like
 .EX
     tbw <test_bench> 2>&1 | tbfilt --tee=<log_file>
 .EE
-tbfilt reads the output from the test bench via \fIstdin\fP and a pipe, filters
-out the messages indicating a failure and shows them on \fIstdout\fP, and saves
+tbfilt reads the output from the test bench via \fIstdin\fP and a pipe, selects
+the messages indicating a failure and shows them on \fIstdout\fP, and saves
 the full test bench output to the file given in the \fB\-\-tee\fP option.
 In this mode tbfilt works similar to a
 .EX
     tee ... | egrep ...
 .EE
 pipeline with a very involved egrep selection expression.
-The exit status of tbfilt is 1 in case the test is considered as \fBFAIL\fPed.
+The exit status of tbfilt is 2 in case the test is considered as \fBFAIL\fPed.
 .
 .IP "-" 2
 as log file analysis tool. In this case, the test bench log files are either
@@ -54,7 +53,10 @@ If the \fB\-\-summary\fP option is specified a one-line summary for each
 test log file is displayed. The format of this summary is configurable via
 the \fB\-\-format\fP, \fB\-\-wide\fP, and \fB\-\-compact\fP options and via
 the \fBTBFILT_FORMAT\fP environment variable.
-The exit status of tbfilt is 1 in case any of the tests is considered as
+Without the \fB\-\-summary\fP option the selected lines of each file are
+displayed, preceded by a header line with the file name if there is more than
+one input file.
+The exit status of tbfilt is 2 in case any of the tests is considered as
 \fBFAIL\fPed.
 .
 .RE
@@ -72,35 +74,41 @@ indication of a \fBFAIL\fPed test:
 .IP "\fB:(assertion warning):\fR"
 .IP "\fB:(assertion error):\fR"
 .IP "\fB:(assertion failure):\fR"
+.IP "\fB:(report warning):\fR"
+.IP "\fB:(report error):\fR"
+.IP "\fB:(report failure):\fR"
 .PD
 .RE
 
-As an exception to the general rules above the following assertion messages
-are accepted:
-Assertion warnings from IEEE libraries at startup (t=0ns) are ignored. They are
-hard to avoid in complex models and generally don't indicate a real issue.
+As an exception to the general rules above the following assertion and report
+messages are accepted. They are neither counted as error nor displayed:
 .RS 2
 .PD 0
 .IP  "-" 2
-assertion warnings from IEEE libraries at startup (t=0ns). They are hard to
-avoid in complex models and in general, don't indicate a real issue. The best
-is to suppress them in \fBghdl\fP(1) with the
+some assertion warnings from IEEE libraries at startup (t=0ns), namely
+"metavalue detected" from NUMERIC_STD, "CONV_INTEGER: There is an 'U'", and
+"There is an 'U'" from std_logic_arith. They are hard to
+avoid in complex models and in general, don't indicate a real issue. All other
+IEEE library warnings are considered an indication of a failure. The best
+is to suppress the warnings at startup in \fBghdl\fP(1) with the
 option '--ieee-asserts=disable-at-0'.
 That's usually done via the \fBTBW_GHDL_OPTS\fP environment variable used
 by \fBtbw\fP(1).
 .IP  "-" 2
-assertion failure with the text 'Simulation Finished'. It is used to end
+report failure with the text 'Simulation Finished'. It is used to end
 simulations in \fBghdl\fP(1) in some test benches.
 .PD
 .RE
 
 tbfilt also expects a line in one of the formats
 .EX
-      xxx ns: DONE               -- tb'swithout clock
+      xxx ns: DONE               -- tb's without clock
     xxx.x ns    xxx: DONE        -- single clock tb's
-    xxx.x ns    xxx: DONE-xxx    -- multiclock tb's  (max taken)
+    xxx.x ns    xxx: DONE-xxx    -- multiclock tb's
 .EE
-and considers a test \fBFAIL\fPed if it is missing.
+and considers a test \fBFAIL\fPed if it is missing. A missing DONE line adds 1
+to the error count. If there are several DONE lines, the simulation time is
+taken from the last one, and the number of clock cycles is the maximum of all.
 
 In addition, lines containing
 .RS 4
@@ -109,19 +117,19 @@ In addition, lines containing
 .IP "\fBPASS\fR"
 .PD
 .RE
-will be displayed. If the \fB\-\-pcom\fP option is specified also all lines
-starting with 'C'.
+will be displayed, as well as the DONE lines. If the \fB\-\-pcom\fP option is
+specified, all lines starting with 'C' are also displayed.
 
 Finally, tbfilt checks for a line of the format
 .EX
     real xmx.xxxs   user xmx.xxxs   sys xmx.xxxs
 .EE
-and extracts the test bench execution times from this. It can be generated
+displays it, and extracts the test bench execution times from it. It can be generated
 by a \fBbash\fP(1) 'time' command when
 .EX
     export TIMEFORMAT=$'real %3lR   user %3lU   sys %3lS'
 .EE
-is set. The wrapper scripts \fB\tbrun_tbw\fP(1) or \fBtbrun_tbwrri\fP(1)
+is set. The wrapper scripts \fBtbrun_tbw\fP(1) or \fBtbrun_tbwrri\fP(1)
 are in general used to set this up correctly.
 .
 .\" ------------------------------------------------------------------
@@ -149,9 +157,10 @@ When given the input files are determined with a \fBfind\fP(1) command.
 The selection pattern \fIpatt\fR is used with a find -regex in egrep mode.
 This is functionally similar to a
 .EX
-    find -regextype egrep -regex '\fIpatt\fR' | sort | tbfilt ....
+    tbfilt .... $(find -regextype egrep -regex '\fIpatt\fR' | sort)
 .EE
-pipeline.
+command. File names given as arguments are ignored. It is an error, with an exit
+status of 1, when no files are found.
 
 When no '*' wildcard is found in \fIpatt\fR it is assumed to be a mode
 specification and the pattern is prefixed by
@@ -166,11 +175,13 @@ to select all log files of a given mode (e.g. 'bsim').
 .
 .\" -- --all -------------------------------------
 .IP \fB\-\-all\fP
-When given uses as input files all test bench files which conform the
-naming convention. Is equivalent to the option
+When given, all test bench log files which conform to the naming convention
+are used as input. Is equivalent to the option
 .EX
     --find '.*/tb_.*_[bfsorept]sim(_.*)?\\.log'
 .EE
+A \fB\-\-find\fP option and file names given as arguments are ignored. It is an
+error, with an exit status of 1, when no files are found.
 .
 .\" --------------------------------------------------------
 .SS Summary Options
@@ -184,9 +195,9 @@ The precedence is (in increasing priority):
 .RS
 .PD 0
 .IP "  -" 4
-build default ('%ec %pf %nf')
+built-in default ('%ec %pf %nf')
 .IP "  -"
-\fBTBFILT_FORMAT\fP option
+\fBTBFILT_FORMAT\fP environment variable
 .IP "  -"
 \fB\-\-wide\fP option
 .IP "  -"
@@ -213,11 +224,13 @@ piped into sort or other tools.
 .
 .\" -- --format ----------------------------------
 .IP "\fB\-\-format=\fIfmt\fR"
-Defined the format of the summary lines.
+Defines the format of the summary lines.
 The format specification \fIfmt\fR string is a sequence of conversion
 specifications of the form '%xx', which will be replaced by the respective
-values and other characters which are simply copied (usually a blank as
-delimiter).
+values. Each of them can be preceded by other characters, which are simply
+copied (usually a blank as delimiter). Text after the last conversion
+specification and a literal '%' are not supported and lead to a 'bad format'
+error.
 The supported conversion specifications are:
 .RS
 .PD 0
@@ -228,7 +241,7 @@ modification time of input file (as hh:mm:ss)
 .IP \fB%fs\fP
 modification time of input file short format (as hh:mm)
 .IP \fB%fa\fP
-age of input file in seconds, minutes, hours or days
+age of input file in seconds, minutes, hours or days ('old' from 99 days on)
 .IP \fB%tr\fP
 real (wall clock) time of test bench run
 .IP \fB%tu\fP
@@ -238,7 +251,7 @@ system time of test bench run
 .IP \fB%tc\fP
 total cpu (user+system) time of test bench run
 .IP \fB%tg\fP
-show '%tc c' if cpu time is significant, otherwise '%tr r'
+show '%tc c' if cpu time is above 40% of real time, otherwise '%tr r'
 .IP \fB%st\fP
 simulation time in ns
 .IP \fB%ss\fP
@@ -252,7 +265,7 @@ cpu time per simulation clock cycle (in usec or msec)
 .IP \fB%sm\fP
 estimate of system clock rate (in MHz)
 .IP \fB%ec\fP
-error count
+error count (includes 1 for a missing DONE line)
 .IP \fB%pf\fP
 PASS or FAIL, derived from error count
 .IP \fB%nf\fP
@@ -277,10 +290,10 @@ at least one test FAILed, test bench has FAILed
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT
 .IP "\fBTBFILT_FORMAT\fR" 4
-Defines the default summary format and overwrites the build-in default of
+Defines the default summary format and overrides the built-in default of
 "%ec %pf %nf".
 .IP "\fBTBW_GHDL_OPTS\fR"
-Used by \fBtbw\fP(1) to define additional options for \fBghld\fP-based
+Used by \fBtbw\fP(1) to define additional options for \fBghdl\fP-based
 simulations.
 Usually set to "--unbuffered --ieee-asserts=disable-at-0", see \fBtbw\fP(1)
 documentation.
@@ -303,7 +316,7 @@ To generate a compact overview of all test bench outputs use
     cd $RETROBASE
     tbfilt -all -summary -compact
 .EE
-To generate a report indicating all \fBFAIL\fPed test use
+To generate a report indicating all \fBFAIL\fPed tests use
 .EX
     cd $RETROBASE
     tbfilt -all -summary -nohead | grep FAIL

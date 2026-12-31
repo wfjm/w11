@@ -1,7 +1,6 @@
 #!/usr/bin/perl -w
-# $Id: create_disk 1256 2022-07-15 09:14:14Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
@@ -64,7 +63,7 @@ bailout("missing --typ specification") unless defined $opts{typ};
 my $typ = uc($opts{typ});
 
 $typ = "RM03" if defined $typ && $typ eq "RM02"; # RM02 is equivalent to RM03
-$typ = "RP05" if defined $typ && $typ eq "RP04"; # RM04 is equivalent to RP05
+$typ = "RP05" if defined $typ && $typ eq "RP04"; # RP04 is equivalent to RP05
 
 unless (defined $typ && exists $disktype{$typ}) {
   bailout("invalid --typ specification, use --help");
@@ -240,16 +239,16 @@ sub bailout {
 sub print_help {
   my ($ptyp) = @_;
   print "usage: create_disk [options] <file>\n";
-  print "  --typ=<type>  specified disk type, must be specified\n";
+  print "  --typ=<type>  specifies disk type, must be specified\n";
   print "  --ini=<pat>   initialization pattern, available patterns below\n";
   print "  --bad         create factory bad block table on last track\n";
   print "  --boot        write dummy boot block, print volume info and HALT\n";
-  print "  --help        print full help, with list --typ and --ini options\n";
+  print "  --help        print full help, with a list of the --typ and --ini options\n";
   return unless $ptyp;
 
   print "\n";
   print "currently supported disk types:\n";
-  print "  type #cyl #trk #sec  bps tot_sec  blocks      bytes  -bad\n";
+  print "  type #cyl #trk #sec  bps tot_sec   kByte      bytes  -bad\n";
   foreach my $typ (sort keys %disktype) {
     my $cyl = $disktype{$typ}{cyl};
     my $hd  = $disktype{$typ}{hd};
@@ -272,6 +271,6 @@ sub print_help {
   print "  dead  alternating 0xdead 0xbeaf pattern\n";
   print "  test  writes unique groups of 8 16bit words\n";
   print "\n";
-  print "For further details consults the create_disk man page.\n";
+  print "For further details consult the create_disk man page.\n";
   return;
 }

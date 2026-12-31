@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: ti_w11.1 1261 2022-07-23 16:15:03Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TI_W11 1 2022-07-08 "Retro Project" "Retro Project Manual"
+.TH TI_W11 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 ti_w11 \- Quick starter for \fBti_rri\fP with \fBw11\fP CPU designs
@@ -30,19 +29,26 @@ detail consult the \fBti_rri\fP(1) man page.
 
 \fBti_w11\fP will print the generated \fBti_rri\fP(1) command to \fIstdout\fP
 before executing it.
+
+The \fBti_w11\fP options must be given first, followed by the \fBti_rri\fP(1)
+options, which must start with '\-\-', and finally the \fBti_rri\fP(1) commands.
+A \fBti_w11\fP option given after a \fBti_rri\fP(1) option or command is not
+recognized and passed on as a command.
 .
 .\" ------------------------------------------------------------------
 .SH OPTIONS
 .SS "setup options for FPGA connections"
 .IP \fB-u\fP
 use \fB\-\-cuff\fP connect (USB via Cypress FX2)
-.IP \fB-t\fIDN\fR[,\fIopts\fP]
+.IP \fB-t\fIDN\fR[,\fIbaud\fR[,\fIopts\fR]]
 use \fB\-\-term\fP connect.
 \fID\fP specifies device name. \fIN\fP specifies
 the device number, or in the case of the character 'D' the auto-detection of a
-Digilent board with an FT2232C-based interface.
-\fIopts\fP specified the additional options a \fB\-\-term\fP can hold
-(e.g. break or xon).
+Digilent board with an FT2232HQ-based interface.
+\fIbaud\fP specifies the baud rate, default is '115k'.
+\fIopts\fP specifies additional \fB\-\-term\fP options (e.g. break, cts or
+xon) as a comma-separated list. At most two are used, further ones are ignored.
+See \fBti_rri\fP(1) for the allowed baud rates and options.
 \fID\fP is mapped as
 .RS
 .PD 0
@@ -54,15 +60,17 @@ use /dev/ttyUSB*  (* is device number \fIN\fP or 'D')
 .RE
 .
 .SS "setup options for GHDL simulation runs"
+The test bench must already be built, \fBti_w11\fP will not build it.
+.PP
 .PD 0
 .IP \fB-c7\fP
 start \fItb_w11a_c7\fP simulation (Cmod A7, default \fB-fx\fP)
 .IP \fB-b3\fP
 start \fItb_w11a_b3\fP simulation (Basys3, default \fB-fx\fP)
 .IP \fB-n4\fP
-start \fItb_w11a_n4\fP simulation (Nexys4)
+start \fItb_w11a_n4\fP simulation (Nexys4, default \fB-f1\fP)
 .IP \fB-n4d\fP
-start \fItb_w11a_n4d\fP simulation (Nexys4 DDR)
+start \fItb_w11a_n4d\fP simulation (Nexys4 DDR, default \fB-f1\fP)
 .IP \fB-ar\fP
 start \fItb_w11a_arty\fP simulation (Arty, default \fB-fx\fP)
 .IP \fB-n3\fP
@@ -72,24 +80,22 @@ start \fItb_w11a_n2\fP simulation (Nexys2, default \fB-fc\fP)
 .IP \fB-s3\fP
 start \fItb_w11a_s3\fP simulation (S3board, default \fB-f2\fP)
 .PD
-.IP \fB-bn4\fP
-start \fItb_w11a_br_n4\fP simulation (Nexys4, BRAM only)
-.PD 0
 .IP \fB-bn4d\fP
-start \fItb_w11a_br_n4d\fP simulation (Nexys4 DDR, BRAM only)
+start \fItb_w11a_br_n4d\fP simulation (Nexys4 DDR, BRAM only, default \fB-f1\fP)
+.PD 0
 .IP \fB-bar\fP
 start \fItb_w11a_br_arty\fP simulation (Arty, BRAM only, default \fB-fx\fP)
 .PD
 .IP \fB-f\fIm\fR
-select communication mode for simulation. The \fB-f\fIm\fR can be used after
-the \fB-b3\fP,...,\fB-s3\fP options to overwrite the default. Valid values
-for mode \fIm\fP are
+select communication mode for simulation. The \fB-f\fIm\fR option overrides the
+default of the board option (\fB-c7\fP, ..., \fB-bar\fP). It must be given after
+the board option, otherwise it is ignored. Valid values for mode \fIm\fP are
 .RS
 .PD 0
 .IP \fBc\fP 4
 use Cypress FX2 data path (cuff, only for -n2 and -n3)
 .IP \fBx\fP 4
-use 1st serport with hardwired xon (for -b3,-bar,-c7)
+use 1st serport with hardwired xon (only for -c7,-b3,-ar,-bar)
 .IP \fB1\fP 4
 use 1st serport
 .IP \fB1x\fP 4
@@ -97,16 +103,17 @@ use 1st serport with switched xon
 .IP \fB2\fP 4
 use 2nd serport (fusp, only for -s3,-n2,-n3)
 .IP \fB2x\fP 4
-use 2nd serport with switched xon
+use 2nd serport with switched xon (fusp, only for -s3,-n2,-n3)
 .PD
 .RE
 .IP \fB-tmu\fP
 activate in simulations the trace and monitoring unit and write a trace of
 all w11 state transitions to file \fItmu_ofile\fP that can be analysed with
-\fBtmuconv\fP(1).
+\fBtmuconv\fP(1). Ignored for FPGA connections.
 .IP \fB-ghw\fP
 activate in simulations the GHDL wave dump, will write a dump file with the
-name \fB<tb>.ghw\fR where <tb> is the filename of the test bench
+name \fB<tb>.ghw\fR where <tb> is the filename of the test bench.
+Ignored for FPGA connections.
 .PD 0
 .PD
 .
@@ -118,18 +125,20 @@ set rlink dump level to \fIn\fR (will issue a --dmpl=\fIn\fR).
 .IP \fB-tl\fIn\fR
 set rlink I/O trace level to \fIn\fR (will issue a --tiol=\fIn\fR).
 .IP "\fB-to \fIval\fP"
-set timeout for rlink and \fB-w\fP waits (default FPGA 10., sim 120.)
+set timeout in seconds for rlink and \fB-w\fP waits. The default for simulations
+is 120. for both, the default for FPGA connections is 1. for rlink and 10. for
+\fB-w\fP waits.
 .IP \fB-b\fR
 batch mode (default is to start interactive session)
 .IP \fB-w\fP
-wait till CPU halted (used with \fB-e\fP, implies \fB-b\fP)
+wait till CPU halted (only allowed with \fB-e\fP, implies \fB-b\fP)
 .IP \fB-ns\fP
 don't start w11 shell
 .IP "\fB-e \fR\fIfile\fR"
 load and execute \fIfile\fP. If the file type is '.mac' the file will
-be on the fly compiled with \fBasm-11\fP(1), for all other file types
+be compiled on the fly with \fBasm-11\fP(1), for all other file types
 it is assumed that they are in \fBlda-11\fP(5) format.
-Can be combined with \fB-w\fP wait for completion of code.
+Can be combined with \fB-w\fP to wait for completion of code.
 .IP \fB-dry\fR
 dry run, prints the commands but doesn't execute
 .
@@ -153,14 +162,15 @@ Like above, but now the USB device will be autodetected.
 The typical way to start a Nexys4 board.
 
 .IP "\fBti_w11 -n3 -e $RETROBASE/tools/mcode/dl11/dl11echo.mac\fR"
-Will start the \fItb_w11a_n3\fP test bench in \fBghdl\fP(1), on the fly
-compile the \fIdz11echo.mac\fP test program with \fBasm-11\fP(1), load
-and start it. This little test code echos console input, just abort
-with ^C if you have seen enough.
+Will start the \fItb_w11a_n3\fP test bench in \fBghdl\fP(1),
+compile the \fIdl11echo.mac\fP test program on the fly with \fBasm-11\fP(1),
+load and start it. This little test code echos console input. Use the w11 shell
+command '< \fItext\fP' at the 'cpu0>' prompt to send \fItext\fP to the console.
+Just abort with ^C if you have seen enough.
 
 .IP "\fBti_w11 -c7 -tmu -w -e $RETROBASE/tools/tcode/cpu_basics.mac\fR"
-Will start the \fItb_w11a_c7\fP test bench in \fBghdl\fP(1), on the fly
-compile the \fIcpu_basics.mac\fP test code with \fBasm-11\fP(1), load and
+Will start the \fItb_w11a_c7\fP test bench in \fBghdl\fP(1),
+compile the \fIcpu_basics.mac\fP test code on the fly with \fBasm-11\fP(1), load and
 start it, wait for CPU halted, and finally terminate. A tmu trace is written
 to file \fItmu_ofile\fP and can be analysed with \fBtmuconv\fP(1).
 .

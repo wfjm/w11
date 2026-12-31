@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: tbrun_tbw.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2016-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TBRUN_TBW 1 2016-08-21 "Retro Project" "Retro Project Manual"
+.TH TBRUN_TBW 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 tbrun_tbw \- \fBtbw\fP-based test bench starter
@@ -26,12 +25,14 @@ test benches. It will
 .RS 2
 .PD 0
 .IP "-" 2
-issue a \fBmake\fP(1) command to (re)-build \fITBENCH\fP.
+issue a \fBmake\fP(1) command to (re)build \fITBENCH\fP. For ISim models
+\fIMakefile.ise\fP is used if it exists in the current working directory.
 .IP "-"
 build a \fBtbw\fP(1) command, using \fISTIMFILE\fP if specified.
 .IP "-"
 create a shell pipe which runs tbw and handles the test bench output with
-\fBtbfilt\fP(1) to determine success or failure.
+\fBtbfilt\fP(1) to determine success or failure. The full test bench output is
+written to a log file, see section LOG FILE.
 .PD
 .RE
 .PP
@@ -41,51 +42,105 @@ create a shell pipe which runs tbw and handles the test bench output with
 Note: \fBtbrun_tbw\fP is implemented as a shell script. If options have an
 argument it is separated by white space and not by '='! So write '--ghw\ xxx'
 and not '--ghw=xxx' !
+
+All options must be given before \fITBENCH\fP. An option directly after
+\fITBENCH\fP is taken as \fISTIMFILE\fP, so 'tbrun_tbw\ tb_xxx\ --dry' will
+execute the test bench. All arguments after \fISTIMFILE\fP are ignored without
+a message.
 .
 .\" -- --dry -------------------------------------
 .IP \fB\-\-dry\fP
-dry run, prints the commands but doesn't execute
+dry run, prints the commands but doesn't execute them. \fITBENCH\fP must
+already exist, otherwise only the \fBmake\fP(1) command is printed and
+\fBtbrun_tbw\fP ends with an error.
 .
 .\" -- --nomake ----------------------------------
 .IP \fB\-\-nomake\fP
-don't execute make step (\fITBENCH\fP neither build nor updated)
+don't execute make step (\fITBENCH\fP neither built nor updated)
 .
-\" -- --norun -----------------------------------
+.\" -- --norun -----------------------------------
 .IP \fB\-\-norun\fP
 don't execute test bench (useful to only execute make step)
 .
 .\" -- --lsuf ------------------------------------
 .IP \fB\-\-lsuf\ \fIsuff\fR
-use '_\fIsuff\fR.log' as a suffix for the log file. Default is '_bsim.log'
+add '_\fIsuff\fR' to the log file name, directly before the '.log'.
+See section LOG FILE.
 .
 .\" -- --stack -----------------------------------
 .IP \fB\-\-stack\ \fInnn\fR
-use \fInnn\fP as \fBghdl\fP(1) stack size
+use \fInnn\fP as \fBghdl\fP(1) stack size. Use only for \fBghdl\fP(1) models.
 .
 .\" -- --ghw fname -------------------------------
 .IP \fB\-\-ghw\ \fIfname\fR
-write a ghw file with name '\fIfname\fP.ghw'
+write a ghw file with name '\fIfname\fP.ghw'. Use only for \fBghdl\fP(1) models.
 .
 .\" -- --tbw opts --------------------------------
 .IP \fB\-\-tbw\ \fIopts\fR
-append \fIopts\fP to the \fBtbw\fP(1) command
+append \fIopts\fP to the \fBtbw\fP(1) command. Several options must be quoted
+as one argument, like \-\-tbw\ '\-\-stop-time=1us\ \-\-disp-time'.
+.
 .\" -- --pcom ------------------------------------
 .IP \fB\-\-pcom\fR
 enables that test bench comments are passed to \fIstdout\fP.
 .
 .\" ------------------------------------------------------------------
+.SH LOG FILE
+The name of the log file is derived from \fITBENCH\fP, which includes the
+simulation engine and type for all but behavioral \fBghdl\fP(1) models.
+For behavioral models '_bsim' is added. If the \fB\-\-lsuf\fP option is given,
+\&'_\fIsuff\fP' is added after that. Some examples are
+
+.EX
+    TBENCH          default              with --lsuf foo
+    tb_xxx          tb_xxx_bsim.log      tb_xxx_bsim_foo.log
+    tb_xxx_ssim     tb_xxx_ssim.log      tb_xxx_ssim_foo.log
+    tb_xxx_XSim     tb_xxx_XSim_bsim.log tb_xxx_XSim_bsim_foo.log
+.EE
+
+If \fITBENCH\fP contains a path the log file is written to the directory of
+the test bench, otherwise to the current working directory. An already existing
+log file is overwritten.
+.
+.\" ------------------------------------------------------------------
+.SH EXIT STATUS
+If the \fBmake\fP(1) step fails, the exit status of \fBmake\fP(1) is returned,
+usually a 2, and the test bench is not executed. Otherwise the exit codes are:
+.RS
+.PD 0
+.IP \fB0\fP 3
+test bench has PASSed, or was not executed due to \fB\-\-dry\fP or
+\fB\-\-norun\fP
+.IP \fB1\fP
+run time errors, like a bad option, \fITBENCH\fP not found, etc
+.IP \fB2\fP
+test bench has FAILed
+.PD
+.RE
+.
+.\" ------------------------------------------------------------------
+.SH ENVIRONMENT
+.IP "\fBTBW_GHDL_OPTS\fR" 4
+Used by \fBtbw\fP(1) to define additional options for
+\fBghdl\fP-based simulations.
+Usually set to "--unbuffered --ieee-asserts=disable-at-0", see \fBtbw\fP(1)
+documentation.
+.
+.\" ------------------------------------------------------------------
 .SH EXAMPLES
 .IP "\fBtbrun_tbw tb_serport_uart_rx" 4
-Simplest default case, will execute in essence
+The simplest default case, will execute in essence
 .EX
    make  tb_serport_uart_rx
-   tbw tb_serport_uart_rx 2>&1 | tbfilt
+   tbw tb_serport_uart_rx 2>&1 | tbfilt --tee=tb_serport_uart_rx_bsim.log
 .EE
 The issued command is more involved, defines TIMEFORMAT, adds a bash 'time',
 and some redirects to ensure that the 'time' output ends up in the log file.
 
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"
+.BR tbrun (1),
+.BR tbrun_tbwrri (1),
 .BR tbw (1),
 .BR tbfilt (1),
 .BR ghdl (1)

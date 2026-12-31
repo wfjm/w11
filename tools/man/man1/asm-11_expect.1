@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: asm-11_expect.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2014-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2014-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH ASM-11_EXPECT 1 2018-11-03 "Retro Project" "Retro Project Manual"
+.TH ASM-11_EXPECT 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 asm-11_expect \- expect checker for asm-11 test bench
@@ -22,12 +21,13 @@ asm-11_expect \- expect checker for asm-11 test bench
 .
 .\" ------------------------------------------------------------------
 .SH DESCRIPTION
-Reads one of more \fBasm-11\fP(1) listing files and checks for unexpected
+Reads one or more \fBasm-11\fP(1) listing files and checks for unexpected
 assembly errors and tests for expected address and generated data values.
 What is expected is specified by comments, described in the
 section EXPECT COMMENTS, which are added to the asm-11 source code.
 asm-11 will copy these comments to the listing file and asm-11_expect extracts
 them and checks whether the actual assembly results match the expected ones.
+If \fIFILE\fP is '\-' the listing is read from standard input.
 .PP
 asm-11_expect produces at least a one-line summary per file like
 .PP
@@ -46,8 +46,11 @@ each error and the affected listing line, like
        in:  1 27 001042 067700 177736   add  @pa,r0  ;;!! 067700 177734
 .EE
 .PP
+The index in 'data ... mismatch' messages starts at 0, 'data 1' is therefore
+the second value.
+.PP
 The main application for asm-11_expect is to build self-checking test benches
-for \fBasm-11\fP(1).
+for \fBasm-11\fP(1), see section TEST BENCHES.
 .
 .
 .\" ------------------------------------------------------------------
@@ -56,7 +59,7 @@ The special comments which describe what to expect for an assembly line
 have the format
 .PP
 .EX
-   ;;!! [\fIetags\fP] [\fIaddr\fP:] [\fIdata\fP]...
+   ;;!! [\fIetags\fP] [\fIaddr\fP:] [\fIdata\fP]... [; \fIcomment\fP]
 .EE
 .PP
 with
@@ -64,33 +67,34 @@ with
 .PD 0
 .IP "\fBetags\fP"
 list of expected assembly error flags, given as a sequence of uppercase letters
-without white space between letters.
+without white space between letters. The letters must be in alphabetical order,
+as in the listing. For example, \fBQT\fP must not be written as \fBTQ\fP.
 .IP "\fBaddr\fP"
-expected location counter (value of '.'), given as 6 digit octal number.
+expected location counter (value of '.'), given as a 6 digit octal number.
 Note that all 6 digits must be specified, even leading zeros.
 .IP "\fBdata\fP"
-expected generated assembly output data, given as a blank-separated list
-of either 3 (for byte output) or 6 (for word output) digit octal numbers.
-Again, all 3 or 6 digits must be specified, even leading zeros.
-This is checked against the data section of the assembly listing.
-.br
-In general, this is used to check data emitted into the binary output.
-However, some assembler statements, e.g. assignments or directives like .end,
-indicate some result value in the data section, and this can of course be
-checked as well.
+expected data values, given as a blank-separated list of octal numbers.
+By convention, 3 digits are used for bytes and 6 digits for words, with leading
+zeros. Only the numerical values are compared; the number of digits is not
+checked. The values are compared with the data section of the listing line, and
+the number of values must match too. The data section holds at most 3 words or
+5 bytes. Further data is shown in continuation lines, which are not checked.
+.IP "\fBcomment\fP"
+a second ';' ends the expect comment, all text after it is ignored.
 .PD
 .PP
-All three components are optional. Error flags are always tested, if no
-\fIetags\fP are specified it is checked that no assembly error flag has
-been generated for the line. Address and data tests are only done in case
-\fIaddr\fP or \fIdata\fP components have been given.
+All components are optional. Error flags are always checked. If no
+\fIetags\fP are specified, or if a line has no expect comment, the line must not
+have an error flag. The address and the data are only checked if
+\fIaddr\fP or \fIdata\fP are given.
 .PP
-If a line starts with an expect comment it will be applied to the asm-11
-statement in the following line. Or it is simply appended to an asm-11
-statement.
+An expect comment is either appended to an asm-11 statement, or placed alone on
+the line directly before the statement. In the second case, there must be no
+blank or comment line in between, because the expect comment is always applied
+to the next listing line. An expect comment in that next line is ignored.
 .SS Comment examples
 .IP "\fB;;!! DM\fR" 4
-expect a D and a M error flag
+expect a D and an M error flag
 .IP "\fB;;!! 001020:\fR"
 expect that the current location will be 001020, data not checked
 .IP "\fB;;!! 074167 177762\fR"
@@ -102,7 +106,7 @@ section shows one word with the value 000207.
 
 .SS Some practical cases
 .EX
-   .word   65537.          ;;!! T
+   .word   65537.          ;;!! T   ; value too large
    sob     r4,s4           ;;!! A
 
    stkbot: .blkw   400     ;;!! 001000:
@@ -115,11 +119,67 @@ section shows one word with the value 000207.
 
    jsr     pc,sub          ;;!! 001006: 004767 177772
 
-   cmp = 1234              ;;!! 001234
-   c2 = inc + 67           ;;!! 005267
-   .end                    ;;!! 000001
-
+   ;;!! 012700 001234
+   mov     #1234,r0
 .EE
+.
+.SS Substitutions
+The expected result of a statement in a macro body usually depends on the macro
+arguments. Such cases are handled with substitutions, which are defined with
+.PP
+.EX
+   ;;!= \fIname\fP = \fIvalue\fP
+.EE
+.PP
+and used by writing \fB$\fP\fIname\fP in an expect comment.
+The \fIname\fP starts with a letter, followed by letters or digits.
+The \fIvalue\fP is all text up to the end of the line, a trailing comment is
+therefore not possible. It can contain any part of an expect comment, or all of
+it. The definition is either appended to a statement or placed alone on a line.
+It is valid until \fIname\fP is defined again or the end of the listing file is
+reached.
+.PP
+Only one substitution is done per expect comment. The usage of an undefined
+\fIname\fP is reported as an error.
+.PP
+The lines of the macro expansion must be in the listing, which is enabled with
+the \fB.list me\fP directive. An example is
+.PP
+.EX
+           .list   me
+           .macro  push,src
+           mov     src,\-(sp)       ;;!! $l1
+           .endm
+
+           push    r5              ;;!= l1 = 010546
+           push    10(r0)          ;;!= l1 = 016046 000010
+   t01:    push    r0              ;;!= l1 = 002006: 010046
+.EE
+.
+.SS What is not checked
+The following cases are not checked, and no message is given:
+.RS 2
+.PD 0
+.IP "-" 2
+\fIdata\fP for listing lines without an address. Assignments and the \&.end
+directive show a value in the data section, but have no address. Therefore, only
+the error flags are checked for a line like
+.EX
+   cmp = 1234              ;;!! 001234
+.EE
+.IP "-"
+lines with the listing flag \fBM\fP (macro definition), \fBR\fP
+(\&.rept definition) or \fBd\fP (dropped by a condition). Expect comments,
+substitution definitions and error flags are ignored in these lines.
+.IP "-"
+lines which are not in the listing, for example macro expansions without
+\fB.list me\fP.
+.IP "-"
+lines with three or more error flags. Neither expected nor unexpected error
+flags are reported for them.
+.PD
+.RE
+.
 
 .\" ------------------------------------------------------------------
 .SH OPTIONS
@@ -127,7 +187,7 @@ section shows one word with the value 000207.
 .\" ----------------------------------------------
 .IP "\fB\-\-tline\fR"
 Prints input lines from the listing file as they are processed. Helpful to
-debug expect comments, e.g. in conjunction with the \fB-\-tcheck\fR
+debug expect comments, e.g. in conjunction with the \fB\-\-tcheck\fR
 option.
 .
 .\" ----------------------------------------------
@@ -141,28 +201,50 @@ the content of the comment, like
    exp:  dat=060037 001000              | ;;!! 060037 001000
    exp:  dot=001006 dat=004767          | ;;!! 001006: 004767
 .EE
+Substitutions are already applied, and data is always shown with 6 digits.
+A FAIL line is added if a check failed.
 .
 .\" ----------------------------------------------
 .IP "\fB\-\-help\fR"
-print full help text and exit.
+print a short help text and exit.
 .
 .\" ------------------------------------------------------------------
 .SH EXIT STATUS
-In case of an error, the exit codes are:
+The exit codes are:
 .RS
 .PD 0
+.IP \fB0\fP 3
+all checks passed for all files
 .IP \fB1\fP 3
 run time errors, like a bad option, file not found, etc
 .IP \fB2\fP 3
-at least one expect FAILed, test bench has FAILed
+at least one check failed, the file is marked \fBFAILED\fR
 .PD
 .RE
+.
+.\" ------------------------------------------------------------------
+.SH TEST BENCHES
+The \fBasm-11\fP(1) test benches which use expect comments are located in
+.PP
+.PD 0
+.IP "\fB$RETROBASE/tools/asm-11/tests\fP" 4
+tests which must assemble without errors. The listing files have the file type
+\&.lst.
+.IP "\fB$RETROBASE/tools/asm-11/tests-err\fP"
+tests of the error response, which must assemble with the expected errors.
+The listing files have the file type \&.lsterr.
+.PD
+.PP
+In both directories, \fBmake allexp\fP creates the listing files and checks them
+with asm-11_expect.
 .
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
 .IP "\fBasm-11_expect *.lst\fR" 4
 Will check all listing files in the current directory and produce a listing
 with at least one summary line per file as described in section DESCRIPTION.
+.IP "\fBasm-11 \-\-lst test.mac; asm-11_expect \-\-tcheck test.lst\fR"
+Will assemble test.mac, check the listing file and show all expect comments.
 
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"

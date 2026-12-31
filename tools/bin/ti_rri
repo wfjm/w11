@@ -1,8 +1,7 @@
 #! /usr/bin/env tclshcpp
 # -*- tcl -*-
-# $Id: ti_rri 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2011-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2011-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
@@ -164,7 +163,7 @@ if { $opts(help) } {
   puts {  sourced. All other arguments are treated as Tcl commands and executed}
   puts {  with eval.}
   puts {}
-  puts {For further details consults the ti_rri man page.}
+  puts {For further details consult the ti_rri man page.}
   exit 0
 }
 

@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: ldadump 1189 2019-07-13 16:41:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -55,8 +54,8 @@ sub do_file {
   my $addr = 0;                             # current address
   my $ldaddr = 0;                           # block load address
   my $chksum = 0;                           # check sum
-  my $chrnum = -1;                          # char number in bock
-  my $blknum = 0;                           # char number in bock
+  my $chrnum = -1;                          # char number in block
+  my $blknum = 0;                           # char number in block
   my $bytcnt = 0;                           # byte count
   my $state  = 'chr0';
   my $cstate = 'chr0';
@@ -84,7 +83,7 @@ sub do_file {
       if ($byte == 0) {
         $state = 'cntlow';
       } else {
-        bailout("unexpected byte in 'chr1:" . sprintf('%3.3o',$byte));
+        bailout("unexpected byte in 'chr1':" . sprintf('%3.3o',$byte));
       }
 
     } elsif ($state eq 'cntlow') {          # state: cntlow ------------------

@@ -1,14 +1,13 @@
 .\"  -*- nroff -*-
-.\"  $Id: tbrun_tbwrri.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2016-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TBRUN_TBWRRI 1 2016-09-17 "Retro Project" "Retro Project Manual"
+.TH TBRUN_TBWRRI 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
-tbrun_tbw \- \fBti_rri\fP plus \fBtbw\fP-based test bench starter
+tbrun_tbwrri \- \fBti_rri\fP plus \fBtbw\fP-based test bench starter
 .\" ------------------------------------------------------------------
 .SH SYNOPSIS
 .
@@ -26,20 +25,21 @@ tbrun_tbw \- \fBti_rri\fP plus \fBtbw\fP-based test bench starter
 .RS 2
 .PD 0
 .IP "-" 2
-issue a \fBmake\fP(1) command to (re)-build \fITBENCH\fP.
+issue a \fBmake\fP(1) command to (re)build \fITBENCH\fP. Unlike in
+\fBtbrun_tbw\fP(1) \fIMakefile.ise\fP is not used for ISim models.
 .IP "-"
-build a \fBtbw\fP(1) command to start \fITBENCH\fP.
+build a \fBtbw\fP(1) command to start \fITBENCH\fP. The options
+\fB\-\-cuff\fP, \fB\-\-fusp\fP, \fB\-\-sxon\fP, \fB\-\-hxon\fP,
+\fB\-\-rlmon\fP, \fB\-\-rbmon\fP, \fB\-\-bwait\fP, and \fB\-\-swait\fP
+add a '_conf={...}' argument with test bench startup commands.
 .IP "-"
-build a \fBti_rri\fP(1) command which starts \fBtbw\fP via \fB\-\-run\fP
+build a \fBti_rri\fP(1) command which starts \fBtbw\fP via \fB\-\-run\fP.
+The options \-\-logl=3 and \-\-tout=120. are always added.
+All \fICOMMAND\fP arguments are passed on as commands, see section COMMANDS.
 .IP "-"
-create a ti_rri command list with
-.IP "  -" 4
-setup commands resulting from \fB\-\-cuff\fP, \fB\-\-fusp\fP, ...
-.IP "  -"
-all optional \fICOMMANDS\fP
-.IP "-" 2
 create a shell pipe to filter the output with \fBtbfilt\fP(1) to determine
-the success or failure.
+success or failure. The full test bench output is written to a log file, see
+section LOG FILE.
 .PD
 .RE
 .PP
@@ -49,14 +49,22 @@ the success or failure.
 Note: \fBtbrun_tbwrri\fP is implemented as a shell script. If options have an
 argument it is separated by white space and not by '='! So write '--ghw\ xxx'
 and not '--ghw=xxx' !
+
+All options must be given before \fITBENCH\fP. All arguments after \fITBENCH\fP
+are passed on to \fBti_rri\fP(1) as commands, also when they start with a '-'.
+
+Only one of the options \fB\-\-cuff\fP, \fB\-\-fusp\fP, \fB\-\-sxon\fP, and
+\fB\-\-hxon\fP can be given.
 .
 .\" -- --dry -------------------------------------
 .IP \fB\-\-dry\fP
-dry run, prints the commands but doesn't execute
+dry run, prints the commands but doesn't execute them. \fITBENCH\fP must
+already exist, otherwise only the \fBmake\fP(1) command is printed and
+\fBtbrun_tbwrri\fP ends with an error.
 .
 .\" -- --nomake ----------------------------------
 .IP \fB\-\-nomake\fP
-don't execute make step (\fITBENCH\fP neither build nor updated)
+don't execute make step (\fITBENCH\fP neither built nor updated)
 .
 .\" -- --norun -----------------------------------
 .IP \fB\-\-norun\fP
@@ -64,15 +72,16 @@ don't execute test bench (useful to only execute make step)
 .
 .\" -- --lsuf ------------------------------------
 .IP \fB\-\-lsuf\ \fIsuff\fR
-use '_\fIsuff\fR.log' as the suffix for the log file. The default is '_bsim.log'
+add '_\fIsuff\fR' to the log file name, directly before the '.log'.
+See section LOG FILE.
 .
 .\" -- --stack -----------------------------------
 .IP \fB\-\-stack\ \fInnn\fR
-use \fInnn\fP as \fBghdl\fP(1) stack size
+use \fInnn\fP as \fBghdl\fP(1) stack size. Use only for \fBghdl\fP(1) models.
 .
 .\" -- --ghw fname -------------------------------
 .IP \fB\-\-ghw\ \fIfname\fR
-write a ghw file with name '\fIfname\fP.ghw'
+write a ghw file with name '\fIfname\fP.ghw'. Use only for \fBghdl\fP(1) models.
 .
 .\" -- --tbw opts --------------------------------
 .IP \fB\-\-tbw\ \fIopts\fR
@@ -84,28 +93,30 @@ append \fIopts\fP to the \fBti_rri\fP command
 .
 .\" -- --pack plist ------------------------------
 .IP \fB\-\-pack\ \fIplist\fR
-add a '\-\-pack=\fIplist\fR' option to \fBti_rri\fP command
+add a '\-\-pack=\fIplist\fR' option to the \fBti_rri\fP command
 .
 .\" -- --cuff ------------------------------------
 .IP \fB\-\-cuff\fR
-use Cypress FX2 instead of serport, will generate appropriate 'rlc oob' commands.
+use Cypress FX2 instead of serport, will generate appropriate '.sdata' startup
+commands.
 For nexys2 and nexys3 designs.
 .
 .\" -- --fusp ------------------------------------
 .IP \fB\-\-fusp\fR
-use 2nd serport, will generate appropriate 'rlc oob' commands.
+use 2nd serport, will generate appropriate '.sdata' startup commands.
 For s3board, nexys2, and nexys3 designs.
 .
 .\" -- --sxon ------------------------------------
 .IP \fB\-\-sxon\fR
 switched\ XON: enable XON flow control with SWI(1), will generate
-appropriate 'rlc oob' commands and ti_rri \-\-fifo options.
-For nexys4 designs.
+appropriate '.sdata' startup commands and \fBti_rri\fP \fB\-\-fifo\fP options.
+For s3board, nexys2, nexys3, and nexys4 designs.
 .
 .\" -- --hxon ------------------------------------
 .IP \fB\-\-hxon\fR
-hardwired\ XON: will generate appropriate \fBti_rri\fP \fB\-\-fifo\fP options.
-For basys3 and arty designs.
+hardwired\ XON: will generate appropriate '.sdata' startup commands and
+\fBti_rri\fP \fB\-\-fifo\fP options.
+For basys3, arty, artys7, and cmoda7 designs.
 .
 .\" -- --pcom ------------------------------------
 .IP \fB\-\-pcom\fR
@@ -114,7 +125,7 @@ enables that test bench comments are passed to \fIstdout\fP.
 .\" -- --rlmon -----------------------------------
 .IP \fB\-\-rlmon\fR
 configures the test bench to enable rlmon (rlink communication monitor, logs
-all characters read and send by the rlink core).
+all characters read and sent by the rlink core).
 Done in UUT, thus useful only for behavioral simulations.
 .
 .\" -- --rbmon -----------------------------------
@@ -126,18 +137,88 @@ Done in UUT, thus useful only for behavioral simulations.
 .\" -- --bwait -----------------------------------
 .IP \fB\-\-bwait\fR\ \fItime\fR
 add additional \fItime\fR ns startup waiting time for behavioral models.
+Ignored for all other models.
 .
 .\" -- --swait -----------------------------------
 .IP \fB\-\-swait\fR\ \fItime\fR
 add additional \fItime\fR ns startup waiting time for post-synthesis and
-later models.
-
+later models. Ignored for behavioral models.
+.
 .\" -- --help ------------------------------------
 .IP \fB\-\-help\fR
-print help message and quit.
+print help message and quit with an exit status of 1.
+.
+.\" ------------------------------------------------------------------
+.SH COMMANDS
+The \fICOMMAND\fP arguments are Tcl commands or have the form '@\fIfile\fP.tcl',
+see \fBti_rri\fP(1). A command with blanks must be quoted as one argument.
+
+Note: each \fICOMMAND\fP is evaluated a second time by the shell. Therefore
+it must not contain double quotes, and shell expansions like '$x' are done even
+if the argument is in single quotes. Use Tcl braces instead of double quotes,
+so write 'puts\ {a\ b}' and not 'puts\ "a\ b"'.
+.
+.\" ------------------------------------------------------------------
+.SH LOG FILE
+The name of the log file is derived from \fITBENCH\fP, which includes the
+simulation engine and type for all but behavioral \fBghdl\fP(1) models.
+For behavioral models '_bsim' is added. If the \fB\-\-lsuf\fP option is given,
+\&'_\fIsuff\fP' is added after that. Some examples are
+
+.EX
+    TBENCH          default              with --lsuf foo
+    tb_xxx          tb_xxx_bsim.log      tb_xxx_bsim_foo.log
+    tb_xxx_ssim     tb_xxx_ssim.log      tb_xxx_ssim_foo.log
+    tb_xxx_XSim     tb_xxx_XSim_bsim.log tb_xxx_XSim_bsim_foo.log
+.EE
+
+The log file is always written to the current working directory, also if
+\fITBENCH\fP contains a path. An already existing log file is overwritten.
+.
+.\" ------------------------------------------------------------------
+.SH EXIT STATUS
+If the \fBmake\fP(1) step fails, the exit status of \fBmake\fP(1) is returned,
+usually a 2, and the test bench is not executed. Otherwise the exit codes are:
+.RS
+.PD 0
+.IP \fB0\fP 3
+test bench has PASSed, or was not executed due to \fB\-\-dry\fP or
+\fB\-\-norun\fP
+.IP \fB1\fP
+run time errors, like a bad option, \fITBENCH\fP not found, etc, or help
+message printed
+.IP \fB2\fP
+test bench has FAILed
+.PD
+.RE
+.
+.\" ------------------------------------------------------------------
+.SH ENVIRONMENT
+.IP "\fBTBW_GHDL_OPTS\fR" 4
+Used by \fBtbw\fP(1) to define additional options for
+\fBghdl\fP-based simulations.
+Usually set to "--unbuffered --ieee-asserts=disable-at-0", see \fBtbw\fP(1)
+documentation.
+.
+.\" ------------------------------------------------------------------
+.SH EXAMPLES
+.IP "\fBtbrun_tbwrri --hxon --lsuf tbcpu --pack rw11 tb_w11a_c7 'rw11::setup_cpu' 'rw11::tbench @cpu_all.dat'" 4
+Runs the CPU tests on the behavioral model of the Cmod A7 w11a design. Will
+execute in essence
+.EX
+   make tb_w11a_c7
+   ti_rri --run="tbw tb_w11a_c7 -fifo '_conf={.sdata 08 0002;}'" \e
+     --fifo=,xon --logl=3 --tout=120. --pack=rw11 -- \e
+     rw11::setup_cpu "rw11::tbench @cpu_all.dat" | \e
+     tbfilt --tee=tb_w11a_c7_bsim_tbcpu.log
+.EE
+The issued command is more involved, defines TIMEFORMAT, adds a bash 'time',
+and some redirects to ensure that the 'time' output ends up in the log file.
 .
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"
+.BR tbrun (1),
+.BR tbrun_tbw (1),
 .BR tbw (1),
 .BR ti_rri (1),
 .BR tbfilt (1),

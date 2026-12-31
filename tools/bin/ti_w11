@@ -1,10 +1,10 @@
 #!/usr/bin/perl -w
-# $Id: ti_w11 1250 2022-07-10 10:21:03Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
+# 2026-12-31         1.4.7  remove -bn4
 # 2022-07-08  1250   1.4.6  add -w and -to options
 # 2022-07-06  1248   1.4.5  update --help text, add -ar,-n4d,-bn4d
 # 2019-04-19  1133   1.4.4  for -e use .end start address when available
@@ -53,7 +53,6 @@ my $val_tb_n2   = "tbw $sysbase/nexys2/tb/tb_w11a_n2 -fifo";
 my $val_tb_n3   = "tbw $sysbase/nexys3/tb/tb_w11a_n3 -fifo";
 my $val_tb_b3   = "tbw $sysbase/basys3/tb/tb_w11a_b3 -fifo";
 my $val_tb_n4   = "tbw $sysbase/nexys4/tb/tb_w11a_n4 -fifo";
-my $val_tb_bn4  = "tbw $sysbase/nexys4_bram/tb/tb_w11a_br_n4 -fifo";
 my $val_tb_bn4d = "tbw $sysbase/nexys4d_bram/tb/tb_w11a_br_n4d -fifo";
 my $val_tb_n4d  = "tbw $sysbase/nexys4d/tb/tb_w11a_n4d -fifo";
 my $val_tb_bar  = "tbw $sysbase/arty_bram/tb/tb_w11a_br_arty -fifo";
@@ -132,12 +131,6 @@ while (scalar(@ARGV)) {
     $opt_io = 'f';
     $opt_f  = '1';
     $val_tb = $val_tb_n4;
-    shift @ARGV;
-
-  } elsif ($curarg =~ m{^-bn4$} ) {	    # -bn4 (prim serport fine)
-    $opt_io = 'f';
-    $opt_f  = '1';
-    $val_tb = $val_tb_bn4;
     shift @ARGV;
 
   } elsif ($curarg =~ m{^-bn4d$} ) {	    # -bn4d (prim serport fine)
@@ -246,7 +239,7 @@ while (scalar(@ARGV)) {
 }
 
 #
-# check that either -(s3|n2|n3|n4|bn4) or -t or -u given
+# check that either -(s3|n2|n3|n4|...) or -t or -u given
 # setup options for either case
 #
 
@@ -398,11 +391,10 @@ sub print_usage {
   print "    -c7       start tb_w11a_c7 simulation (default: -fx)\n";
   print "    -ar       start tb_w11a_arty simulation (default: -fx)\n";
   print "    -bar      start tb_w11a_br_arty simulation (default: -fx)\n";
-  print "    -n4d      start tb_w11a_n4d simulation (default: -fx)\n";
-  print "    -bn4d     start tb_w11a_br_n4d simulation (default: -fx)\n";
+  print "    -n4d      start tb_w11a_n4d simulation\n";
+  print "    -bn4d     start tb_w11a_br_n4d simulation\n";
   print "    -b3       start tb_w11a_b3 simulation (default: -fx)\n";
   print "    -n4       start tb_w11a_n4 simulation\n";
-  print "    -bn4      start tb_w11a_br_n4 simulation\n";
   print "    -n3       start tb_w11a_n3 simulation (default: -fc)\n";
   print "    -n2       start tb_w11a_n2 simulation (default: -fc)\n";
   print "    -s3       start tb_w11a_s3 simulation (default: -f2)\n";
@@ -434,6 +426,6 @@ sub print_usage {
   print "                any other file type: assume lda format\n";
   print "    -dry      dry run, prints the commands but doesn't execute\n";
   print "\n";
-  print "  either one of -c7,-ar,-arb, ... ,-n2,-s3  must be given -> sim run\n";
+  print "  either one of -c7,-ar,-bar, ... ,-n2,-s3  must be given -> sim run\n";
   print "  or one of -t or -u must be given -> fpga run\n";
 }

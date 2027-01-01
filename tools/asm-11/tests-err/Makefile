@@ -16,7 +16,7 @@ LSTRT_all  = $(MAC_all:.mac=.lstrt)
 #
 include ${RETROBASE}/tools/make/generic_asm11.mk
 #
-.PHONY : def alllst allrt allexp allexport allnolst clean cleanrt distclean
+.PHONY : def alllst allrt allexp allexport allnolst allfatal clean cleanrt distclean
 #
 def : alllst
 #
@@ -38,6 +38,11 @@ allexport : testerr_0720_Uerror_mcall.mac
 #
 allnolst : $(LSTERR_all)
 	@ ./check_nolst --asm11=$(ASM11) $^
+#
+# check several input files, nesting limits and write errors
+#
+allfatal :
+	@ ./check_fatal --asm11=$(ASM11)
 #
 clean :
 	@ rm -f $(LSTERR_all)

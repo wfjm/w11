@@ -1,0 +1,26 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test S error code (size error, asm-11 specific)
+; case: in a nested macro or .rept, all levels must be left
+;
+        .asect
+        . = 157776
+        .nlist  me,meb
+        .macro  inner
+        .rept   2
+        .word   1,2             ;;!! S 157776: 000001 000002
+        .endr
+        .word   3               ;;!!   000000:  ; should not be reached
+        .endm
+        .macro  outer
+        inner
+        .word   4               ;;!!   000000:  ; should not be reached
+        .endm
+;
+        .rept   2
+        outer
+        .word   5               ;;!!   000000:  ; should not be reached
+        .endr
+        .word   6               ;;!!   000000:  ; should not be reached
+        .end

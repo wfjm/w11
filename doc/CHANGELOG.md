@@ -67,6 +67,7 @@ The full set of tests is only run for tagged releases.
     - BUGFIX: fix range checks for .byte, branches and '.'
     - BUGFIX: changing a symbol defined with =: now gives an 'M' error
     - BUGFIX: .list and .nlist now act from their position, also without argument
+    - BUGFIX: stop after .end, on write errors and on endless recursion
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

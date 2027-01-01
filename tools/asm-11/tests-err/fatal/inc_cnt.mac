@@ -1,0 +1,9 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; check_fatal: max nested .include
+;
+        cnt =   cnt+1
+        .if     lt,cnt-max
+        .include "inc_cnt.mac"
+        .endc

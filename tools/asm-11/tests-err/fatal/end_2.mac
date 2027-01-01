@@ -1,0 +1,8 @@
+        .word   2               ; first line, was assembled
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; check_fatal: second of two input files, ignored after an .end in the first
+;
+        .word   3
+        .end

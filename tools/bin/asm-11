@@ -7,7 +7,8 @@
 # 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option,
 #                           behavior without listing, missing .end*., .ntype,
 #                           .list/.nlist, range checks, '=:' handling,
-#                           labels on .end*, ' in macro bodies.
+#                           labels on .end*, ' in macro bodies, behavior with
+#                           endless recursion or write errors.
 # 2026-12-31         1.3.1  BUGFIX: division by zero now gives a 'Z' error
 # 2026-12-30         1.3.0  BUGFIX: fix unary operator after binary operator
 # 2023-02-16  1373   1.2.7  BUGFIX: fix directly nested .if behavior
@@ -48,6 +49,9 @@ use Getopt::Long;
 use constant TMASK_STRING     => 0x0001;
 use constant TMASK_STRINGEXP  => 0x0002;
 use constant TMASK_MACROARG   => 0x0004;
+
+use constant MAXINCLUDE => 20;              # max .include nesting depth
+use constant MAXMACRO   => 1000;            # max macro call nesting depth
 
 my %opts = ();
 
@@ -314,6 +318,7 @@ my $mdefnam;                                # macro currently being defined
 my $mdeflvl = 0;                            # .macro definition depth
 my @mexecstk;                               # macro execution stack
 my $mexit = 0;                              # mexit flag
+my $inclvl = 0;                             # file nesting level
 my $mautolbl = 30000;                       # auto-generated label
 # rept stack
 my @reptstk;                                # active .rept stack
@@ -386,6 +391,7 @@ if ($opts{lsm} || $opts{olsm}) {
 $pass = 1;
 foreach my $fname (@ARGV) {
   read_file($fname);
+  last if $end;                             # ignore further files after .end
 }
 if ($end == 0 && ($mdeflvl + $reptlvl +     # no .end but .macro or .rept open
                   scalar(@ifstk) != 0)) {     # or .endc open
@@ -397,7 +403,10 @@ if ($end == 0 && ($mdeflvl + $reptlvl +     # no .end but .macro or .rept open
   push @miss, '.endc' if scalar(@ifstk);
   $src[-1]{line} = '; missing ' . join(', ', @miss);
 }
-exit 0 if $opts{M};                         # stop after pass1 for -M
+if ($opts{M}) {                             # stop after pass1 for -M
+  check_stdout();
+  exit 0;
+}
 if ($opts{E}) {                             # stop after pass1 for -E
   foreach my $rl (@src) {                     # no listing, so show error lines
     next if $$rl{err} eq '';
@@ -438,6 +447,7 @@ exit_status();
 # print error summary and exit, status is 1 in case of errors
 
 sub exit_status {
+  check_stdout();
   if ($errcnt_tot > 0) {
     print STDERR "asm-11-E: compilation errors:";
     foreach my $err (sort keys %errcnt) {
@@ -447,6 +457,26 @@ sub exit_status {
     exit 1;
   }
   exit 0;
+}
+
+#-------------------------------------------------------------------------------
+# close output file, close also reports errors of previous writes
+# remove an incomplete file, otherwise make takes it as up to date
+
+sub close_file {
+  my ($fh,$fname) = @_;
+  return if $fname eq '-';                  # see check_stdout
+  return if close($fh);
+  my $msg = $!;
+  unlink $fname if -f $fname && ! -l $fname;  # only regular files
+  bailout("write to '$fname' failed: $msg");
+}
+
+#-------------------------------------------------------------------------------
+
+sub check_stdout {
+  bailout("write to stdout failed: $!") if STDOUT->error || ! STDOUT->flush;
+  return;
 }
 
 #-------------------------------------------------------------------------------
@@ -466,6 +496,10 @@ sub create_fname {
 
 sub read_file {
   my ($fname) = @_;
+  no warnings 'recursion';                  # depth is limited
+  bailout("include of '$fname' nested too deep, more than " . MAXINCLUDE .
+          " levels") if $inclvl > MAXINCLUDE;
+  $inclvl += 1;
   my $fh;
   if ($fname eq "-") {
     $fh = *STDIN;
@@ -500,6 +534,7 @@ sub read_file {
     last if $end;
   }
 
+  $inclvl -= 1;
   return;
 }
 
@@ -507,7 +542,10 @@ sub read_file {
 
 sub exec_macro {
   my ($rmexec) = @_;
+  no warnings 'recursion';                  # depth is limited
   my $mname = $rmexec->{name};
+  bailout("call of macro '$mname' nested too deep, more than " . MAXMACRO .
+          " levels") if scalar(@mexecstk) >= MAXMACRO;
   my $ifstklvl = scalar(@ifstk);            # remember initial .if stack depth
   push @mexecstk, {name => $mname,
                    narg => $rmexec->{narg}};
@@ -529,7 +567,7 @@ sub exec_macro {
     $line .= $lrest;
     $mexit = 0;
     pass1_line($fileno, $lineno, $line);
-    last if $mexit;
+    last if $mexit || $end;
   }
   $mexit = 0;
   pop @mexecstk;
@@ -549,6 +587,7 @@ sub delete_macro {
 
 sub pass1_line {
   my ($fileno,$lineno,$line) = @_;
+  no warnings 'recursion';                  # depth is limited
 
   my $rl = parse_line($fileno, $lineno, $line);
   $$rl{list} = {%list, lvl => $listlvl};    # keep .list status for pass 2
@@ -617,9 +656,9 @@ sub pass1_line {
         foreach my $rline (@{$reptstk[-1]{body}}) {
           $mexit = 0;
           pass1_line($rline->{fileno}, $rline->{lineno}, $rline->{line});
-          last if $mexit;
+          last if $mexit || $end;
         }
-        last if $mexit;
+        last if $mexit || $end;
       }
       $mexit = 0;
       pop @reptstk;
@@ -2538,6 +2577,7 @@ sub pass2 {
   }
 
   pass2_lst_end($fh) if $lst_do;
+  close_file($fh, $lst_fname) if $lst_do;
 
   return;
 }
@@ -3014,7 +3054,7 @@ sub write_lda_frame {
   }
 
   my $buf = pack("C*", @f);
-  my $rc = syswrite($fh, $buf, length($buf));
+  print $fh $buf;
   return;
 }
 
@@ -3075,6 +3115,7 @@ sub write_lda {
   my $out_start = (exists $lst{'...end'}) ? $lst{'...end'}{val} : 1;
   write_lda_frame($fh, $out_start, \@blist);
 
+  close_file($fh, $fname);
   return;
 }
 
@@ -3156,6 +3197,7 @@ sub write_cof {
 
   print $fh "}\n";
 
+  close_file($fh, $fname);
   return;
 }
 
@@ -3202,6 +3244,7 @@ sub write_lsm {
     printf $fh "%s : %6.6o\n", $addr, $mem{$addr};
   }
 
+  close_file($fh, $fname);
   return;
 }
 

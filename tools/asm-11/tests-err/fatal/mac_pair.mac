@@ -1,0 +1,15 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; check_fatal: endless recursion, two macros call each other
+;
+        .macro  ping
+        pong
+        .endm
+        .macro  pong
+        .rept   1
+        ping
+        .endr
+        .endm
+        ping
+        .end

@@ -24,6 +24,8 @@ asm-11 \- simple assembler for MACRO-11 style PDP-11 code
 \fBasm-11\fP is a simple assembler for MACRO-11 style PDP-11 code that directly
 generates a load module for an absolute loader. It is mainly used to compile
 test bench code or other small bare-metal programs into a loadable format.
+If several input files are given they are processed like one file. All text
+after an \&.end is ignored, also in further input files.
 
 \fBasm-11\fP accepts a subset of the MACRO-11 language and generates an
 absolute binary in the formats
@@ -97,6 +99,9 @@ argument are removed. This allows one to concatenate an argument with other
 text, like in a'b or lbl'a. All other single quotes are kept. To get a character
 constant from an argument a write \&''a, because 'a is replaced by the plain
 value.
+
+Macro calls can be nested up to 1000 levels, which limits recursive macros, and
+\&.include up to 20 levels (MACRO-11 allows 5).
 
 The \&.list and \&.nlist directives act on the lines which follow. The supported
 arguments are 'cnd' (unsatisfied conditional code), 'me' (macro and repeat
@@ -415,8 +420,9 @@ argument in a macro call.
 .
 .\" ------------------------------------------------------------------
 .SH EXIT STATUS
-If files can't be opened or an assembler error is detected an
-exit status 1 is returned.
+If files can't be opened or written, macro calls or \&.include are nested too
+deep, or an assembler error is detected an exit status 1 is returned. An
+incomplete output file is removed after a write error.
 
 .\" ------------------------------------------------------------------
 .SH EXAMPLES

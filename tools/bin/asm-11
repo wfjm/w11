@@ -505,6 +505,7 @@ sub read_file {
     $fh = *STDIN;
   } else {
     bailout("'$fname' not found or readable") if (not -r $fname);
+    bailout("'$fname' is a directory") if -d $fname;
     $fh = new FileHandle;
     $fh->open($fname) or bailout("failed to open '$fname': $!");
   }
@@ -591,6 +592,7 @@ sub pass1_line {
 
   my $rl = parse_line($fileno, $lineno, $line);
   $$rl{list} = {%list, lvl => $listlvl};    # keep .list status for pass 2
+  $$rl{edot} = getdot();                    # keep . after this line for pass 2
   dump_rl($rl) if $opts{tpass1};
   push @src, $rl;
 
@@ -599,7 +601,7 @@ sub pass1_line {
     my $fnam = $$rl{ifile};
     unless ($fnam =~ m|^/|) {
       foreach (@{$opts{I}}) {
-        if (-r "$_/$fnam") {
+        if (-r "$_/$fnam" && ! -d "$_/$fnam") {
           $fnam = "$_/$fnam";
           last;
         }
@@ -1723,7 +1725,7 @@ sub parse_line {
           $l{typ}    = 'data';
           $l{incdot} = $size * $val;
         } else {
-          add_err(\%l, 'A');
+          add_err(\%l, (scalar(@d_elist) == 1) ? 'U' : 'A');
         }
 
       } elsif ($d_dire eq '.if') {          # .if --------------------
@@ -1752,7 +1754,7 @@ sub parse_line {
           $cnt = eval_exp(\%l, $d_elist[0]{ibeg}, $d_elist[0]{iend});
         }
         unless (defined $cnt) {
-          add_err(\%l, 'A');
+          add_err(\%l, (scalar(@d_elist) == 1) ? 'U' : 'A');
           $cnt = 0;
         }
         $l{lstval} = $cnt;
@@ -2565,6 +2567,9 @@ sub pass2 {
 
     # generate output data
     pass2_out($rl);
+    # lines with Q or A error can differ in size between pass 1 and 2. Continue
+    #   with . from pass 1 to avoid P errors for all labels which follow
+    setdot($$rl{edot}) if $$rl{err} =~ m/[AQ]/;
     # listing if requested or error detected in this line
     if ($lst_do) {
       pass2_lst_line($rl, $fh);
@@ -2742,7 +2747,7 @@ sub pass2_lst_beg {
   printf $fh "; Input file list:\n";
   my $fileno = 1;
   foreach my $fname (@flist) {
-    $fname =~ s/^$ENV{RETROBASE}/\$RETROBASE/;
+    $fname =~ s/^\Q$ENV{RETROBASE}\E(?=\/)/\$RETROBASE/ if $ENV{RETROBASE};
     printf $fh ";  %2d: %s\n", $fileno, $fname;
     $fileno += 1;
   }
@@ -2913,7 +2918,7 @@ sub out_opcode_n {
   my $val = eval_exp($rl,$ebeg,$eend);
   unless (defined $val) {
     $val = 0;
-    add_err($rl, 'A');
+    add_err($rl, 'U');
   }
   if ($val & ~$mask) {
     add_err($rl, 'T') unless $mask == 0377 && is_byte($val);
@@ -3437,6 +3442,7 @@ sub print_help {
   print "  --I=path      adds path to the .include search path\n";
   print "  --L=path      adds path to the .library search path\n";
   print "  --E           write .include processed input to stdout\n";
+  print "  --M           write dependency rules for make to stdout\n";
   print "  --lst         create listing (default file name)\n";
   print "  --olst=fnam   create listing (concrete file name)\n";
   print "  --lda         create absolute loader output (default file name)\n";

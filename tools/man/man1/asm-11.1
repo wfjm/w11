@@ -368,8 +368,7 @@ The error codes are
 .PD 0
 .IP "\fBA\fP" 4
 assembly error: missing or invalid argument of a directive, missing string
-delimiter, or branch target odd or out of range. Also used when the argument of
-\&.blkb, \&.blkw, \&.rept, emt, trap, spl or mark is undefined
+delimiter, or branch target odd or out of range
 .IP "\fBB\fP"
 bounding error: instruction or word data at an odd address, '.' is
 incremented by one
@@ -409,7 +408,8 @@ the instruction or for a byte in \&.byte, \&.ascii and \&.asciz, or floating
 point accumulator not in the range r0 to r3. For bytes, emt and trap the range
 is -400 to 377 (octal)
 .IP "\fBU\fP"
-undefined symbol, or macro requested with \&.mcall not found
+undefined symbol, or macro requested with \&.mcall not found. Also used when the
+argument of \&.blkb, \&.blkw, \&.rept or \&.if is only defined later
 .IP "\fBZ\fP"
 zero divide in an expression, the result of the division is set to 0
 .PD

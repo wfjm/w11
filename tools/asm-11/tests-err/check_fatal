@@ -6,6 +6,9 @@
 #   usage: check_fatal [--asm11=command]
 # Uses the files in the directory fatal and checks
 #   - input files after an .end are ignored
+#   - directories are not accepted as input file
+#   - file names in the listing, with and without RETROBASE
+#   - help text contains -M
 #   - endless recursion of macros and .include stops with a message
 #   - failed writes give a message and exit status 1, incomplete files are
 #     removed. Uses /dev/full and a file size limit
@@ -28,6 +31,16 @@ my $f12 = 'fatal/end_1.mac fatal/end_2.mac';
 check('end: code',    "$asm --olsm=- $f12", 0, qr/^001000 : 000001\n$/);
 check('end: -E',      "$asm -E $f12", 0, qr/^(?!.*\.word\s+[23]).*\.end\n$/s);
 check('end: -M',      "$asm -M $f12", 0, qr/^(?!.*: \S*end_2).*end_1\.mac\n$/s);
+
+# directories, file names and help text ------------------------------
+my $isdir = qr/^asm-11-F: '\S*fatal' is a directory\n$/;
+check('dir: as argument', "$asm fatal", 1, $isdir);
+check('dir: .include',    "$asm fatal/inc_dir.mac", 1, $isdir);
+check('list: no RETROBASE', "env -u RETROBASE $asm --olst=- fatal/end_1.mac",
+      0, qr|^; Input file list:\n;   1: fatal/end_1\.mac\n;\n|);
+check('list: RETROBASE',  "RETROBASE=fatal $asm --olst=- fatal/end_1.mac",
+      0, qr|^; Input file list:\n;   1: \$RETROBASE/end_1\.mac\n;\n|);
+check('help: -M',         "$asm --help", 0, qr/^  --M /m);
 
 # nesting limits, run with a memory limit in case they don't work -----
 my $asml = "ulimit -v 500000; $asm";

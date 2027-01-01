@@ -1,0 +1,7 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; check_fatal: .include of a directory
+;
+        .include "fatal"
+        .end

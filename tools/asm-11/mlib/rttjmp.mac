@@ -1,9 +1,8 @@
-; $Id: rttjmp.mac 1360 2023-01-29 11:51:48Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+; Copyright 2023-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; macro for JMP via RTT with new PS,PC
-; usage: rtijmp  #cp.cmu+cp.t,#5100$
+; usage: rttjmp  #cp.cmu+cp.t,#5100$
 ;
         .macro  rttjmp,newps,newpc
         .mcall  push2

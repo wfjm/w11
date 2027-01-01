@@ -1,6 +1,5 @@
-; $Id: mminki.mac 1280 2022-08-15 09:12:03Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright 2016- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+; Copyright 2016-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; Initialize MMU, kernel I space only
 ; Call:
@@ -17,7 +16,7 @@ mminki:
         mov     r0,-(sp)                ; save regs 
         mov     r1,-(sp)
 ;
-        mov     #kipdr,r0               ; kerel I space DR
+        mov     #kipdr,r0               ; kernel I space DR
         mov     #077406,r1              ; plf=127; ed=0(up); acf=6(w/r)
 ;
         mov     r1,(r0)+                ; kipdr(0)
@@ -31,14 +30,14 @@ mminki:
 ;
         mov     #kipar,r0               ; kernel I space AR
 ;
-        mov     #000000,(r0)+           ; kipar(0):     200    000000 base
-        mov     #000200,(r0)+           ; kipar(0):     400    020000 base
-        mov     #000400,(r0)+           ; kipar(0):     600    040000 base
-        mov     #000600,(r0)+           ; kipar(0):    1000    060000 base
-        mov     #001000,(r0)+           ; kipar(0):    1200    100000 base
-        mov     #001200,(r0)+           ; kipar(0):    1400    120000 base
-        mov     #001400,(r0)+           ; kipar(0):    1600    140000 base
-        mov     #177600,(r0)+           ; kipar(0):  177600    (map to I/O page)
+        mov     #000000,(r0)+           ; kipar(0): 000000 base
+        mov     #000200,(r0)+           ; kipar(1): 020000 base
+        mov     #000400,(r0)+           ; kipar(2): 040000 base
+        mov     #000600,(r0)+           ; kipar(3): 060000 base
+        mov     #001000,(r0)+           ; kipar(4): 100000 base
+        mov     #001200,(r0)+           ; kipar(5): 120000 base
+        mov     #001400,(r0)+           ; kipar(6): 140000 base
+        mov     #177600,(r0)+           ; kipar(7): (map to I/O page)
 ;
         mov     (sp)+,r1                ; restore regs
         mov     (sp)+,r0

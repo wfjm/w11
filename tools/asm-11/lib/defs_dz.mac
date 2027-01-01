@@ -1,15 +1,14 @@
-; $Id: defs_dz.mac 1184 2019-07-10 20:39:44Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+; Copyright 2019-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; definitions for primary DZ11 controler (as in defs_dz.das)
 ; 
 ; vector address/priority definition
 ; 
         va.dzr=000310
-        vp.dzr=4
+        vp.dzr=5
         va.dzt=000314
-        vp.dzt=4
+        vp.dzt=5
 ; 
 ; register addresses
 ; 

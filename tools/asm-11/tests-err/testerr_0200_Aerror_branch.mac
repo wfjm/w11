@@ -68,4 +68,26 @@ s4:     nop
         .blkw   62.
         sob     r4,s4           ;;!! A
 
+; odd target address
+
+o1:     nop
+        br      o1+1            ;;!! A
+        br      .-1             ;;!! A
+        br      .+1             ;;!! A
+        br      .+3             ;;!! A
+        br      .+4
+        bne     o2+1            ;;!! A
+        bcs     o2-1            ;;!! A
+o2:     sob     r1,o1+1         ;;!! A
+        sob     r1,.+1          ;;!! A
+        sob     r1,.-173        ;;!! A
+        sob     r1,o1
+
+; range of branch, target beyond 0
+
+        . = 0
+        br      177402
+        br      177402          ;;!! A
+        br      177777          ;;!! A
+
         .end

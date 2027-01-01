@@ -64,6 +64,7 @@ The full set of tests is only run for tagged releases.
     - BUGFIX: fix behavior without listing, missing .end?, with labels on .end?
     - BUGFIX: fix handling of ' in macro bodies
     - BUGFIX: fix .ntype for @Rn, @(Rn) and other operand forms
+    - BUGFIX: fix range checks for .byte, branches and '.'
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

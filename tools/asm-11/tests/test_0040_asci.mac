@@ -24,5 +24,13 @@ a5:     .ascii  /Hello World!/
 a6:     .asciz  *Hello World!*<CR><LF>
 a7:     .asciz  <040><041><042>
 
+; <..> values: high byte all zeros or all ones is accepted
+
+        . = 1200
+b0:     .ascii  <0><377>        ;;!! 001200: 000 377
+b1:     .ascii  <-1><-200>      ;;!! 001202: 377 200
+b2:     .ascii  <177400><-377>  ;;!! 001204: 000 001
+b3:     .asciz  /a/<-1>/b/<^c17> ;;!! 001206: 141 377 142 360 000
+
         .even
         .end

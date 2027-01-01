@@ -4,7 +4,7 @@
 #
 #  Revision History:
 # Date         Rev Version  Comment
-# 2027-01-01         1,3.4  BUGFIX: fix .ntype
+# 2027-01-01         1,3.4  BUGFIX: fix .ntype, range checks
 # 2027-01-01         1.3.3  BUGFIX: fix behavior without listing, missing .end?,
 #                           with labels on .end?; fix ' in macro bodies
 # 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option
@@ -342,6 +342,7 @@ my $pass;
 
 my @t_pushback;
 
+my $dotlimit = 0;                           # '.' beyond 160000 or 177776
 my $defincdot = 0;                          # defered increment for '.'
 my $out_dot;                                # current . for output
 my @out_data;                               # output data
@@ -1820,10 +1821,13 @@ sub parse_line {
       die "BUGCHECK: unexpected state '$state'\n";
     }
   }
-  # Check that no code is generated between 160000 and 161000.
+  # Check that '.' doesn't grow beyond 160000 or 177776 (see incdot) and
+  # that no code is generated between 160000 and 161000.
   # That stops code growth into the IO page, but allows to compile
   # code for a m9312 type boot PROMs which start at 165000.
-  if (defined $l{dot} &&  $l{dot} > 0160000 &&  $l{dot} < 0161000) {
+  if ($dotlimit ||
+      (defined $l{dot} &&  $l{dot} > 0160000 &&  $l{dot} < 0161000)) {
+    $dotlimit = 0;
     add_err(\%l, 'S');                         # -> signal S (asm-11 specific)
     $mexit = 1;                                # abort .macro or .rept
     $end = 1;                                  # abort file reading
@@ -1890,7 +1894,11 @@ sub setdot {
 sub incdot {
   my ($inc) = @_;
   return unless defined $inc;
-  setdot(0177777 & (getdot() + $inc));
+  my $dot = getdot();
+  my $new = $dot + $inc;
+  # only evaluated in pass 1, at the end of parse_line
+  $dotlimit = 1 if ($dot <= 0160000 && $new > 0160000) || $new > 0177777;
+  setdot(0177777 & $new);
   return;
 }
 
@@ -2589,7 +2597,7 @@ sub pass2_out {
             add_err($rl, 'U');
           }
         }
-        # FIXME_code: handle T error here !!
+        add_err($rl, 'T') if $size == 1 && not is_byte($val);
         $val &= $mask;
         if ($$rl{oper} eq '.word') {
           out_w($rl, $val);
@@ -2617,10 +2625,8 @@ sub pass2_out {
             $val = 0;
             add_err($rl, 'U');
           }
-          if ($val < 0 || $val > 0377) {
-            $val &= 0377;
-            add_err($rl, 'T');
-          }
+          add_err($rl, 'T') unless is_byte($val);
+          $val &= 0377;
           push @{$$rl{outb}}, $val;
         }
       }
@@ -2791,6 +2797,16 @@ sub pass2_lst_line {
 
 #-------------------------------------------------------------------------------
 
+# check that a 16 bit value fits in a byte, signed or unsigned, like MACRO-11
+# the high byte must be all zeros or all ones
+
+sub is_byte {
+  my ($val) = @_;
+  return $val <= 0377 || $val >= 0177400;
+}
+
+#-------------------------------------------------------------------------------
+
 sub out_w {
   my ($rl,$word) = @_;
   push @{$$rl{outw}}, $word;
@@ -2837,8 +2853,8 @@ sub out_opcode_n {
     add_err($rl, 'A');
   }
   if ($val & ~$mask) {
+    add_err($rl, 'T') unless $mask == 0377 && is_byte($val);
     $val &= $mask;
-    add_err($rl, 'T');
   }
   out_wop($rl, $code|$val);
   return;
@@ -2854,7 +2870,10 @@ sub out_opcode_o {
   my $val = eval_exp($rl,$ebeg,$eend);
   my $off;
   if (defined $val) {
-    $off = ($val - (getdot()+2)) / 2;
+    add_err($rl, 'A') if $val & 01;         # odd target address
+    $off = ($val - (getdot()+2)) & 0177777; # 16 bit arithmetic, like CPU
+    $off -= 0200000 if $off & 0100000;
+    $off /= 2;
   } else {
     $off = -1;
     add_err($rl, 'U');

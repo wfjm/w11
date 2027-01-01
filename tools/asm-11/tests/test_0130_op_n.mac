@@ -35,4 +35,13 @@ p2:
         emt     170             ;;!! 104170
         trap    77              ;;!! 104477
 
+; emt,trap: negative byte values are accepted
+p3:
+        emt     377             ;;!! 104377
+        emt     -1              ;;!! 104377
+        emt     -400            ;;!! 104000
+        trap    377             ;;!! 104777
+        trap    -1              ;;!! 104777
+        trap    -400            ;;!! 104400
+
         .end

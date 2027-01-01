@@ -33,4 +33,14 @@ start:  br      start           ;;!! 000777
 loop:   sob     r1,loop         ;;!! 077101
         sob     r2,loop         ;;!! 077202
 
+; offset is calculated with 16 bits, target beyond 0 or 177776
+
+        . = 0
+        br      177776          ;;!! 000776
+        br      177404          ;;!! 000600
+        sob     r1,177776       ;;!! 077104
+        . = 177760
+        br      4               ;;!! 000411
+        br      362             ;;!! 000577
+
         .end

@@ -104,7 +104,8 @@ value.
 .IP "-" 2
 only single \.asect supported, no \.psect support
 .IP "-"
-assembler stops with error code 'S' when '.' is above 160000 and below 161000
+assembler stops with error code 'S' when '.' grows beyond 160000 or 177776, also
+for a negative \&.blkb or \&.blkw (MACRO-11 continues)
 .IP "-"
 opcodes, directives, register names and \&.if conditions must be in lower case,
 macro and macro argument names are case-sensitive. Symbols and labels are
@@ -349,7 +350,7 @@ The error codes are
 .PD 0
 .IP "\fBA\fP" 4
 assembly error: missing or invalid argument of a directive, missing string
-delimiter, or branch target out of range. Also used when the argument of
+delimiter, or branch target odd or out of range. Also used when the argument of
 \&.blkb, \&.blkw, \&.rept, emt, trap, spl or mark is undefined
 .IP "\fBB\fP"
 bounding error: instruction or word data at an odd address, '.' is
@@ -378,12 +379,15 @@ questionable syntax: unexpected, missing or surplus items in a line
 .IP "\fBR\fP"
 register expected, but something else found
 .IP "\fBS\fP"
-size error: '.' exceeds 160000, the assembly is stopped. Not checked for
-addresses of 161000 and above to support boot PROM code (asm-11 specific)
+size error: '.' grows beyond 160000 or 177776, e.g. by code, data or \&.blkb, or
+code is placed between 160000 and 161000. The assembly is stopped. The size of
+\&.blkb and \&.blkw is unsigned, a negative size gives this error too. Setting '.'
+to 161000 or above is allowed to support boot PROM code (asm-11 specific)
 .IP "\fBT\fP"
 truncation error: number exceeds 16 bit, value too large for the field of
-the instruction or for a byte in \&.ascii and \&.asciz, or floating point
-accumulator not in the range r0 to r3
+the instruction or for a byte in \&.byte, \&.ascii and \&.asciz, or floating
+point accumulator not in the range r0 to r3. For bytes, emt and trap the range
+is -400 to 377 (octal)
 .IP "\fBU\fP"
 undefined symbol, or macro requested with \&.mcall not found
 .IP "\fBZ\fP"

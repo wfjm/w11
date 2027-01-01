@@ -4,6 +4,7 @@
 #
 #  Revision History:
 # Date         Rev Version  Comment
+# 2027-01-01         1,3.4  BUGFIX: fix .ntype
 # 2027-01-01         1.3.3  BUGFIX: fix behavior without listing, missing .end?,
 #                           with labels on .end?; fix ' in macro bodies
 # 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option
@@ -1137,46 +1138,20 @@ sub parse_line {
 
           } elsif ($op eq '.ntype') {         # .ntype ---------------
             $rt = get_token(\%l, $tmask);
-            my $val = 0;
+            $l{lstval} = 0;
+            $state = 'end';
             if (scalar(@mexecstk) > 0) {      # inside macro ?
               if ($$rt{tag} eq 'SYM') {       # name found ?
-                my $sym = $$rt{val};
-                $rt = get_token(\%l, TMASK_MACROARG);
-                $rt = get_token(\%l, TMASK_MACROARG) if $$rt{tag} eq 'DEL';
-                if ($$rt{tag} eq 'SYM' || $$rt{tag} eq 'MVAL') {
-                  my $aexp = $$rt{val};       # address expression
-                  my $reg = 'pc';             # register name
-                  my $mod = 0;                # address mode
-                  # determine ntype with a bit of heuristics, avoid full parsing
-                  if ($aexp =~ m/^@#.*$/) {                          # @#xxx
-                    $mod = 3;
-                  } elsif ($aexp =~ m/^#.*$/) {                       # #xxx
-                    $mod = 2;
-                  } elsif ($aexp =~ m/^(r[0-5]|sp|pc)$/) {            # rx
-                    $mod = 0;
-                    $reg = $1;
-                  } elsif ($aexp =~ m/^\((r[0-5]|sp|pc)\)$/) {        # (rx)
-                    $mod = 1;
-                    $reg = $1;
-                  } elsif ($aexp =~ m/^(@?)\((r[0-5]|sp|pc)\)\+$/) {   # @?(rx)+
-                    $mod = ($1 eq '@') ? 3 : 2;
-                    $reg = $2;
-                  } elsif ($aexp =~ m/^(@?)-\((r[0-5]|sp|pc)\)$/) {   # @?-(rx)
-                    $mod = ($1 eq '@') ? 5 : 4;
-                    $reg = $2;
-                  } elsif ($aexp =~ m/^(@?).+\((r[0-5]|sp|pc)\)$/) {  # @?nn(rx)
-                    $mod = ($1 eq '@') ? 7 : 6;
-                    $reg = $2;
-                  } elsif ($aexp =~ m/^(@?).+$/) {                    # @?nn
-                    $mod = ($1 eq '@') ? 7 : 6;
-                  }
-                  #
-                  $val = 8*$mod + $pst{$reg}{val};
-                  setsym(\%l, 'ass', $sym, $val);
-                  $l{typ}    = 'nxx';
-                  $l{asym}   = $sym;
-                } else {
+                $a_sym = $$rt{val};
+                $rt = get_token(\%l, $tmask);
+                $rt = get_token(\%l, $tmask) if check_token($rt, 'DEL', ',');
+                if ($$rt{tag} eq 'EOL') {
                   add_err(\%l, 'A');          # no value -> A error
+                } else {                      # parse like a general operand
+                  pushback_token(\%l);
+                  $op_cmod_def = undef;
+                  push @stack, 'nt_end';
+                  $state = 'g_beg';
                 }
               } else {
                 add_err(\%l, 'A');            # no symbol-> A error
@@ -1184,8 +1159,6 @@ sub parse_line {
             } else {
               add_err(\%l, 'O');              # outside macro -> O error
             }
-            $l{lstval} = $val;
-            $state = 'end';
 
           } elsif ($op eq '.rept') {          # .rept ----------------
             add_flag(\%l,'R');                # flag .rept definition
@@ -1553,6 +1526,13 @@ sub parse_line {
 
     } elsif ($state eq 'g_end') {           # state: g_end -------------------
         $state = pop @stack;
+
+    } elsif ($state eq 'nt_end') {          # state: nt_end ------------------
+      $l{lstval} = 8*$op_cmod + $op_creg;     # address mode of operand
+      setsym(\%l, 'ass', $a_sym, $l{lstval});
+      $l{typ}    = 'nxx';
+      $l{asym}   = $a_sym;
+      $state = 'end';
 
     } elsif ($state eq 'e_beg') {           # state: e_beg -------------------
       $e_ibeg = scalar(@{$l{tl}});

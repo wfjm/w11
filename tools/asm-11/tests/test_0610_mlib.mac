@@ -57,6 +57,15 @@ t30:    nop                             ;;!! 001262: 000240
         htacmp  #14,#1
 t31:    nop                             ;;!! 001304: 000240
 ;
+; callr with blank arguments (register assignment is tested in test_0325)
+;
+        callr   func,,#5
+t40:    nop                             ;;!! 001316: 000240
+        callr   func,<>,#5
+t41:    nop                             ;;!! 001330: 000240
+        callr   func,#1,,#3
+t42:    nop                             ;;!! 001346: 000240
+;
 func:   return
 buf:    .word   0,0
 ;

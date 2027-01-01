@@ -1,6 +1,5 @@
-; $Id: testerr_0600_macro.mac 1356 2023-01-26 15:10:23Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+; Copyright 2023-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; test error response for .macro and macro calls
 ;
@@ -38,13 +37,15 @@
 ;
 ; extra or bad arguments in macro call
         .macro  extarg  a
-        .word   a
+        .word   a+0                     ; +0 to handle blank
         .endm
 ;
         a = 123
 ;
         extarg  100                     ; ok
         extarg  100,200                 ;;!! Q
+        extarg  100,                    ;;!! Q
+        extarg  100,,                   ;;!! Q
         extarg  a=100                   ; ok
         extarg  a=                      ; ok
         extarg  c=100                   ;;!! AU

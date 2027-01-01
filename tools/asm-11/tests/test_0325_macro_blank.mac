@@ -1,0 +1,120 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test blank arguments in macro calls
+;
+        .asect
+        . = 1000
+
+; list macro expansion
+        .list   me
+
+; define macro with a default value, shows arguments and .narg
+; Note: 072 is the ':' separator
+        .macro  show,a,b=7,c
+        .ascii  /a:b:c/                 ;;!! $l1
+        .narg   $$$
+        .byte   $$$                     ;;!! $l2
+        .endm
+;
+; no blank arguments, different separators
+;
+;;!= l2 = 003
+        show    1,2,3                   ;;!= l1 = 061 072 062 072 063
+        show    1 2 3                   ;;!= l1 = 061 072 062 072 063
+        show    1 , 2 , 3               ;;!= l1 = 061 072 062 072 063
+;
+; empty places: count as argument and keep the default
+;
+        show    1,,3                    ;;!= l1 = 061 072 067 072 063
+        show    1 , , 3                 ;;!= l1 = 061 072 067 072 063
+        show    ,2,3                    ;;!= l1 = 072 062 072 063
+        show    ,,3                     ;;!= l1 = 072 067 072 063
+;
+; a ',' always starts a further argument, also at the end of the list
+;
+        show    1,2,                    ;;!= l1 = 061 072 062 072
+        show    1,,                     ;;!= l1 = 061 072 067 072
+        show    ,,                      ;;!= l1 = 072 067 072
+;;!= l2 = 002
+        show    1,                      ;;!= l1 = 061 072 067 072
+        show    1 ,                     ;;!= l1 = 061 072 067 072
+        show    ,                       ;;!= l1 = 072 067 072
+;;!= l2 = 001
+        show    1                       ;;!= l1 = 061 072 067 072
+;;!= l2 = 000
+        show                            ;;!= l1 = 072 067 072
+;
+; explicit blank with <> or ^//: same as an empty place, keeps the default
+;
+;;!= l2 = 003
+        show    <>,2,3                  ;;!= l1 = 072 062 072 063
+        show    1,<>,3                  ;;!= l1 = 061 072 067 072 063
+        show    1,^//,3                 ;;!= l1 = 061 072 067 072 063
+        show    1,2,<>                  ;;!= l1 = 061 072 062 072
+;;!= l2 = 001
+        show    <>                      ;;!= l1 = 072 067 072
+;
+; blank keyword argument: replaces the default, not counted by .narg
+;
+;;!= l2 = 000
+        show    b=                      ;;!= l1 = 072 072
+;;!= l2 = 001
+        show    b=,1                    ;;!= l1 = 061 072 072
+;;!= l2 = 003
+        show    1,b=,,3                 ;;!= l1 = 061 072 072 063
+;;!= l2 = 002
+        show    1,b=,                   ;;!= l1 = 061 072 072
+        show    b=2,1,<>                ;;!= l1 = 061 072 062 072
+;
+; auto-generated labels: created for an empty place and for <>
+;
+        . = 1400
+        .macro  autol,a,?l,b
+l:      .word   a,b,l                   ;;!! $l1
+        .endm
+        autol   1,,2                    ;;!= l1 = 001400: 000001 000002 001400
+        autol   3,<>,4                  ;;!= l1 = 001406: 000003 000004 001406
+;
+; .if b, .if idn and .nchr with blank arguments
+;
+        .macro  isblk,a
+        .if     b,a
+        .word   001001                  ;;!! 001001
+        .iff
+        .word   001002                  ;;!! 001002
+        .endc
+        .if     idn,<a>,<>
+        .word   001003                  ;;!! 001003
+        .iff
+        .word   001004                  ;;!! 001004
+        .endc
+        .nchr   $$$,<a>
+        .word   $$$                     ;;!! $l1
+        .endm
+;
+        . = 1500
+        isblk                           ;;!= l1 = 001504: 000000
+        isblk   <>                      ;;!= l1 = 001512: 000000
+        isblk   a=                      ;;!= l1 = 001520: 000000
+        isblk   abc                     ;;!= l1 = 001526: 000003
+;
+; blank arguments passed to nested macros, same logic as in callr
+;
+        . = 2000
+        .macro  mreg,val,reg
+        .if     nb,val
+        mov     val,reg                 ;;!! $l1
+        .endc
+        .endm
+        .macro  mregs,p0,p1,p2
+        mreg    p0,r0
+        mreg    p1,r1
+        mreg    p2,r2
+        .endm
+        mregs   ,#5                     ;;!= l1 = 002000: 012701 000005
+        mregs   <>,#6                   ;;!= l1 = 002004: 012701 000006
+        mregs   ,,#7                    ;;!= l1 = 002010: 012702 000007
+1$:                                     ;;!! 002014:
+;
+        .end

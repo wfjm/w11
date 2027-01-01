@@ -38,6 +38,7 @@ The full set of tests is only run for tagged releases.
   - tools/e11: added configuration files for E11
   - tools/(tcode|xxdp): added startup files for E11
   - oskit/\*/: added startup files for E11 where feasible
+  - tools/bin/mac2lda: assemble and link with MACRO-11 under RT-11 in SimH
 
 ### Changes
 - tools changes
@@ -59,6 +60,7 @@ The full set of tests is only run for tagged releases.
     - BUGFIX: fix directly nested .if behavior
     - BUGFIX: fix unary operator after binary operator in expressions
     - BUGFIX: division by zero now gives a 'Z' error, was a Perl abort
+    - BUGFIX: blank macro arguments (empty place, <>, ^//, key=) handled properly
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

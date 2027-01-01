@@ -1,10 +1,12 @@
 #!/usr/bin/perl -w
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2013-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
-# 2026-12-30         1.2.8  BUGFIX: fix unary operator after binary operator
+# 2027-01-01         1.3.2  BUGFIX: blank macro arguments handled properly
+# 2026-12-31         1.3.1  BUGFIX: division by zero now gives a 'Z' error
+# 2026-12-30         1.3.0  BUGFIX: fix unary operator after binary operator
 # 2023-02-16  1373   1.2.7  BUGFIX: fix directly nested .if behavior
 # 2023-01-30  1361   1.2.6  use 'R' error code; fix 'S' logic
 # 2023-01-29  1360   1.2.5  BUFGIX: expressions: allow uop after bop operator;
@@ -1228,12 +1230,29 @@ sub parse_line {
         }
         my $iarg = 0;
         my $narg = 0;
+        my $aseen = 0;                  # argument seen since last ','
+        my $cseen = 0;                  # ',' seen
         while (1) {
           $rt = get_token(\%l, TMASK_MACROARG);
           my $key;
-          my $val;
-          last if $$rt{tag} eq 'EOL';
-          next if $$rt{tag} eq 'DEL';   # FIXME_code: is that OK ?
+          my $val = '';
+          my $iseol = $$rt{tag} eq 'EOL';
+          if ($iseol || $$rt{tag} eq 'DEL') {  # end or ',' seen ?
+            # a ',' always starts a further argument, also at end of line
+            if (!$aseen && ($cseen || !$iseol)) { # blank, keeps default
+              if ($iarg < scalar(@{$mexec{keys}})) {
+                $iarg += 1;
+                $narg += 1;
+              } else {
+                add_err(\%l, 'Q');      # too many arguments -> Q error
+              }
+            }
+            last if $iseol;
+            $aseen = 0;
+            $cseen = 1;
+            next;
+          }
+          $aseen = 1;
           if ($$rt{tag} eq 'MMOD') {    # modifier seen ?
             if ($$rt{val} eq '\\') {    # modifier '\' ?
               $rt = get_token(\%l, TMASK_MACROARG);
@@ -1272,7 +1291,7 @@ sub parse_line {
           }
           if (not defined $key) {
             if ($iarg < scalar(@{$mexec{keys}})) {
-              $key = $mexec{keys}[$iarg];
+              $key = $mexec{keys}[$iarg] if $val ne ''; # blank keeps default
               $iarg += 1;
               $narg += 1;
             } else {
@@ -2187,7 +2206,7 @@ sub get_token1 {
 
     } elsif ($c eq '<') {                   # <...> ------------------
       shift @$rcl;
-      my $val;
+      my $val = '';
       my $c = '';
       while (scalar(@$rcl)) {
         $c = shift @$rcl;
@@ -2199,7 +2218,7 @@ sub get_token1 {
 
     } elsif ($c eq '^') {                   # ^/.../ -----------------
       shift @$rcl;
-      my $val;
+      my $val = '';
       my $del = shift @$rcl;
       unless (defined $del) {
         add_err($rl, 'A');

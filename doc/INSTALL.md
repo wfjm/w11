@@ -72,6 +72,9 @@ distributions should be straightforward.
 
 - for cross-verification the SimH simulator is used.
   See [INSTALL_simh.md](INSTALL_simh.md) for the unfortunately gory details.
+  - the optional `mac2lda` tool (MACRO-11 under RT-11) needs in addition the
+    Perl module `Expect`  
+    -> package: `libexpect-perl`
 
 - additional requirements for using Cypress FX (on Nexys2/3) see
   [INSTALL_fx2_support.md](INSTALL_fx2_support.md).

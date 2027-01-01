@@ -38,6 +38,7 @@ The full set of tests is only run for tagged releases.
   - tools/e11: added configuration files for E11
   - tools/(tcode|xxdp): added startup files for E11
   - oskit/\*/: added startup files for E11 where feasible
+  - tools/bin/mac2lda: assemble and link with MACRO-11 under RT-11 in SimH
 
 ### Changes
 - tools changes
@@ -57,6 +58,18 @@ The full set of tests is only run for tagged releases.
       [ECO-041](ECO-041-vpush_abort_psw.md)
   - tools/bin/asm-11
     - BUGFIX: fix directly nested .if behavior
+    - BUGFIX: fix unary operator after binary operator in expressions
+    - BUGFIX: division by zero now gives a 'Z' error, was a Perl abort
+    - BUGFIX: fix blank macro arguments and -E option
+    - BUGFIX: fix behavior without listing, missing .end?, with labels on .end?
+    - BUGFIX: fix handling of ' in macro bodies
+    - BUGFIX: fix .ntype for @Rn, @(Rn) and other operand forms
+    - BUGFIX: fix range checks for .byte, branches and '.'
+    - BUGFIX: changing a symbol defined with =: now gives an 'M' error
+    - BUGFIX: .list and .nlist now act from their position, also without argument
+    - BUGFIX: stop after .end, on write errors and on endless recursion
+    - BUGFIX: no 'P' errors after a syntax error, .include of a directory fails
+    - BUGFIX: fix endless loop for lines starting with a register name
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

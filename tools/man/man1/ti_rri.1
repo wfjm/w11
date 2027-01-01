@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: ti_rri.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TI_RRI 1 2017-01-08 "Retro Project" "Retro Project Manual"
+.TH TI_RRI 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 ti_rri \- \fBRlink\fP Backend Server
@@ -31,23 +30,28 @@ and the server objects
 .IP "-"
 loads additional Tcl packages when requested with \fB\-\-pack\fP
 .IP "-"
-sets up logging and debug according to  \fB\-\-log\fP,  \fB\-\-logl\fP,
+sets up logging and debug according to \fB\-\-log\fP, \fB\-\-logl\fP,
 \fB\-\-dmpl\fP, and \fB\-\-tiol\fP
 .IP "-"
-sets up connection timeout according to  \fB\-\-tout\fP
+sets up the rlink response timeout according to \fB\-\-tout\fP
 .IP "-"
 starts an additional process if requested with \fB\-\-run\fP
 .IP "-"
 opens a connection when requested with \fB\-\-fifo\fP,
 \fB\-\-term\fP, or \fB\-\-cuff\fP
 .IP "-"
-and finally executes all remaining \fICOMMANDS\fP arguments as Tcl commands
+and finally executes all \fICOMMAND\fP arguments as Tcl commands
 .PD
 .RE
 .PP
-If no \fICOMMANDS\fP are present or if the \fB\-\-int\fP options are given
+If no \fICOMMAND\fP is present or if the \fB\-\-int\fP option is given
 an interactive mode is entered with all features of \fBtclsh\fP(1) with
-tclreadline loaded.
+tclreadline loaded. This requires that stdin is a terminal. If it is not,
+\fBti_rri\fP exits after all \fICOMMAND\fP arguments are executed, even when
+\fB\-\-int\fP is given.
+.PP
+Only one of the options \fB\-\-fifo\fP, \fB\-\-term\fP, and
+\fB\-\-cuff\fP can be given.
 .
 .\" ------------------------------------------------------------------
 .SH OPTIONS
@@ -75,18 +79,22 @@ Optional arguments are
 .RS
 .IP \fBname\fP
 name prefix for the named pipe file names. Default is 'rlink_cext_fifo'.
-Two fifo's are generated, one with a '_tx' and one with a '_tx' appended
-to the name prefix.
+Two fifos are used, one with '_rx' and one with '_tx' appended to the name
+prefix. The '_rx' fifo carries the data from \fBti_rri\fP to the test bench,
+the '_tx' fifo the data from the test bench to \fBti_rri\fP. They are created
+if they do not exist.
 .IP \fBopts\fP
 comma-separated list of further fifo port options:
 .RS
 .PD 0
 .IP \fBkeep\fP
-fifo is kept open on exit
+keep the test bench running when the port is closed. The test bench will wait
+for a reconnect instead of terminating.
 .IP \fBxon\fP
 software flow control (xon/xoff)
 .IP \fBnoinit\fP
-defer link initialization (debug or test benches)
+defer link initialization (debug or test benches). The link must be initialized
+later with the Tcl command 'rlc init'.
 .PD
 .RE
 
@@ -103,8 +111,8 @@ open a serial port type \fBrlink\fP port. Optional arguments are
 .IP \fBname\fP
 tty device name, default is 'USB0'. If \fIname\fP does not start with '/'
 the name is prefixed with '/dev/tty'. The special device name 'USBD'
-triggers the auto-detection of a Digilent board with an FT2232C-based
-interface.
+triggers the auto-detection of a Digilent board with an FT2232HQ-based
+interface. If several boards are connected, the first one found is used.
 .IP \fBbaud\fP
 serial port baud rate, default is '115k'. Allowed baud rate settings are:
 .RS
@@ -113,11 +121,11 @@ serial port baud rate, default is '115k'. Allowed baud rate settings are:
 2400, 4800, 9600, 19200, 19k, 38400, 38k,
 57600, 57k, 115200, 115k, 230400, 230k,
 460800, 460k, 500000, 500k, 921600, 921k,
-1000000, 1000k, 1M, 1500000, 1500k,
+1000000, 1000k, 1M, 1152000, 1152k, 1500000, 1500k,
 2000000, 2000k, 2M, 2500000, 2500k,
-3000000, 3000k, 3M, 4000000, 4000k, 4M,
-5000000, 5000k, 5M, 6000000, 6000k, 6M,
-1000000, 10000k, 10M, 12000000, 12000k, 12M
+3000000, 3000k, 3M, 3500000, 3500k, 4000000, 4000k, 4M,
+5000000, 5000k, 5M, 6000000, 6000k, 6M, 6666666, 6666k,
+10000000, 10000k, 10M, 12000000, 12000k, 12M
 
 .PD
 .RE
@@ -132,7 +140,8 @@ hardware flow control (cts/rts)
 .IP \fBxon\fP
 software flow control (xon/xoff)
 .IP \fBnoinit\fP
-defer link initialization (debug or test benches)
+defer link initialization (debug or test benches). The link must be initialized
+later with the Tcl command 'rlc init'.
 .PD
 .RE
 .RE
@@ -142,7 +151,9 @@ defer link initialization (debug or test benches)
 open a USB via Cypress FX2 type \fBrlink\fP port. Optional arguments are
 .RS
 .IP \fBname\fP
-USB path, default derived from environment variables \fBRETRO_FX2_VID\fP and
+USB path, either in the form '/bus/dev' with 3 decimal digits each, or in the
+form 'vend:prod' with 4 hexadecimal digits each. The default is a 'vend:prod'
+path derived from the environment variables \fBRETRO_FX2_VID\fP and
 \fBRETRO_FX2_PID\fP.
 .IP \fBopts\fP
 comma-separated list of further cuff port options:
@@ -151,7 +162,8 @@ comma-separated list of further cuff port options:
 .IP \fBtrace\fP
 trace USB activities
 .IP \fBnoinit\fP
-defer link initialization (debug or test benches)
+defer link initialization (debug or test benches). The link must be initialized
+later with the Tcl command 'rlc init'.
 .PD
 .RE
 .RE
@@ -170,7 +182,7 @@ no logging
 .IP \fB1\fP 3
 log rlink commands with communication errors
 .IP \fB2\fP 3
-log rlink commands with failed checks
+like 1, and also log rlink commands with failed checks
 .IP \fB3\fP 3
 log all rlink commands
 .PD
@@ -191,20 +203,21 @@ no I/O trace
 .IP \fB1\fP 3
 trace buffer activities
 .IP \fB2\fP 3
-trace character activities
+like 1, and also trace the transferred characters
 .PD
 .RE
 .
 .\" -- --tout -----------------------------------
 .IP \fB\-\-tout=\fIdt\fR
-set connection timeout. Default is '1.'. Must be >0. . Should be set to a
-larger value when slow simulators are connected, e.g. post-implementation
+set rlink response timeout in seconds. Default is '1.'. Must be > 0.
+It should be set to a larger value when slow simulators are connected, e.g. post-implementation
 timing models.
 .
 .\" -- --int ------------------------------------
 .IP \fB\-\-int\fP
 enter interactive mode even when further Tcl commands are given on the
-\fBti_rri\fP command line.
+\fBti_rri\fP command line. Ignored if stdin is not a terminal. A single '-' as
+last argument has the same effect.
 .
 .\" -- --help -----------------------------------
 .IP \fB\-\-help\fP
@@ -218,7 +231,25 @@ all following arguments are treated as Tcl commands.
 .SH COMMANDS
 For arguments of the form '@<name>.tcl' the respective file is
 sourced. All other arguments are treated as Tcl commands and executed
-with eval.
+with eval. An argument of the form '@<name>' with a file type other than '.tcl'
+is an error.
+.PP
+If a command fails, an error message is printed and all remaining commands are
+skipped.
+.
+.\" ------------------------------------------------------------------
+.SH EXIT STATUS
+The exit status is 1 if the setup fails, for example in case of an invalid
+option or when the \fBrlink\fP port can not be opened. Note that the exit
+status is 0 when one of the \fICOMMAND\fP arguments fails.
+.
+.\" ------------------------------------------------------------------
+.SH ENVIRONMENT
+.IP \fBRETROBASE\fP
+root directory of the project. Must be defined, \fBti_rri\fP will exit with an
+error otherwise.
+.IP "\fBRETRO_FX2_VID\fP, \fBRETRO_FX2_PID\fP"
+USB vendor and product ID, used as default for \fB\-\-cuff\fP.
 .
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
@@ -228,9 +259,9 @@ Starts the \fBghdl\fP(1) test bench 'tb_tst_rlink_n4d' located in CWD via
 fifo communication for the test bench.
 .
 .IP "\fBti_rri --fifo=,xon --run='tbw tb_tst_rlink_arty'" 4
-Like above, starts arty rather n4d test bench. The rlink is operated with
+Like above, but starts the arty rather than the n4d test bench. The rlink is operated with
 software flow control. Note the comma in front of \fIxon\fP, required to
-ensure that the default pipe name is used !
+ensure that the default pipe name is used.
 
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"

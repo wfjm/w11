@@ -1,0 +1,9 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; check_fatal: .end in first of two input files
+;
+        .asect
+        . = 1000
+        .word   1
+        .end

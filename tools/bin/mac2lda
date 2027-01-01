@@ -1,0 +1,261 @@
+#!/usr/bin/perl -w
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2009-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+#
+#  Revision History:
+# Date         Rev Version  Comment
+# 2027-01-01         1.2    drop --mlb, add --help,--dsk; Expect 1.36 fixes
+# 2018-12-18  1089   1.1.3  rename failure to bailout
+# 2015-08-30   710   1.1.2  update path to RT11 V4.0 system disk
+# 2013-04-19   508   1.1.1  use 'comp/ena:lc' and 'set lp: lc' for lc listing
+# 2013-04-06   503   1.1    add --hostinc (host side .include handling)
+# 2013-03-24   499   1.0.2  add --suff option (extra suffix for generated files)
+# 2010-04-26   284   1.0.1  add error check for GetOptions
+# 2009-04-26   209   1.0    Initial version
+#
+# Assemble and link with MACRO-11 and LINK under RT-11 V4.0 running in SimH
+
+use 5.14.0;                                 # require Perl 5.14 or higher
+use strict;                                 # require strict checking
+
+use Getopt::Long;
+use FileHandle;
+use File::Copy;
+use File::Temp qw(tempdir);
+
+my %opts = ();
+
+GetOptions(\%opts, 'help',
+                   'hostinc',
+                   'I=s@',
+                   'suff=s',
+                   'dsk=s')
+  or bailout("bad command options");
+
+sub hostinc_file;               # handle host side including
+sub process_file;               # process one file
+sub exp_simh_prompt;            # expect simh prompt "sim> "
+sub exp_simh_cmd;               # send simh command
+sub exp_rt11_prompt;            # expect rt11 prompt "."
+sub exp_rt11_cmd;               # send rt11 command
+
+if (scalar(@ARGV) == 0 || $opts{help}) {
+  print_help();
+  exit 0;
+}
+
+# load Expect at run time to get a helpful message when it is missing
+eval { require Expect; 1 }
+  or bailout("Perl module Expect not found, install package libexpect-perl");
+
+my $retrobase = $ENV{RETROBASE};
+defined $retrobase
+  or bailout("\$RETROBASE not defined");
+
+unshift @{$opts{I}}, ".";                   # ./ is first in include path
+push @{$opts{I}}, "$retrobase/tools/asm-11";
+
+# timeouts are generous, they only matter when something goes wrong
+my $to_def = 10.;
+my $to_mac = 30.;
+
+# RT-11 V4.0 accepts only years from 73 to 99. Go back in steps of 24 years,
+# that gives a year between 76 and 99 and keeps leap years.
+my ($sec,$min,$hour,$mday,$mon,$year)=localtime(time);
+my @monnam = ('JAN','FEB','MAR','APR','MAY','JUN',
+              'JUL','AUG','SEP','OCT','NOV','DEC');
+$year -= 24 while $year > 99;
+my $rt11_date = sprintf "%02d-%s-%02d", $mday, $monnam[$mon], $year;
+my $rt11_time = sprintf "%02d:%02d:%02d", $hour,$min,$sec;
+
+my $kitdir  = "$retrobase/tools/oskit/rt11-40_rk";
+my $rt11dsk = $opts{dsk} // "$kitdir/rtv4_rk.dsk";
+
+unless (-r $rt11dsk) {
+  my $msg = "RT-11 system disk '$rt11dsk' not found";
+  $msg .= "\n  read $kitdir/README.md" .
+          "\n  and use rt11-40_rk_setup in that directory to install it"
+    unless defined $opts{dsk};
+  bailout($msg);
+}
+
+# All work is done in a temporary directory with a private copy of the system
+# disk. RT-11 writes to the disk, so this keeps the original untouched and
+# allows to run several mac2lda in parallel.
+my $tmpdir = tempdir("mac2lda_XXXXXX", TMPDIR => 1, CLEANUP => 1);
+
+foreach my $fnam (@ARGV) {
+  process_file($fnam);
+}
+
+exit 0;
+
+#-------------------------------------------------------------------------------
+sub hostinc_file1 {             # hostinc one file
+  my ($fnam, $ofh) = @_;
+  my $fh = new FileHandle;
+  $fh->open($fnam) or bailout("failed to open '$fnam': $!");
+
+  while (<$fh>) {
+    chomp;
+    if (m/^\s*\.include\s*\|(.*)\|\s*/) {
+      my $inam = $1;
+      print $ofh ";\n";
+      print $ofh "; HOSTINC: $inam ----------\n";
+      print $ofh ";\n";
+      unless ($inam =~ m|^/|) {
+        foreach (@{$opts{I}}) {
+          if (-r "$_/$inam") {
+            $inam = "$_/$inam";
+            last;
+          }
+        }
+      }
+      hostinc_file1($inam, $ofh);
+
+    } else {
+      print $ofh $_,"\n";
+    }
+  }
+  $fh->close();
+  return;
+}
+
+#-------------------------------------------------------------------------------
+sub hostinc_file {              # hostinc source file
+  my ($ifile, $ofile) = @_;
+
+  open my $ofh, ">", $ofile
+    or bailout("can't open tmp file '$ofile': $!");
+  hostinc_file1($ifile, $ofh);
+  close $ofh
+    or bailout("failed to write tmp file '$ofile': $!");
+  return;
+}
+
+#-------------------------------------------------------------------------------
+sub process_file {              # process one file
+  my ($fnam) = @_;
+  my $suff = $opts{suff} // '';
+
+  bailout("$fnam.mac not found or readable") unless -r "$fnam.mac";
+
+  my $tdsk = "$tmpdir/rt11.dsk";
+  my $tmac = "$tmpdir/tmpfil.mac";
+  my $tlda = "$tmpdir/tmpfil.lda";
+  my $tlst = "$tmpdir/tmpfil.lst";
+
+  unlink $tdsk, $tmac, $tlda, $tlst;
+  copy($rt11dsk, $tdsk)
+    or bailout("failed to copy '$rt11dsk' to '$tdsk': $!");
+  if ($opts{hostinc}) {
+    hostinc_file("$fnam.mac", $tmac);
+  } else {
+    copy("$fnam.mac", $tmac)
+      or bailout("failed to copy '$fnam.mac' to '$tmac': $!");
+  }
+
+  my $exp = Expect->spawn("pdp11")
+    or bailout("cannot spawn pdp11: $!");
+
+  $exp->expect($to_def, "PDP-11 simulator")
+    or bailout("pdp11 didn't start");
+
+  exp_simh_prompt($exp, $to_def);
+  exp_simh_cmd($exp, $to_def, "set cpu 11/70");
+  exp_simh_cmd($exp, $to_def, "set cpu idle");
+  exp_simh_cmd($exp, $to_def, "set cpu 1m");
+  # the default tti time=0 setting gives 50 chars/sec, slow
+  # setting time=50000 (means 1 char every 50000 instructions) is much
+  # faster and still seems safe
+  exp_simh_cmd($exp, $to_def, "dep tti time 50000");
+  exp_simh_cmd($exp, $to_def, "att rk0 $tdsk");
+  exp_simh_cmd($exp, $to_def, "att ptr $tmac");
+  exp_simh_cmd($exp, $to_def, "att ptp $tlda");
+  exp_simh_cmd($exp, $to_def, "att lpt $tlst");
+
+  $exp->send("boo rk0\n");
+
+  $exp->expect($to_def, "RT-11SJ")
+    or bailout("rt11 didn't boot");
+  $exp->expect($to_def, ".D 56=0")
+    or bailout("rt11 didn't initialize");
+
+  exp_rt11_prompt($exp, $to_def);
+  exp_rt11_cmd($exp, $to_def, "date $rt11_date");
+  exp_rt11_cmd($exp, $to_def, "time $rt11_time");
+
+  exp_rt11_cmd($exp, $to_def, "copy pc: tmpfil.mac");
+  exp_rt11_cmd($exp, $to_mac, "comp/cross/ena:lc/lis:tmpfil.lis tmpfil.mac");
+  exp_rt11_cmd($exp, $to_def, "link/map:tmpfil.map tmpfil/lda");
+  exp_rt11_cmd($exp, $to_def, "dir tmpfil.*");
+  exp_rt11_cmd($exp, $to_def, "copy tmpfil.lda pc:");
+  exp_rt11_cmd($exp, $to_def, "set lp: lc");
+  exp_rt11_cmd($exp, $to_def, "copy tmpfil.lis lp:");
+  exp_rt11_cmd($exp, $to_def, "copy tmpfil.map lp:");
+
+  $exp->send("\cE");
+  exp_simh_prompt($exp, $to_def);
+  $exp->send("q\n");
+
+  $exp->soft_close();
+
+  # deliver output only after a complete session, avoids that a partial file
+  # is taken as up-to-date by make
+  bailout("no lda output for '$fnam.mac'")     unless -s $tlda;
+  bailout("no listing output for '$fnam.mac'") unless -s $tlst;
+  copy($tlda, "$fnam.lda$suff")
+    or bailout("failed to write '$fnam.lda$suff': $!");
+  copy($tlst, "$fnam.lst$suff")
+    or bailout("failed to write '$fnam.lst$suff': $!");
+  return;
+}
+
+#-------------------------------------------------------------------------------
+sub exp_simh_prompt {           # expect simh prompt "sim> "
+  my ($exp, $timeout) = @_;
+  $exp->expect($timeout, '-re', "^sim> ")
+    or bailout("failed to get simh prompt");
+}
+
+#-------------------------------------------------------------------------------
+sub exp_simh_cmd {              # send simh command
+  my ($exp, $timeout, $cmd) = @_;
+  $exp->send("$cmd\n");
+  exp_simh_prompt($exp, $timeout);
+}
+
+#-------------------------------------------------------------------------------
+sub exp_rt11_prompt {           # expect rt11 prompt "."
+  my ($exp, $timeout) = @_;
+  # The newline must be part of the match, "^[.]" doesn't work. Expect 1.36
+  # searches the matched text again to get its position, and would find the
+  # first '.' in the buffer, e.g. the one in the echo of a file name.
+  $exp->expect($timeout, '-re', "\\n[.]")
+    or bailout("failed to get rt11 prompt");
+}
+
+#-------------------------------------------------------------------------------
+sub exp_rt11_cmd {              # send rt11 command
+  my ($exp, $timeout, $cmd) = @_;
+  $exp->send("$cmd\n");
+  exp_rt11_prompt($exp, $timeout);
+}
+
+#-------------------------------------------------------------------------------
+sub bailout {                   # failure exit (print to stderr and exit 1)
+  my ($msg) = @_;
+  print STDERR "mac2lda-F: $msg\n";
+  exit 1;
+}
+
+#-------------------------------------------------------------------------------
+sub print_help {
+  print "usage: mac2lda [options] <name>...\n";
+  print "  <name>      source file name without the .mac file type\n";
+  print "  --hostinc   expand .include directives on the host\n";
+  print "  --I=path    add path to the --hostinc search path\n";
+  print "  --suff=s    append s to the file type of generated files\n";
+  print "  --dsk=file  use file as RT-11 V4.0 RK05 system disk\n";
+  print "  --help      this message\n";
+}

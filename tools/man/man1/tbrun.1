@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: tbrun.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2016-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH TBRUN 1 2022-05-02 "Retro Project" "Retro Project Manual"
+.TH TBRUN 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 tbrun \- test bench driver
@@ -14,7 +13,7 @@ tbrun \- test bench driver
 .
 .SY tbrun
 .RI [ OPTION ]...
-.RI [ DSCFILE ]
+.RI [ DSCFILE ]...
 .YS
 .
 .\" ------------------------------------------------------------------
@@ -28,16 +27,16 @@ read the file \fIDSCFILE\fP, which describes the full set of test benches.
 The top-level \fIDSCFILE\fP typically includes other files which allow
 organizing the description in a well-structured manner. If no \fIDSCFILE\fP
 is specified the file \fItbrun.yml\fP in the current working directory is
-used.
+used. If several are specified, all of them are read.
 .IP "-"
 select based on the given \fB\-\-tag\fP and \fB\-\-exclude\fP options the
 tests to be executed in a given run.
 .IP "-"
 determine based on the \fB\-\-mode\fP option the simulation engine and
-the simulation type, behavioral or post-synthesis or later. See section
-MODES for details.
+the simulation type, behavioral or post-synthesis or later. See the
+\fB\-\-mode\fP option for details.
 .IP "-"
-execute the tests which as much parallelism as possible. The \fB\-\-jobs\fP
+execute the tests with as much parallelism as possible. The \fB\-\-jobs\fP
 option specifies the maximal number of jobs and a locking logic prevents
 more than one test from running in a working directory.
 .PD
@@ -53,32 +52,44 @@ specifies the tags a test must match to be selected for execution.
 \fItlist\fR can be a comma-separated list of tags, a test must match
 all tags given in \fItlist\fR to be selected.
 .br
+Each tag in \fItlist\fR is a regular expression which must match the whole tag
+of a test. For example 'foo' does not match the tag 'foobar', but 'foo.*' does.
+.br
 \fB\-\-tag\fP can be specified multiple times and the selections are ored.
 In effect, a test must match all tags in the \fItlist\fR of one of the
 specified \fB\-\-tag\fP options.
 .br
 If no \fB\-\-tag\fP option is given an implicit \fI\-\-tag=default\fP is
 assumed, so all tests with the tag 'default' are executed.
+.br
+Tests without any tag are always selected. If no test is selected, \fBtbrun\fP
+ends with an exit status of 1.
 .
 .\" -- --exclude ---------------------------------
 .IP \fB\-\-exclude=\fItlist\fR
 specifies the tags a test must not match. \fItlist\fR can again be a
 comma-separated list, a test that matches all the tags given is excluded.
+The tags are regular expressions, as for \fB\-\-tag\fP.
 .br
 \fB\-\-exclude\fP can be specified multiple times and the rejections are ored.
 In effect, a test is rejected if it matches all tags in the \fItlist\fR of
 one of the specified \fB\-\-exclude\fP options.
+Tests without any tag are never excluded.
 .
 .\" -- --all -------------------------------------
 .IP \fB\-\-all\fR
 is simply a shortcut for \fB\-\-tag=".*"\fR and selects all tags. Can be
-combined with \fB\-\-exclude\fP but not with other \fB\-\-tag\fP options.
+combined with \fB\-\-exclude\fP. Using it together with a \fB\-\-tag\fP
+option is an error.
 .
 .\" -- --mode ------------------------------------
 .IP \fB\-\-mode=\fImlist\fR
 determines the simulation engine and the type of simulation. Can be a
-comma-separated list, if several modes are specified all of them will
-be executed.
+comma-separated list, if several modes are specified a test is executed
+once for each of them.
+.br
+The test description defines which modes a test supports. A test is
+skipped without a message for modes it does not support.
 .br
 If no \fB\-\-mode\fP is given the default value 'bsim' is used.
 Note that unlike \fB\-\-tag\fP and \fB\-\-exclude\fP only a single
@@ -86,18 +97,20 @@ Note that unlike \fB\-\-tag\fP and \fB\-\-exclude\fP only a single
 last one will be used.
 
 .RS
-Each mode specification has the format '[\fIengine\fP]_[\fItype\fP]'
+Each mode specification has one of the formats '\fItype\fP',
+\&'\fIengine\fP', or '\fIengine\fP_\fItype\fP'
 and follows the model name suffix rules of the build system.
 
-If the \fIengine\fP part is omitted \fBghdl\fP(1) is assumed as the default.
+If the \fIengine\fP part is omitted \fBghdl\fP(1) is used. This is the only
+way to select \fBghdl\fP(1), it can't be specified as \fIengine\fP.
 If the \fItype\fP part is omitted 'bsim' is assumed as default.
-Other supported values for \fIengine\fP are
+The supported values for \fIengine\fP are
 .RS 2
 .PD 0
 .IP \fBISim\fP 6
-the Xilinx ISE build-in simulator
+the Xilinx ISE built-in simulator
 .IP \fBXSim\fP
-the Xilinx Vivado build-in simulator
+the Xilinx Vivado built-in simulator
 .PD
 .RE
 
@@ -115,11 +128,11 @@ post-optimize functional simulation (only Vivado)
 .IP \fBrsim\fP
 post-routing functional simulation (only Vivado)
 .IP \fBesim\fP
-post-synthesis timing simulation (only Vivado)
+post-synthesis timing simulation (only Vivado, only with XSim)
 .IP \fBpsim\fP
-post-optimize timing simulation (only Vivado)
+post-optimize timing simulation (only Vivado, only with XSim)
 .IP \fBtsim\fP
-post-routing timing simulation
+post-routing timing simulation (for Vivado only with XSim)
 .PD
 .RE
 .RE
@@ -132,12 +145,13 @@ Without the \fB\-\-jobs\fP option the tests are executed sequentially and
 the test output is forwarded immediately to \fIstdout\fP.
 
 With the \fB\-\-jobs\fP option a task dispatcher is used which starts the jobs,
-received and buffers the test output, and forwards it to \fIstdout\fP when the
-job completes. The test outputs are always in the original selection order,
-thus not affected by the completion order.
+receives and buffers the test output, and forwards it to \fIstdout\fP when the
+job and all jobs before it in the selection order have completed. The test
+outputs are therefore always in the original selection order, and not affected
+by the completion order.
 
-The task dispatcher displays also a progress line when \fIstdout\fP is a
-terminal device of the format
+When \fIstdout\fP is a terminal device the task dispatcher also displays a
+progress line of the format
 .EX
     #-I: t047: 5l 35.6s; t053: 5l 20.2s (26t,2w,31o)
 .EE
@@ -155,7 +169,7 @@ number of tasks still waiting for execution
 .IP "*w"
 number of tasks currently running
 .IP "*o"
-number of tasks in the pending output queue
+number of tasks with output not yet printed (includes waiting and running tasks)
 .PD
 .RE
 
@@ -163,31 +177,38 @@ Note that \fB\-\-jobs\fP enables the task dispatcher and thus output
 buffering and progress line output even when \fInjob\fP is '1' !
 .RE
 .
+.\" -- --tmax ------------------------------------
+.IP \fB\-\-tmax=\fItmax\fR
+specifies the maximal run time (as real time) of a test.
+\fItmax\fR must be an integer, the time unit is 1 s. A test which runs longer
+is killed and considered as \fBFAIL\fPed. Only effective together with the
+\fB\-\-jobs\fP option, otherwise ignored without a message.
+.
 .\" -- --tee -------------------------------------
 .IP \fB\-\-tee=\fIoutfile\fR
-if specified all output send to \fIstdout\fP except for the
+if specified all output sent to \fIstdout\fP except for the
 progress line updates is also written in the file \fIoutfile\fR.
 This is very convenient in conjunction with the \fB\-\-jobs\fP option
 which generates progress line output only when \fIstdout\fP is a terminal
 device.
 Using shell pipes and \fBtee\fP(1) will therefore prevent progress lines,
-use the \fB\-\-tee\fP instead to save the output into a file.
+use the \fB\-\-tee\fP option instead to save the output into a file.
 .
 .\" -- --list ------------------------------------
 .IP \fB\-\-list\fP
-list selected tags and quit.
+list the selected tests with their tags and quit.
 .
 .\" -- --dry -------------------------------------
 .IP \fB\-\-dry\fP
 dry run, prints the generated commands, but doesn't execute.
-When used without the \-\-jobs\fP option a commented list of shell commands
+When used without the \fB\-\-jobs\fP option a commented list of shell commands
 is printed which describes the linear execution of the selected tests.
 .br
-When used together with \-\-jobs\fP this option mainly serves to debug
+When used together with \fB\-\-jobs\fP this option mainly serves to debug
 the task dispatcher. A random wait of 0.2 to 1.8 sec is generated for each
 selected test.
 .
-\" -- --trace -----------------------------------
+.\" -- --trace -----------------------------------
 .IP \fB\-\-trace\fP
 prints additional information on job control.
 .
@@ -197,18 +218,18 @@ don't execute make step of the test bench.
 Will be forwarded to \fBtbrun_tbw\fP(1) and \fBtbrun_tbwrri\fP(1)
 based test benches.
 .
-\" -- --norun -----------------------------------
+.\" -- --norun -----------------------------------
 .IP \fB\-\-norun\fP
 don't execute run step of the test bench, useful to only execute make step.
 Will be forwarded to \fBtbrun_tbw\fP(1) and \fBtbrun_tbwrri\fP(1)
 based test benches.
 .
-\" -- --rlmon -----------------------------------
+.\" -- --rlmon -----------------------------------
 .IP \fB\-\-rlmon\fP
 enable the rlink monitor, will be forwarded to \fBtbrun_tbwrri\fP(1)
 based test benches.
 .
-\" -- --rbmon -----------------------------------
+.\" -- --rbmon -----------------------------------
 .IP \fB\-\-rbmon\fP
 enable the rbus monitor, will be forwarded to \fBtbrun_tbwrri\fP(1)
 based test benches.
@@ -225,7 +246,7 @@ specifies startup wait for post-synthesis and higher simulations.
 \fItwait\fR must be an integer, the time unit is 1 ns.  Will be forwarded
 to \fBtbrun_tbwrri\fP(1)-based test benches.
 .
-\" -- --help -------------------------------------
+.\" -- --help -------------------------------------
 .IP \fB\-\-help\fP
 print short help text.
 .
@@ -235,7 +256,7 @@ In case of an error, the exit codes are:
 .RS
 .PD 0
 .IP \fB1\fP 3
-run time errors, like a bad option, file not found, etc
+run time errors, like a bad option, file not found, no test selected, etc
 .IP \fB2\fP 3
 at least one test FAILed, test bench has FAILed
 .PD

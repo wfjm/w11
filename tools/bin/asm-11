@@ -1,10 +1,16 @@
 #!/usr/bin/perl -w
-# $Id: asm-11 1373 2023-02-16 11:21:26Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2013-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
+# 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option,
+#                           behavior without listing, missing .end*., .ntype,
+#                           .list/.nlist, range checks, '=:' handling,
+#                           labels on .end*, ' in macro bodies, behavior with
+#                           endless recursion or write errors.
+# 2026-12-31         1.3.1  BUGFIX: division by zero now gives a 'Z' error
+# 2026-12-30         1.3.0  BUGFIX: fix unary operator after binary operator
 # 2023-02-16  1373   1.2.7  BUGFIX: fix directly nested .if behavior
 # 2023-01-30  1361   1.2.6  use 'R' error code; fix 'S' logic
 # 2023-01-29  1360   1.2.5  BUFGIX: expressions: allow uop after bop operator;
@@ -44,6 +50,9 @@ use constant TMASK_STRING     => 0x0001;
 use constant TMASK_STRINGEXP  => 0x0002;
 use constant TMASK_MACROARG   => 0x0004;
 
+use constant MAXINCLUDE => 20;              # max .include nesting depth
+use constant MAXMACRO   => 1000;            # max macro call nesting depth
+
 my %opts = ();
 
 GetOptions(\%opts, "help", "E", "M",
@@ -68,6 +77,7 @@ push @{$opts{L}}, "$ENV{RETROBASE}/tools/asm-11/mlib" if defined $ENV{RETROBASE}
 my %list = (cnd => 0,                       # unsatisfied conditional code   off
             me  => 0,                       # macro&repeat expansions        off
             meb => 1);                      # macro&repeat expansions binary  on
+my $listlvl = 0;                            # .list/.nlist level count
 # --list and --nlist
 foreach my $arg (@{$opts{list}}) {
   if (exists $list{$arg}) {
@@ -308,6 +318,7 @@ my $mdefnam;                                # macro currently being defined
 my $mdeflvl = 0;                            # .macro definition depth
 my @mexecstk;                               # macro execution stack
 my $mexit = 0;                              # mexit flag
+my $inclvl = 0;                             # file nesting level
 my $mautolbl = 30000;                       # auto-generated label
 # rept stack
 my @reptstk;                                # active .rept stack
@@ -337,6 +348,7 @@ my $pass;
 
 my @t_pushback;
 
+my $dotlimit = 0;                           # '.' beyond 160000 or 177776
 my $defincdot = 0;                          # defered increment for '.'
 my $out_dot;                                # current . for output
 my @out_data;                               # output data
@@ -379,13 +391,30 @@ if ($opts{lsm} || $opts{olsm}) {
 $pass = 1;
 foreach my $fname (@ARGV) {
   read_file($fname);
+  last if $end;                             # ignore further files after .end
 }
 if ($end == 0 && ($mdeflvl + $reptlvl +     # no .end but .macro or .rept open
                   scalar(@ifstk) != 0)) {     # or .endc open
   pass1_line(1, 0, '');                       # add dummy line
   add_err($src[-1], 'E');                     # and signal E error
+  my @miss;                                   # and show what is missing
+  push @miss, ".endm for '$mdefnam'" if $mdeflvl;
+  push @miss, '.endr' if $reptlvl;
+  push @miss, '.endc' if scalar(@ifstk);
+  $src[-1]{line} = '; missing ' . join(', ', @miss);
 }
-exit 0 if $opts{E} || $opts{M};             # stop after pass1 for -E -M
+if ($opts{M}) {                             # stop after pass1 for -M
+  check_stdout();
+  exit 0;
+}
+if ($opts{E}) {                             # stop after pass1 for -E
+  foreach my $rl (@src) {                     # no listing, so show error lines
+    next if $$rl{err} eq '';
+    printf STDERR "%s:%d: %s: %s\n", $flist[$$rl{fileno}-1], $$rl{lineno},
+      prt_err($rl), $$rl{line};
+  }
+  exit_status();
+}
 $lst{'...top'}->{val} = $psect{'.abs.'}{dotmax};
 dump_sym() if $opts{dsym1};
 
@@ -412,15 +441,43 @@ write_cof($cof_fname) if $cof_do;
 write_lsm($lsm_fname) if $lsm_do;
 
 # and exit
-if ($errcnt_tot > 0) {
-  print STDERR "asm-11-E: compilation errors:";
-  foreach my $err (sort keys %errcnt) {
-    printf STDERR "  %s: %d", $err, $errcnt{$err};
+exit_status();
+
+#-------------------------------------------------------------------------------
+# print error summary and exit, status is 1 in case of errors
+
+sub exit_status {
+  check_stdout();
+  if ($errcnt_tot > 0) {
+    print STDERR "asm-11-E: compilation errors:";
+    foreach my $err (sort keys %errcnt) {
+      printf STDERR "  %s: %d", $err, $errcnt{$err};
+    }
+    print STDERR "\n";
+    exit 1;
   }
-  print STDERR "\n";
-  exit 1;
+  exit 0;
 }
-exit 0;
+
+#-------------------------------------------------------------------------------
+# close output file, close also reports errors of previous writes
+# remove an incomplete file, otherwise make takes it as up to date
+
+sub close_file {
+  my ($fh,$fname) = @_;
+  return if $fname eq '-';                  # see check_stdout
+  return if close($fh);
+  my $msg = $!;
+  unlink $fname if -f $fname && ! -l $fname;  # only regular files
+  bailout("write to '$fname' failed: $msg");
+}
+
+#-------------------------------------------------------------------------------
+
+sub check_stdout {
+  bailout("write to stdout failed: $!") if STDOUT->error || ! STDOUT->flush;
+  return;
+}
 
 #-------------------------------------------------------------------------------
 
@@ -439,11 +496,16 @@ sub create_fname {
 
 sub read_file {
   my ($fname) = @_;
+  no warnings 'recursion';                  # depth is limited
+  bailout("include of '$fname' nested too deep, more than " . MAXINCLUDE .
+          " levels") if $inclvl > MAXINCLUDE;
+  $inclvl += 1;
   my $fh;
   if ($fname eq "-") {
     $fh = *STDIN;
   } else {
     bailout("'$fname' not found or readable") if (not -r $fname);
+    bailout("'$fname' is a directory") if -d $fname;
     $fh = new FileHandle;
     $fh->open($fname) or bailout("failed to open '$fname': $!");
   }
@@ -459,14 +521,21 @@ sub read_file {
   while (<$fh>) {
     chomp;
     my $line = $_;
-    if ($opts{E} && $line !~ m/\s*\.(include|mcall)/) {   # if -E and no include
-      printf "$line\n";                           # write to stdout
+    my $eline = $line;                      # line to be written for -E
+    if ($opts{E} && $line =~
+        m/^(\s*[a-zA-Z0-9\$\.]+::?)?\s*\.(include|mcall)(?![a-zA-Z0-9\$\.])/) {
+      print "$1\n" if defined $1;             # keep label
+      $eline = undef;                         # drop .include and .mcall
     }
     $lineno += 1;
     pass1_line($fileno, $lineno, $line);
+    # write line after processing, so that macros loaded by a .mcall in a macro
+    # body are defined before the line which uses them
+    print "$eline\n" if $opts{E} && defined $eline;
     last if $end;
   }
 
+  $inclvl -= 1;
   return;
 }
 
@@ -474,7 +543,10 @@ sub read_file {
 
 sub exec_macro {
   my ($rmexec) = @_;
+  no warnings 'recursion';                  # depth is limited
   my $mname = $rmexec->{name};
+  bailout("call of macro '$mname' nested too deep, more than " . MAXMACRO .
+          " levels") if scalar(@mexecstk) >= MAXMACRO;
   my $ifstklvl = scalar(@ifstk);            # remember initial .if stack depth
   push @mexecstk, {name => $mname,
                    narg => $rmexec->{narg}};
@@ -484,17 +556,19 @@ sub exec_macro {
     my $lineno = $rmline->{lineno};
     my $line   = '';
     while ($lrest =~ m/([a-zA-Z\$\.][a-zA-Z0-9\$\.]*)/) {
-      $line .= $`;
-      $line .= (defined $rmexec->{vals}{$1}) ? $rmexec->{vals}{$1} : $1;
+      my ($pre,$name) = ($`,$1);
       $lrest = $';
-      if (length($lrest) > 0 && substr($lrest,0,1) eq "'") { # concatenation
-        $lrest = substr($lrest,1);
+      if (defined $rmexec->{vals}{$name}) {   # formal argument ?
+        $pre   =~ s/'$//;                       # concatenation: drop one '
+        $lrest =~ s/^'//;                       #   before and after argument
+        $name  = $rmexec->{vals}{$name};
       }
+      $line .= $pre . $name;
     }
     $line .= $lrest;
     $mexit = 0;
     pass1_line($fileno, $lineno, $line);
-    last if $mexit;
+    last if $mexit || $end;
   }
   $mexit = 0;
   pop @mexecstk;
@@ -514,8 +588,11 @@ sub delete_macro {
 
 sub pass1_line {
   my ($fileno,$lineno,$line) = @_;
+  no warnings 'recursion';                  # depth is limited
 
   my $rl = parse_line($fileno, $lineno, $line);
+  $$rl{list} = {%list, lvl => $listlvl};    # keep .list status for pass 2
+  $$rl{edot} = getdot();                    # keep . after this line for pass 2
   dump_rl($rl) if $opts{tpass1};
   push @src, $rl;
 
@@ -524,7 +601,7 @@ sub pass1_line {
     my $fnam = $$rl{ifile};
     unless ($fnam =~ m|^/|) {
       foreach (@{$opts{I}}) {
-        if (-r "$_/$fnam") {
+        if (-r "$_/$fnam" && ! -d "$_/$fnam") {
           $fnam = "$_/$fnam";
           last;
         }
@@ -563,7 +640,7 @@ sub pass1_line {
           $mseen = 1 if $line =~m/^\s*\.macro/; # .macro seen ?
           next unless $mseen;
           pass1_line($fileno, $lineno, $line);
-          printf "$line\n" if $opts{E};     # if -E write to stdout
+          print "$line\n" if $opts{E};      # if -E write to stdout
           last if $mdeflvl == 0;                # final .endm seen ?
         }
       } else {
@@ -581,9 +658,9 @@ sub pass1_line {
         foreach my $rline (@{$reptstk[-1]{body}}) {
           $mexit = 0;
           pass1_line($rline->{fileno}, $rline->{lineno}, $rline->{line});
-          last if $mexit;
+          last if $mexit || $end;
         }
-        last if $mexit;
+        last if $mexit || $end;
       }
       $mexit = 0;
       pop @reptstk;
@@ -654,7 +731,8 @@ sub parse_line {
 
   # basics flags
   add_flag(\%l, 'm') if scalar(@mexecstk);  # in macro execution
-  add_flag(\%l, 'r') if scalar(@reptstk);   # in .rept expansion
+  # in .rept expansion, but not for the body of an outermost .rept definition
+  add_flag(\%l, 'r') if scalar(@reptstk) > ($reptlvl > 0 ? 1 : 0);
 
   # quit if invalid character found (non 7 bit ascii in asm-11)
   foreach my $c (@{$l{cl}}) {
@@ -667,8 +745,7 @@ sub parse_line {
   # handling for .macro and .rept definitions and conditional blocks
   my $dnam = '';
   my $ltrim = $line;
-  $ltrim =~ s/^[a-zA-Z\$\.][a-zA-Z0-9\$\.]*://; # trim label
-  $ltrim =~ s/^[0-9]+\$]://;                    # trim local label
+  $ltrim =~ s/^\s*([a-zA-Z\$\.][a-zA-Z0-9\$\.]*|[0-9]+\$)\s*::?//; # trim label
   $ltrim =~ s/^\s*//;                           # trim leading white
   if ($ltrim =~ m/^(\.[a-zA-Z\$\.][a-zA-Z0-9\$\.]*)/) {  # directive seen
     $dnam = $1;
@@ -687,6 +764,7 @@ sub parse_line {
         add_flag(\%l,'d');                      # flag condition drop
         return \%l;                             # ignore line
       }
+      $l{cl} = [split '',$ltrim];             # ignore label, like MACRO-11
     }
   }
 
@@ -701,6 +779,7 @@ sub parse_line {
                                   };
       return \%l;
     }
+    $l{cl} = [split '',$ltrim];             # ignore label, like MACRO-11
   }
 
   if (defined $mdefnam) {                   # handle .macro definition
@@ -714,6 +793,7 @@ sub parse_line {
                                     };
       return \%l;
     }
+    $l{cl} = [split '',$ltrim];             # ignore label, like MACRO-11
   }
 
   STATE: while (1) {
@@ -804,7 +884,8 @@ sub parse_line {
       my $rt0 = $l{tl}[-1];
       my $op = $$rt0{val};
       $l{oper} = $op;
-      if (exists $pst{$op}) {
+      # register names are in pst too, they start an implicit .word
+      if (exists $pst{$op} && $pst{$op}{typ} ne 'reg') {
         my $rs = $pst{$op};
         if ($$rs{typ} eq 'dir') {           # directives ------------------
           $d_dire = $op;
@@ -966,7 +1047,7 @@ sub parse_line {
               while (1) {                   # loop over argument definitions
                 $rt = get_token(\%l, TMASK_MACROARG);
                 last if $$rt{tag} eq 'EOL';
-                next if $$rt{tag} eq 'DEL'; # FIXME_code: is that OK ?
+                next if $$rt{tag} eq 'DEL'; # skip empty places (not MACRO-11)
 
                 my $mod;
                 my $key;
@@ -1103,46 +1184,20 @@ sub parse_line {
 
           } elsif ($op eq '.ntype') {         # .ntype ---------------
             $rt = get_token(\%l, $tmask);
-            my $val = 0;
+            $l{lstval} = 0;
+            $state = 'end';
             if (scalar(@mexecstk) > 0) {      # inside macro ?
               if ($$rt{tag} eq 'SYM') {       # name found ?
-                my $sym = $$rt{val};
-                $rt = get_token(\%l, TMASK_MACROARG);
-                $rt = get_token(\%l, TMASK_MACROARG) if $$rt{tag} eq 'DEL';
-                if ($$rt{tag} eq 'SYM' || $$rt{tag} eq 'MVAL') {
-                  my $aexp = $$rt{val};       # address expression
-                  my $reg = 'pc';             # register name
-                  my $mod = 0;                # address mode
-                  # determine ntype with a bit of heuristics, avoid full parsing
-                  if ($aexp =~ m/^@#.*$/) {                          # @#xxx
-                    $mod = 3;
-                  } elsif ($aexp =~ m/^#.*$/) {                       # #xxx
-                    $mod = 2;
-                  } elsif ($aexp =~ m/^(r[0-5]|sp|pc)$/) {            # rx
-                    $mod = 0;
-                    $reg = $1;
-                  } elsif ($aexp =~ m/^\((r[0-5]|sp|pc)\)$/) {        # (rx)
-                    $mod = 1;
-                    $reg = $1;
-                  } elsif ($aexp =~ m/^(@?)\((r[0-5]|sp|pc)\)\+$/) {   # @?(rx)+
-                    $mod = ($1 eq '@') ? 3 : 2;
-                    $reg = $2;
-                  } elsif ($aexp =~ m/^(@?)-\((r[0-5]|sp|pc)\)$/) {   # @?-(rx)
-                    $mod = ($1 eq '@') ? 5 : 4;
-                    $reg = $2;
-                  } elsif ($aexp =~ m/^(@?).+\((r[0-5]|sp|pc)\)$/) {  # @?nn(rx)
-                    $mod = ($1 eq '@') ? 7 : 6;
-                    $reg = $2;
-                  } elsif ($aexp =~ m/^(@?).+$/) {                    # @?nn
-                    $mod = ($1 eq '@') ? 7 : 6;
-                  }
-                  #
-                  $val = 8*$mod + $pst{$reg}{val};
-                  setsym(\%l, 'ass', $sym, $val);
-                  $l{typ}    = 'nxx';
-                  $l{asym}   = $sym;
-                } else {
+                $a_sym = $$rt{val};
+                $rt = get_token(\%l, $tmask);
+                $rt = get_token(\%l, $tmask) if check_token($rt, 'DEL', ',');
+                if ($$rt{tag} eq 'EOL') {
                   add_err(\%l, 'A');          # no value -> A error
+                } else {                      # parse like a general operand
+                  pushback_token(\%l);
+                  $op_cmod_def = undef;
+                  push @stack, 'nt_end';
+                  $state = 'g_beg';
                 }
               } else {
                 add_err(\%l, 'A');            # no symbol-> A error
@@ -1150,8 +1205,6 @@ sub parse_line {
             } else {
               add_err(\%l, 'O');              # outside macro -> O error
             }
-            $l{lstval} = $val;
-            $state = 'end';
 
           } elsif ($op eq '.rept') {          # .rept ----------------
             add_flag(\%l,'R');                # flag .rept definition
@@ -1174,15 +1227,21 @@ sub parse_line {
 
           } elsif ($op eq '.list' ||          # .list ----------------
                    $op eq '.nlist') {         # .nlist ---------------
+            my $nopt = 0;
             while (1) {                       # loop over options
               $rt = get_token(\%l, $tmask);
               last if $$rt{tag} eq 'EOL';
+              $nopt += 1;
               next if check_token($rt, 'DEL', ',');
               if ($$rt{tag} eq 'SYM') {
                 $list{$$rt{val}} = $op eq '.list' if exists $list{$$rt{val}};
               } else {
                 add_err(\%l, 'A');            # non-symbol as arg -> O error
               }
+            }
+            if ($nopt == 0) {                 # no options -> change level
+              $listlvl += ($op eq '.list') ? 1 : -1;
+              $l{nolst} = 1;                    # never listed, like MACRO-11
             }
             $state = 'end';
           } elsif ($op eq '.end') {           # .end -----------------
@@ -1228,12 +1287,29 @@ sub parse_line {
         }
         my $iarg = 0;
         my $narg = 0;
+        my $aseen = 0;                  # argument seen since last ','
+        my $cseen = 0;                  # ',' seen
         while (1) {
           $rt = get_token(\%l, TMASK_MACROARG);
           my $key;
-          my $val;
-          last if $$rt{tag} eq 'EOL';
-          next if $$rt{tag} eq 'DEL';   # FIXME_code: is that OK ?
+          my $val = '';
+          my $iseol = $$rt{tag} eq 'EOL';
+          if ($iseol || $$rt{tag} eq 'DEL') {  # end or ',' seen ?
+            # a ',' always starts a further argument, also at end of line
+            if (!$aseen && ($cseen || !$iseol)) { # blank, keeps default
+              if ($iarg < scalar(@{$mexec{keys}})) {
+                $iarg += 1;
+                $narg += 1;
+              } else {
+                add_err(\%l, 'Q');      # too many arguments -> Q error
+              }
+            }
+            last if $iseol;
+            $aseen = 0;
+            $cseen = 1;
+            next;
+          }
+          $aseen = 1;
           if ($$rt{tag} eq 'MMOD') {    # modifier seen ?
             if ($$rt{val} eq '\\') {    # modifier '\' ?
               $rt = get_token(\%l, TMASK_MACROARG);
@@ -1272,7 +1348,7 @@ sub parse_line {
           }
           if (not defined $key) {
             if ($iarg < scalar(@{$mexec{keys}})) {
-              $key = $mexec{keys}[$iarg];
+              $key = $mexec{keys}[$iarg] if $val ne ''; # blank keeps default
               $iarg += 1;
               $narg += 1;
             } else {
@@ -1503,6 +1579,13 @@ sub parse_line {
     } elsif ($state eq 'g_end') {           # state: g_end -------------------
         $state = pop @stack;
 
+    } elsif ($state eq 'nt_end') {          # state: nt_end ------------------
+      $l{lstval} = 8*$op_cmod + $op_creg;     # address mode of operand
+      setsym(\%l, 'ass', $a_sym, $l{lstval});
+      $l{typ}    = 'nxx';
+      $l{asym}   = $a_sym;
+      $state = 'end';
+
     } elsif ($state eq 'e_beg') {           # state: e_beg -------------------
       $e_ibeg = scalar(@{$l{tl}});
       @e_pbeg = ();
@@ -1643,7 +1726,7 @@ sub parse_line {
           $l{typ}    = 'data';
           $l{incdot} = $size * $val;
         } else {
-          add_err(\%l, 'A');
+          add_err(\%l, (scalar(@d_elist) == 1) ? 'U' : 'A');
         }
 
       } elsif ($d_dire eq '.if') {          # .if --------------------
@@ -1672,7 +1755,7 @@ sub parse_line {
           $cnt = eval_exp(\%l, $d_elist[0]{ibeg}, $d_elist[0]{iend});
         }
         unless (defined $cnt) {
-          add_err(\%l, 'A');
+          add_err(\%l, (scalar(@d_elist) == 1) ? 'U' : 'A');
           $cnt = 0;
         }
         $l{lstval} = $cnt;
@@ -1789,10 +1872,13 @@ sub parse_line {
       die "BUGCHECK: unexpected state '$state'\n";
     }
   }
-  # Check that no code is generated between 160000 and 161000.
+  # Check that '.' doesn't grow beyond 160000 or 177776 (see incdot) and
+  # that no code is generated between 160000 and 161000.
   # That stops code growth into the IO page, but allows to compile
   # code for a m9312 type boot PROMs which start at 165000.
-  if (defined $l{dot} &&  $l{dot} > 0160000 &&  $l{dot} < 0161000) {
+  if ($dotlimit ||
+      (defined $l{dot} &&  $l{dot} > 0160000 &&  $l{dot} < 0161000)) {
+    $dotlimit = 0;
     add_err(\%l, 'S');                         # -> signal S (asm-11 specific)
     $mexit = 1;                                # abort .macro or .rept
     $end = 1;                                  # abort file reading
@@ -1859,7 +1945,11 @@ sub setdot {
 sub incdot {
   my ($inc) = @_;
   return unless defined $inc;
-  setdot(0177777 & (getdot() + $inc));
+  my $dot = getdot();
+  my $new = $dot + $inc;
+  # only evaluated in pass 1, at the end of parse_line
+  $dotlimit = 1 if ($dot <= 0160000 && $new > 0160000) || $new > 0177777;
+  setdot(0177777 & $new);
   return;
 }
 
@@ -1895,17 +1985,30 @@ sub setsym {
 
   my $namelc = lc($name);
 
-  if ($typ ne 'ass' && exists $lst{$namelc} &&
+  if ($typ =~ m/^l?lbl$/ && exists $lst{$namelc} &&
       $lst{$namelc}{typ} ne 'udef' && $pass==1) {
     # Note: 'M' etaging done in pass 2!
     $lst{$namelc}{mdef} = 1;
     return;
   }
 
+  # A symbol defined as label or with '=:' must have the same value in all
+  # definitions, otherwise all of them get an 'M' in pass 2. Only values of the
+  # same pass are compared, because forward references are undefined in pass 1.
+  my $rold  = $lst{$namelc};
+  my $const = $typ ne 'ass' || $$rold{const};
+  my $chg   = $$rold{chg};
+  $chg = 1 if defined $val && defined $$rold{val} &&
+              ($$rold{pass} // 0) == $pass && $val != $$rold{val};
+
   $lst{$namelc} = {name => $name,
                    val  => $val,
                    typ  => $typ,
-                   psect=> $cur_psect};
+                   psect=> $cur_psect,
+                   pass => $pass,
+                   const=> $const,
+                   chg  => $chg,
+                   mdef => $$rold{mdef} || ($const && $chg)};
   return;
 }
 
@@ -1953,18 +2056,16 @@ sub lst_checkmdef {
 #-------------------------------------------------------------------------------
 
 sub eval_exp {
-  my ($rl,$ibeg,$iend,$nest) = @_;
+  my ($rl,$ibeg,$iend) = @_;
   my $rtl = $$rl{tl};
   my @uop;
   my $bop;
   my @val;
 
   return undef unless defined $ibeg && defined $iend;
-  return undef unless defined $$rtl[$ibeg] || $nest; # FIXME_code: test em !!
 
   for (my $i=$ibeg; $i<=$iend; $i++) {
     my $rt = $$rtl[$i];
-    my $do_uop = 0;
     if      ($$rt{tag} eq 'NUM') {
       push @val, $$rt{nval};
 
@@ -1973,36 +2074,35 @@ sub eval_exp {
 
     } elsif ($$rt{tag} eq 'OP' && $$rt{typ} eq 'u') {
       push @uop, $$rt{val};
+      next;                                 # operand still missing
 
     } elsif ($$rt{tag} eq 'OP' && $$rt{typ} eq 'b') {
       $bop = $$rt{val};
+      next;                                 # 2nd operand still missing
 
     } elsif ($$rt{val} eq '<') {
       my $pend = $$rt{pend};
       die "BUGCHECK: pend not found for rtl[$i]" unless defined $pend;
-      push @val, eval_exp($rl,$i+1,$pend-1,1);
+      push @val, eval_exp($rl,$i+1,$pend-1);
       $i = $pend;
 
     } else {
       die "BUGCHECK: tag='$$rt{tag}', val='$$rt{val}'\n";
     }
 
-    # if stack non-empty: return undef on undef, apply unary operators
-    if (scalar(@val) > 0) {
-      return undef unless defined $val[-1];
-      my $o;
-      while($o = pop @uop) {
-        my $v = pop @val;
-        if      ($o eq '+') {
-        } elsif ($o eq '-') {
-          $v = -$v;
-        } elsif ($o eq '^c') {
-          $v = ~$v;
-        } else {
-          die "BUGCHECK: tag='OP(u)', val='$o'\n";
-        }
-        push @val, (0177777 & $v);
+    # here only after an operand: return undef on undef, apply unary operators
+    return undef unless defined $val[-1];
+    while (my $o = pop @uop) {
+      my $v = pop @val;
+      if      ($o eq '+') {
+      } elsif ($o eq '-') {
+        $v = -$v;
+      } elsif ($o eq '^c') {
+        $v = ~$v;
+      } else {
+        die "BUGCHECK: tag='OP(u)', val='$o'\n";
       }
+      push @val, (0177777 & $v);
     }
 
     # if stack has 2 operands: apply binary operator
@@ -2019,7 +2119,12 @@ sub eval_exp {
       } elsif ($bop eq '*') {               # '*': multiplication
         $v = int16($v1) * int16($v2);
       } elsif ($bop eq '/') {               # '/': division
-        $v = int(int16($v1) / int16($v2));
+        if (int16($v2) == 0) {              # zero divide: Z error, result 0
+          add_err($rl, 'Z');
+          $v = 0;
+        } else {
+          $v = int(int16($v1) / int16($v2));
+        }
       } elsif ($bop eq '&') {               # '&': bit-wise and
         $v = int($v1) & int($v2);
       } elsif ($bop eq '!') {               # '!': bit-wise or
@@ -2184,7 +2289,7 @@ sub get_token1 {
 
     } elsif ($c eq '<') {                   # <...> ------------------
       shift @$rcl;
-      my $val;
+      my $val = '';
       my $c = '';
       while (scalar(@$rcl)) {
         $c = shift @$rcl;
@@ -2196,7 +2301,7 @@ sub get_token1 {
 
     } elsif ($c eq '^') {                   # ^/.../ -----------------
       shift @$rcl;
-      my $val;
+      my $val = '';
       my $del = shift @$rcl;
       unless (defined $del) {
         add_err($rl, 'A');
@@ -2462,6 +2567,9 @@ sub pass2 {
 
     # generate output data
     pass2_out($rl);
+    # lines with Q or A error can differ in size between pass 1 and 2. Continue
+    #   with . from pass 1 to avoid P errors for all labels which follow
+    setdot($$rl{edot}) if $$rl{err} =~ m/[AQ]/;
     # listing if requested or error detected in this line
     if ($lst_do) {
       pass2_lst_line($rl, $fh);
@@ -2474,6 +2582,7 @@ sub pass2 {
   }
 
   pass2_lst_end($fh) if $lst_do;
+  close_file($fh, $lst_fname) if $lst_do;
 
   return;
 }
@@ -2555,7 +2664,7 @@ sub pass2_out {
             add_err($rl, 'U');
           }
         }
-        # FIXME_code: handle T error here !!
+        add_err($rl, 'T') if $size == 1 && not is_byte($val);
         $val &= $mask;
         if ($$rl{oper} eq '.word') {
           out_w($rl, $val);
@@ -2583,10 +2692,8 @@ sub pass2_out {
             $val = 0;
             add_err($rl, 'U');
           }
-          if ($val < 0 || $val > 0377) {
-            $val &= 0377;
-            add_err($rl, 'T');
-          }
+          add_err($rl, 'T') unless is_byte($val);
+          $val &= 0377;
           push @{$$rl{outb}}, $val;
         }
       }
@@ -2613,10 +2720,12 @@ sub pass2_out {
       $$rl{lstval} = 0;
       add_err($rl, 'U');
     }
+    add_err($rl, 'M') if lst_checkmdef($$rl{asym});
 
   # handle .nxxx as pseudo-assignment
   } elsif ($$rl{typ} eq 'nxx') {
     setsym($rl, 'ass', $$rl{asym}, $$rl{lstval});
+    add_err($rl, 'M') if lst_checkmdef($$rl{asym});
 
   } else {
     die "BUGCHECK: unknown line typ '$$rl{typ}'";
@@ -2638,7 +2747,7 @@ sub pass2_lst_beg {
   printf $fh "; Input file list:\n";
   my $fileno = 1;
   foreach my $fname (@flist) {
-    $fname =~ s/^$ENV{RETROBASE}/\$RETROBASE/;
+    $fname =~ s/^\Q$ENV{RETROBASE}\E(?=\/)/\$RETROBASE/ if $ENV{RETROBASE};
     printf $fh ";  %2d: %s\n", $fileno, $fname;
     $fileno += 1;
   }
@@ -2675,16 +2784,15 @@ sub pass2_lst_line {
   my $str = '';
   my $flag = ' ';
 
-  # check active .list and skip if not selected
-  if ($$rl{flag} =~ m/d/) {
-    return unless $list{cnd};
-  }
-  if ($$rl{flag} =~ m/[mr]/) {
-    if ($$rl{err} eq '') {                  # show line in case of errors
-      if (scalar(@ow)+scalar(@ob) == 0) {
-        return unless $list{me};
-      } else {
-        return unless $list{me} || $list{meb};
+  # check .list status of this line and skip if not selected
+  if ($$rl{err} eq '') {                    # show line in case of errors
+    my $rlist = $$rl{list};
+    return if $$rl{nolst} || $$rlist{lvl} < 0;
+    if ($$rlist{lvl} == 0) {                # level > 0 lists all lines
+      return if $$rl{flag} =~ m/d/ && not $$rlist{cnd};
+      if ($$rl{flag} =~ m/[mr]/) {
+        my $meb = $$rlist{meb} && scalar(@ow)+scalar(@ob) > 0;
+        return unless $$rlist{me} || $meb;
       }
     }
   }
@@ -2725,12 +2833,14 @@ sub pass2_lst_line {
   }
 
   my $line = $$rl{line};
-  # if only error reporting is done strip the comments. Use that the last
-  #   token is always type EOL and holds the comment in {val}. Therefore
-  #   @{$$rl{tl}}[-1]->{val} is either undefined, or the comment string
+  # if only error reporting is done strip the comments. If the line was fully
+  #   parsed the last token is type EOL and holds the comment in {val}, which
+  #   is undefined if there is no comment. Lines with an I error have no tokens,
+  #   and after a Q error the last token can be any type. Show them unchanged.
   if (not $lst_do) {                        # only error reporting ?
-    my $comm = @{$$rl{tl}}[-1]->{val};      # get comment (see above)
-    if (defined $comm) {                    # if comment seem
+    my $rt = $$rl{tl}[-1];                  # undef if line has no tokens
+    if (defined $rt && $$rt{tag} eq 'EOL' && defined $$rt{val}) { # comment seen
+      my $comm = $$rt{val};
       $line = substr($line,0,length($line)-length($comm));  # drop comment
       $line =~ s/\s*$//;                                    # drop traing blanks
     }
@@ -2751,6 +2861,16 @@ sub pass2_lst_line {
     }
   }
   return;
+}
+
+#-------------------------------------------------------------------------------
+
+# check that a 16 bit value fits in a byte, signed or unsigned, like MACRO-11
+# the high byte must be all zeros or all ones
+
+sub is_byte {
+  my ($val) = @_;
+  return $val <= 0377 || $val >= 0177400;
 }
 
 #-------------------------------------------------------------------------------
@@ -2792,17 +2912,16 @@ sub out_opcode {
 
 sub out_opcode_n {
   my ($rl,$code,$mask,$ebeg,$eend) = @_;
-  # FIXME_code: shouldn't we die here ?
-  return unless defined $ebeg;
+  die "BUGCHECK: no operand expression" unless defined $ebeg;
 
   my $val = eval_exp($rl,$ebeg,$eend);
   unless (defined $val) {
     $val = 0;
-    add_err($rl, 'A');
+    add_err($rl, 'U');
   }
   if ($val & ~$mask) {
+    add_err($rl, 'T') unless $mask == 0377 && is_byte($val);
     $val &= $mask;
-    add_err($rl, 'T');
   }
   out_wop($rl, $code|$val);
   return;
@@ -2812,13 +2931,15 @@ sub out_opcode_n {
 
 sub out_opcode_o {
   my ($rl,$code,$typ,$ebeg,$eend) = @_;
-  # FIXME_code: shouldn't we die here ?
-  return unless defined $ebeg;
+  die "BUGCHECK: no operand expression" unless defined $ebeg;
 
   my $val = eval_exp($rl,$ebeg,$eend);
   my $off;
   if (defined $val) {
-    $off = ($val - (getdot()+2)) / 2;
+    add_err($rl, 'A') if $val & 01;         # odd target address
+    $off = ($val - (getdot()+2)) & 0177777; # 16 bit arithmetic, like CPU
+    $off -= 0200000 if $off & 0100000;
+    $off /= 2;
   } else {
     $off = -1;
     add_err($rl, 'U');
@@ -2936,7 +3057,7 @@ sub write_lda_frame {
   }
 
   my $buf = pack("C*", @f);
-  my $rc = syswrite($fh, $buf, length($buf));
+  print $fh $buf;
   return;
 }
 
@@ -2997,6 +3118,7 @@ sub write_lda {
   my $out_start = (exists $lst{'...end'}) ? $lst{'...end'}{val} : 1;
   write_lda_frame($fh, $out_start, \@blist);
 
+  close_file($fh, $fname);
   return;
 }
 
@@ -3078,6 +3200,7 @@ sub write_cof {
 
   print $fh "}\n";
 
+  close_file($fh, $fname);
   return;
 }
 
@@ -3124,6 +3247,7 @@ sub write_lsm {
     printf $fh "%s : %6.6o\n", $addr, $mem{$addr};
   }
 
+  close_file($fh, $fname);
   return;
 }
 
@@ -3316,6 +3440,7 @@ sub print_help {
   print "  --I=path      adds path to the .include search path\n";
   print "  --L=path      adds path to the .library search path\n";
   print "  --E           write .include processed input to stdout\n";
+  print "  --M           write dependency rules for make to stdout\n";
   print "  --lst         create listing (default file name)\n";
   print "  --olst=fnam   create listing (concrete file name)\n";
   print "  --lda         create absolute loader output (default file name)\n";

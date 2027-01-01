@@ -1,0 +1,99 @@
+#!/usr/bin/perl -w
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+#
+# Check cases of asm-11 which can't be tested with asm-11_expect
+#   usage: check_fatal [--asm11=command]
+# Uses the files in the directory fatal and checks
+#   - input files after an .end are ignored
+#   - directories are not accepted as input file
+#   - file names in the listing, with and without RETROBASE
+#   - help text contains -M
+#   - endless recursion of macros and .include stops with a message
+#   - failed writes give a message and exit status 1, incomplete files are
+#     removed. Uses /dev/full and a file size limit
+
+use 5.14.0;                                 # require Perl 5.14 or higher
+use strict;                                 # require strict checking
+
+use Getopt::Long;
+use File::Temp qw(tempdir);
+
+my %opts = (asm11 => 'asm-11');
+GetOptions(\%opts, 'asm11=s') or exit 1;
+
+my $asm   = "$opts{asm11} --I=fatal";
+my $tmp   = tempdir(CLEANUP => 1);
+my $nfail = 0;
+
+# input files after .end are ignored ---------------------------------
+my $f12 = 'fatal/end_1.mac fatal/end_2.mac';
+check('end: code',    "$asm --olsm=- $f12", 0, qr/^001000 : 000001\n$/);
+check('end: -E',      "$asm -E $f12", 0, qr/^(?!.*\.word\s+[23]).*\.end\n$/s);
+check('end: -M',      "$asm -M $f12", 0, qr/^(?!.*: \S*end_2).*end_1\.mac\n$/s);
+
+# directories, file names and help text ------------------------------
+my $isdir = qr/^asm-11-F: '\S*fatal' is a directory\n$/;
+check('dir: as argument', "$asm fatal", 1, $isdir);
+check('dir: .include',    "$asm fatal/inc_dir.mac", 1, $isdir);
+check('list: no RETROBASE', "env -u RETROBASE $asm --olst=- fatal/end_1.mac",
+      0, qr|^; Input file list:\n;   1: fatal/end_1\.mac\n;\n|);
+check('list: RETROBASE',  "RETROBASE=fatal $asm --olst=- fatal/end_1.mac",
+      0, qr|^; Input file list:\n;   1: \$RETROBASE/end_1\.mac\n;\n|);
+check('help: -M',         "$asm --help", 0, qr/^  --M /m);
+
+# nesting limits, run with a memory limit in case they don't work -----
+my $asml = "ulimit -v 500000; $asm";
+my $deep = qr/^asm-11-F: .* nested too deep, more than \d+ levels\n$/;
+check("nest: $_",     "$asml fatal/$_.mac", 1, $deep)
+  foreach (qw(mac_self mac_pair mac_1001 inc_self inc_21));
+check("nest: $_",     "$asml fatal/$_.mac", 0, qr/^$/)
+  foreach (qw(mac_1000 inc_20));
+
+# failed writes ------------------------------------------------------
+# small file: seen at close; large file: seen earlier, at close only as status
+my $large = "$tmp/large.mac";
+open(my $fh, '>', $large) or die "can't write '$large': $!";
+print $fh "        .asect\n        . = 1000\n";
+print $fh "        .rept   5000.\n        .word   1,2\n        .endr\n";
+print $fh "        .end\n";
+close($fh) or die "can't write '$large': $!";
+
+my $werr = qr/^asm-11-F: write to .* failed: /;
+foreach my $typ (qw(lst lda cof lsm)) {
+  foreach my $in ('fatal/end_1.mac', $large) {
+    my $size = $in eq $large ? 'large' : 'small';
+    last unless -c '/dev/full';
+    check("full: $typ $size file",   "$asm --o$typ=/dev/full $in", 1, $werr);
+    check("full: $typ $size stdout", "$asm --o$typ=- $in >/dev/full", 1, $werr);
+  }
+  my $out = "$tmp/out.$typ";
+  check("limit: $typ", "trap '' XFSZ; ulimit -f 1; $asm --o$typ=$out $large",
+        1, $werr, $out, 0);
+  check("normal: $typ", "$asm --o$typ=$out $large", 0, qr/^$/, $out, 1);
+}
+if (-c '/dev/full') {
+  check("full: $_",   "$asm $_ $large >/dev/full", 1, $werr) foreach (qw(-E -M));
+}
+
+exit($nfail ? 1 : 0);
+
+#-------------------------------------------------------------------------------
+# run command and check exit status, output and existence of a file
+
+sub check {
+  my ($name,$cmd,$estat,$eout,$file,$eexist) = @_;
+  my @msg;
+  my $out  = `exec 2>&1; $cmd`;
+  my $stat = $?;
+  push @msg, sprintf("exit status: found=0x%x, expect=0x%x", $stat, $estat<<8)
+    if $stat != $estat<<8;
+  push @msg, "unexpected output: '" . substr($out,0,200) . "'"
+    unless $out =~ $eout;
+  push @msg, "file '$file' " . ($eexist ? 'missing' : 'not removed')
+    if defined $file && (-e $file ? 1 : 0) != $eexist;
+  printf "check_fatal: %-24s %s\n", $name, (@msg ? 'FAILED' : 'OK');
+  print "  $_\n" foreach (@msg);
+  $nfail += 1 if @msg;
+  return;
+}

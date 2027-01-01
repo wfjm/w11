@@ -1,0 +1,131 @@
+.\"  -*- nroff -*-
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.\" Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\"
+.\" ------------------------------------------------------------------
+.
+.TH MAC2LDA 1 2027-01-01 "Retro Project" "Retro Project Manual"
+.\" ------------------------------------------------------------------
+.SH NAME
+mac2lda \- assemble and link with MACRO-11 under RT-11 in SimH
+.\" ------------------------------------------------------------------
+.SH SYNOPSIS
+.
+.SY mac2lda
+.RI [ OPTION ]...
+.IR NAME ...
+.
+.SY mac2lda
+.B \-\-help
+.YS
+.
+.\" ------------------------------------------------------------------
+.SH DESCRIPTION
+Assembles the MACRO-11 source file \fINAME\fP.mac with the original
+\fIMACRO-11\fP assembler and links it with the original \fILINK\fP of
+RT-11 V4.0. The RT-11 system is executed in the SimH \fBpdp11\fP simulator.
+This allows to verify \fBasm-11\fP(1) against the original tools.
+
+The \fINAME\fP is given without the \fI.mac\fP file type. Two files are
+generated for each \fINAME\fP
+
+.RS 2
+.PD 0
+.IP "\fINAME\fP.lda" 12
+load module in \fBlda-11\fP(5) format
+.IP "\fINAME\fP.lst"
+assembler listing with cross-reference, followed by the link map
+.PD
+.RE
+
+Use the \fB\-\-suff\fP option to avoid that output files of \fBasm-11\fP(1)
+are overwritten. The make rules for \fI.ldart\fP and \fI.lstrt\fP files in
+\fI$RETROBASE/tools/make/generic_asm11.mk\fP use \fB\-\-suff=rt\fP.
+
+Assembly errors are only reported in the session output and in the listing.
+They don't affect the exit status, and both output files are written.
+
+RT-11 works on a temporary copy of the system disk. The original disk image is
+never modified, and several \fBmac2lda\fP can run in parallel.
+.
+.SS Restrictions
+.RS 2
+.PD 0
+.IP "-" 2
+\&.mcall searches only the RT-11 system macro library. The macros in
+\fI$RETROBASE/tools/asm-11/mlib\fP are not available.
+.IP "-"
+RT-11 V4.0 doesn't accept current dates. The year shown in listings is
+a multiple of 24 years in the past.
+.PD
+.RE
+.
+.\" ------------------------------------------------------------------
+.SH REQUIREMENTS
+.RS 2
+.PD 0
+.IP "-" 2
+the SimH simulator \fBpdp11\fP must be in the \fBPATH\fP
+.IP "-"
+the Perl module \fIExpect\fP (Debian/Ubuntu package \fIlibexpect-perl\fP)
+.IP "-"
+the RT-11 V4.0 system disk from the \fIrt11-40_rk\fP oskit. It isn't part
+of the repository. Read \fIREADME.md\fP, also for the license terms, in
+\fI$RETROBASE/tools/oskit/rt11-40_rk\fP and use \fIrt11-40_rk_setup\fP
+in that directory to install it.
+.PD
+.RE
+.
+.\" ------------------------------------------------------------------
+.SH OPTIONS
+.
+.\" ----------------------------------------------
+.IP "\fB\-\-hostinc\fR"
+expand \.include directives on the host before the source is passed to RT-11.
+Only the \fI.include |file|\fP form is supported.
+.
+.\" ----------------------------------------------
+.IP "\fB\-\-I=\fIpath\fR"
+adds \fIpath\fP to the search path for \fB\-\-hostinc\fP. Can be given multiple
+times. The search starts in the current directory, followed by the
+\fB\-\-I\fP paths as given, and finally \fI$RETROBASE/tools/asm-11\fP.
+.
+.\" ----------------------------------------------
+.IP "\fB\-\-suff=\fIsuffix\fR"
+appends \fIsuffix\fP to the file type of the generated files.
+.
+.\" ----------------------------------------------
+.IP "\fB\-\-dsk=\fIfile\fR"
+use \fIfile\fP as RT-11 V4.0 RK05 system disk.
+Default is \fI$RETROBASE/tools/oskit/rt11-40_rk/rtv4_rk.dsk\fP.
+.
+.\" ----------------------------------------------
+.IP "\fB\-\-help\fR"
+print full help text and exit.
+.
+.\" ------------------------------------------------------------------
+.SH EXIT STATUS
+If files can't be read or written, or if the RT-11 session fails, an exit
+status 1 is returned. Assembly errors don't change the exit status.
+.
+.\" ------------------------------------------------------------------
+.SH ENVIRONMENT
+.IP \fBRETROBASE\fR
+Must be defined, used to locate the system disk and include files.
+.
+.\" ------------------------------------------------------------------
+.SH EXAMPLES
+.IP "\fBmac2lda \-\-hostinc \-\-suff=rt test\fR" 4
+assembles and links \fItest.mac\fP and creates \fItest.ldart\fP and
+\fItest.lstrt\fP.
+.
+.\" ------------------------------------------------------------------
+.SH "SEE ALSO"
+.BR asm-11 (1),
+.BR ldadump (1),
+.BR oskit_setup (1),
+.BR lda-11 (5)
+
+.\" ------------------------------------------------------------------
+.SH AUTHOR
+Walter F.J. Mueller <W.F.J.Mueller@gsi.de>

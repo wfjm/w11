@@ -1,0 +1,35 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2026- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; ISSUE: unary operator after a binary operator acts on the wrong operand
+;
+; REASON: error in eval_exp, pending unary operators were applied as soon as
+;         a value was on the stack, thus to the left operand of the binary
+;         operator. For '*' and '/' with '+' or '-' the result was still right,
+;         therefore not seen in zbug_0006.
+;
+        .asect
+        . = 1000
+;
+        .word   5+-3            ;;!! 000002
+        .word   5--3            ;;!! 000010
+        .word   377&-20         ;;!! 000360
+        .word   377&^c17        ;;!! 000360
+        .word   100!^c177       ;;!! 177700
+        .word   3*^c1           ;;!! 177772
+        .word   100/^c1         ;;!! 177740
+;
+        .word   10+-<2+1>       ;;!! 000005
+        .word   377&^c<10+7>    ;;!! 000360
+;
+        a = 5
+        b = 3
+        .word   a+-b            ;;!! 000002
+        .word   a--b            ;;!! 000010
+        .word   377&^cb         ;;!! 000374
+        .word   a+-c            ;;!! 000001     ; forward reference
+        c = 4
+;
+        mov     #377&^c17,r0    ;;!! 012700 000360
+;
+        .end

@@ -1,0 +1,84 @@
+#!/usr/bin/perl -w
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+#
+# Check the error output of asm-11 when no listing is requested
+#   usage: check_nolst [--asm11=command] file.lsterr...
+# Runs asm-11 on the .mac file of each .lsterr file and checks that
+#   - the exit status is 1 in case of errors, 0 otherwise
+#   - only error lines and the error summary are written
+#   - the error lines are the same as in the listing, except for a comment
+#   - the error codes shown agree with the error summary
+#   - the extra line for an E error tells what is missing
+
+use 5.14.0;                                 # require Perl 5.14 or higher
+use strict;                                 # require strict checking
+
+use Getopt::Long;
+
+my %opts = (asm11 => 'asm-11');
+GetOptions(\%opts, 'asm11=s') or exit 1;
+
+my $nfail = 0;
+foreach my $fname (@ARGV) {
+  my @msg = check_file($fname);
+  printf "check_nolst: %s %s\n", $fname, (@msg ? 'FAILED' : 'OK');
+  print "  $_\n" foreach (@msg);
+  $nfail += 1 if @msg;
+}
+exit($nfail ? 1 : 0);
+
+#-------------------------------------------------------------------------------
+
+sub check_file {
+  my ($fname) = @_;
+  my @msg;
+
+  # error lines in listing, they start with an error code
+  open(my $fh, '<', $fname) or return ("can't open '$fname': $!");
+  my @lst = grep { m/^[A-Z]/ } <$fh>;
+  close($fh);
+  chomp @lst;
+
+  # run without listing
+  my $mname = $fname =~ s/\.lsterr$/.mac/r;
+  my @out = `$opts{asm11} $mname 2>&1`;
+  my $stat = $?;
+  chomp @out;
+
+  my %cnt;                                  # codes shown - codes in summary
+  my @err;
+  foreach my $line (@out) {
+    if ($line =~ m/^asm-11-E: compilation errors:(.*)$/) {
+      my $sum = $1;
+      $cnt{$1} -= $2 while $sum =~ m/([A-Z]): (\d+)/g;
+    } elsif ($line =~ m/^([A-Z]+)\s+\d+.\s+(\d+)\s/) {
+      my ($codes,$lineno) = ($1,$2);
+      push @err, $line;
+      $cnt{$_} += 1 foreach (split '', $codes);
+      push @msg, "no reason given: $line"
+        if $lineno == 0 && $line !~ m/; missing \.end[mrc]/;
+    } elsif ($line !~ m/^\s+[0-7 ]+$/) {    # not a data continuation line
+      push @msg, "unexpected output: $line";
+    }
+  }
+
+  my $estat = @lst ? 1 : 0;
+  push @msg, sprintf("exit status: found=0x%x, expect=0x%x", $stat, $estat<<8)
+    if $stat != $estat<<8;
+  foreach (sort keys %cnt) {
+    push @msg, "code $_: lines shown - summary = $cnt{$_}" if $cnt{$_} != 0;
+  }
+
+  push @msg, sprintf("error lines: found=%d, expect=%d",
+                     scalar(@err), scalar(@lst)) if @err != @lst;
+  for (my $i=0; $i<@err && $i<@lst; $i++) {
+    # only a full comment and the blanks before can be missing
+    next if index($lst[$i], $err[$i]) == 0 &&
+            substr($lst[$i], length($err[$i])) =~ m/^\s*(;.*)?$/;
+    push @msg, "line mismatch: found  '$err[$i]'",
+               "               expect '$lst[$i]'";
+    last;
+  }
+  return @msg;
+}

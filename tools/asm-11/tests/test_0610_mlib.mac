@@ -1,0 +1,73 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test mlib macros which are not used in tcode or mcode, and the
+; implicit load of helper macros
+;
+        .asect
+        . = 1000
+;
+        .if     df,...top       ; asm-11 only
+
+; list macro expansion
+        .list   me,cnd
+;
+        .mcall  pushb,popb,htsbne,callr,calls
+        .mcall  htaini,htacmp   ; hcmpeq not loaded here
+;
+; pushb, popb
+;
+        pushb   #101
+        pushb   r1
+        popb    r0
+        popb    @#1000
+t01:    nop                             ;;!! 001014: 000240
+;
+; htsbne
+;
+        htsbne  r2
+t02:    nop                             ;;!! 001024: 000240
+;
+; callr with 0,1,6 arguments
+;
+        callr   func
+t10:    nop                             ;;!! 001032: 000240
+        callr   func,#1
+t11:    nop                             ;;!! 001044: 000240
+        callr   func,#1,#2,#3,#4,#5,#6
+t12:    nop                             ;;!! 001102: 000240
+;
+; calls with 0,1,2,3,8 arguments
+;
+        calls   func
+t20:    nop                             ;;!! 001110: 000240
+        calls   func,#1
+t21:    nop                             ;;!! 001124: 000240
+        calls   func,#1,#2
+t22:    nop                             ;;!! 001144: 000240
+        calls   func,#1,#2,#3
+t23:    nop                             ;;!! 001172: 000240
+        calls   func,#1,#2,#3,#4,#5,#6,#7,#8.
+t24:    nop                             ;;!! 001244: 000240
+;
+; htaini, htacmp (must load hcmpeq)
+;
+        htaini  buf,1.
+t30:    nop                             ;;!! 001262: 000240
+        htacmp  #14,#1
+t31:    nop                             ;;!! 001304: 000240
+;
+; callr with blank arguments (register assignment is tested in test_0325)
+;
+        callr   func,,#5
+t40:    nop                             ;;!! 001316: 000240
+        callr   func,<>,#5
+t41:    nop                             ;;!! 001330: 000240
+        callr   func,#1,,#3
+t42:    nop                             ;;!! 001346: 000240
+;
+func:   return
+buf:    .word   0,0
+;
+        .endc
+        .end

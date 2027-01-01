@@ -1,0 +1,116 @@
+; Input file list:
+;   1: test_0490_list.mac
+;
+    1     1                              ; SPDX-License-Identifier: GPL-3.0-or-later
+    1     2                              ; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+    1     3                              ;
+    1     4                              ; test .list and .nlist
+    1     5                              ; asm-11_expect doesn't notice missing or surplus lines, therefore the listing
+    1     6                              ; is compared with test_0490_list.lstref, see 'make alllist'
+    1     7                              ;
+    1     8 000000                               .asect
+    1     9        001000                        . = 1000
+    1    10                              ;
+    1M   11                                      .macro  ma,a
+    1M   12                                      .word   a
+    1M   13                                      x =     a
+    1M   14                                      .endm
+    1    15                              ;
+    1    16                              ; me and meb
+    1    17                              ;
+    1    18                                      .nlist  me,meb,cnd
+    1    19 001000                               ma      1               ; no expansion
+    1    20                                      .list   me
+    1    21                                      ma      2               ; full expansion
+    1m   12 001002 000002                        .word   2
+    1m   13        000002                        x =     2
+    1    22                                      .nlist  me
+    1    23 001004                               ma      3               ; no expansion
+    1    24                                      .list   meb
+    1    25                                      ma      4               ; only .word
+    1m   12 001006 000004                        .word   4
+    1    26                                      .nlist  meb
+    1    27 001010                               ma      5               ; no expansion
+    1    28                              ;
+    1    29                              ; .rept, body is always listed
+    1    30                              ;
+    1R   31        000002                        .rept   2               ; no expansion
+    1R   32                                      .word   6
+    1R   33                                      .endr
+    1    34                                      .list   me
+    1R   35        000002                        .rept   2               ; full expansion
+    1R   36                                      .word   7
+    1R   37                                      .endr
+    1r   36 001016 000007                        .word   7
+    1r   36 001020 000007                        .word   7
+    1    38                                      .nlist  me
+    1    39                              ;
+    1    40                              ; nested .rept
+    1    41                              ;
+    1R   42        000002                        .rept   2               ; no expansion
+    1R   43                                      .rept   1
+    1R   44                                      .word   10
+    1R   45                                      .endr
+    1R   46                                      .endr
+    1    47                              ;
+    1    48                              ; cnd
+    1    49                              ;
+    1    50                                      .if     ne,0
+    1    52                                      .endc
+    1    53                                      .list   cnd
+    1    54                                      .if     ne,0
+    1d   55                                      .word   12              ; listed
+    1d   56                                      .list   me              ; listed, but not active
+    1    57                                      .endc
+    1    58                                      .nlist  cnd
+    1    59                                      .if     ne,0
+    1    61                                      .endc
+    1    62 001026                               ma      14              ; no expansion
+    1    63                              ;
+    1    64                              ; change inside a macro
+    1    65                              ;
+    1M   66                                      .macro  mb,a
+    1M   67                                      .word   a
+    1M   68                                      .list   me
+    1M   69                                      .word   a+1
+    1M   70                                      x =     a
+    1M   71                                      .nlist  me
+    1M   72                                      .word   a+2
+    1M   73                                      .endm
+    1    74 001030                               mb      20              ; expansion: from .list to a
+    1m   68                                      .list   me
+    1m   69 001032 000021                        .word   20+1
+    1m   70        000020                        x =     20
+    1M   75                                      .macro  mc,a
+    1M   76                                      .word   a
+    1M   77                                      .list   me
+    1M   78                                      .endm
+    1    79 001036                               mc      30              ; expansion: only .list
+    1m   77                                      .list   me
+    1    80                                      mc      31              ; full expansion
+    1m   76 001040 000031                        .word   31
+    1m   77                                      .list   me
+    1    81                                      .nlist  me
+    1    82                              ;
+    1    83                              ; level, .list and .nlist without argument are never listed
+    1    84                              ;
+    1M   85                                      .macro  md,a
+    1M   86                                      .word   a
+    1M   87                                      .list
+    1M   88                                      .word   a+1
+    1M   89                                      .nlist
+    1M   90                                      .word   a+2
+    1M   91                                      .endm
+    1    92 001042                               md      40              ; expansion: only a+1
+    1m   88 001044 000041                        .word   40+1
+    1   103 001060 000054                        .word   54              ; listed
+    1   105 001062                               ma      55              ; full expansion
+    1m   12 001062 000055                        .word   55
+    1m   13        000055                        x =     55
+    1   106                                      .if     ne,0
+    1d  107                                      .word   56              ; listed
+    1   108                                      .endc
+    1   110 001064                               ma      57              ; no expansion
+    1   111                              ;
+    1   112 001066 000060                        .word   60              ;;!! 001066: 000060
+    1   113        000001                        .end

@@ -1,7 +1,6 @@
 #!/usr/bin/perl -w
-# $Id: tbfilt 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2016-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2016-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
@@ -209,7 +208,7 @@ sub do_file {
     }
 
     # check for DONE line accept
-    #           920 ns: DONE                   -- tb'swithout clock
+    #           920 ns: DONE                   -- tb's without clock
     #     7798080.0 ns 389893: DONE            -- single clock tb's
     #       56075.0 ns   2094: DONE-w          -- multiclock tb's  (max taken)
     #

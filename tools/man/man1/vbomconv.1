@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: vbomconv.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2010-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2010-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH VBOMCONV 1 2018-11-09 "Retro Project" "Retro Project Manual"
+.TH VBOMCONV 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 vbomconv \- generate files and actions from vbom manifest files
@@ -115,7 +114,7 @@ manifest file in \fBvbom\fP(5) format which contains a list of used
 libraries and instantiated components, and the name of the
 associated VHDL source file.
 The instantiated components are defined via their \fBvbom\fP file.
-All file names are relative to the current directory.
+All file names in a \fBvbom\fP are relative to the directory of that \fBvbom\fP file.
 A recursive traversal through all \fBvbom\fP's
 gives for each VHDL entity all the source files needed to compile it,
 with duplicates removed and in proper compilation order, thus libraries first
@@ -172,7 +171,8 @@ only file names that are relative to the \fBvbom\fP.
 \fBvbomconv\fP expects that the entries in the \fBvbom\fP's
 are ordered, libraries first, then the components in the order they are
 instantiated, and finally the name of the associated source file.
-Each \fI.vhd\fP file is added to a table of source files.
+Each \fI.vhd\fP, \fI.v\fP, \fI.sv\fP, or \fI.c\fP file is added to a table of
+source files.
 Each \fI.vbom\fP file is added to a list of \fBvbom\fP's
 to be processed if it hasn't been processed yet.
 The sub-\fBvbom\fP's are processed in the order they were found which
@@ -182,7 +182,7 @@ After all \fBvbom\fP's
 are processed a ranking algorithm will generate an ordered list of source
 files in proper compilation order. This ensures that libraries are compiled
 before a source refers to them with a '\fIuse\fP' clause, and that entities
-are compiled before they are referred to by an explicit instatiation.
+are compiled before they are referred to by an explicit instantiation.
 
 The \fBvbom\fP file format supports conditional inclusion of files via a
 condition prefix.
@@ -213,7 +213,8 @@ file format:
 .
 .IP "\fB@top\fP:\fIname\fP"
 allows to specify the top-level design name in case it differs from the
-stem of the \fIvbom\fP file name.
+stem of the \fIvbom\fP file name. Only used when given in the top-level
+\fBvbom\fP, it is ignored in nested \fBvbom\fP's.
 .
 .IP "\fB@lib\fP:\fIname\fP"
 allows to specify additional system libraries. Currently used to indicate
@@ -246,7 +247,17 @@ The \fBvbomconv\fP command has the form
 .I vbom
 .PP
 and must be called, except for the \fB\-\-help\fP case, with
-exactly one \fIvbom\fP file.
+exactly one \fIvbom\fP file. The file extension \fI.vbom\fP is added if it is
+missing.
+
+The \fBvbom\fP files for post-synthesis and later simulation models are derived
+from a single \fI<name>\fP_ssim.vbom file. If the \fIvbom\fP argument ends with
+_fsim, _osim, _rsim, _esim, _psim, or _tsim, the
+file \fI<name>\fP_ssim.vbom is read instead, and the model source files
+\fB*\fP_ssim.vhd listed in it are replaced by the models of the requested type,
+for example \fB*\fP_osim.vhd. The type _fsim is only supported for \fBghdl\fP
+and ISE, the types _esim and _psim only for Vivado. A \fBvbom\fP file with one of
+these endings is not needed and never read.
 .
 .\" --------------------------------------------------------
 .SH OPTIONS
@@ -260,10 +271,11 @@ property table.
 .\" ----------------------------------------------
 .TP
 .BI \-\-xlpath \fR=\fPpath
-Defines the location where the \fBghdl\fP compiled Xilinx unisim, unimacro,
-or simprim libraries are located. This option is mandatory for
-\fB\-\-ghdl_a\fP and \fB\-\-ghdl_m\fP commands when the design contains
-a \fB@lib\fP directive.
+Defines the directory where the \fBghdl\fP compiled Xilinx unisim, unimacro,
+or simprim libraries are located. This option is mandatory for the
+\fB\-\-ghdl_a\fP, \fB\-\-ghdl_a_cmd\fP, \fB\-\-ghdl_m\fP, and
+\fB\-\-ghdl_m_cmd\fP actions when the design contains
+a \fB@lib\fP directive or a generated model, like a \fB*\fP_ssim.vhd file.
 These compiled libs are typically created with the
 \fBxviv_ghdl_unisim\fP(1) command for Vivado and
 \fBxise_ghdl_unisim\fP(1) or \fBxise_ghdl_simprim\fP(1) commands
@@ -288,9 +300,9 @@ one not requiring a \fIvbom\fP file.
 .B \-\-dep_vsyn
 .TQ
 .B \-\-dep_vsim
-These four actions write to \fIstdout\fP dependency rules for inclusion in
+These five actions write to \fIstdout\fP dependency rules for inclusion in
 \fIMakefile\fPs.
-Together with an appropriate pattern rule, they allow to automatize
+Together with an appropriate pattern rule, they allow to automate
 the dependency handling, see the EXAMPLES section for practical usage.
 
 \fB\-\-dep_ghdl\fP creates the dependencies for \fBghdl\fP
@@ -300,6 +312,9 @@ based simulation models and produces the following types of dependencies
    \fI<stem>\fP : \fB*\fP.vhd
    \fI<stem>\fP.dep_ghdl : \fB*\fP.vbom
 .EE
+For each C source file the dependency is on the object file \fI<file>\fP.o, and
+a file \fI<file>\fP.o.dep_ghdl with the compilation rule for this object file is
+written to the current directory.
 
 \fB\-\-dep_xst\fP creates the dependencies for \fBxst\fP
 synthesis make flows and produces the following types of dependencies
@@ -312,18 +327,25 @@ with \fB*\fP indicating that one rule will be generated for each file
 involved.
 
 If a \fB@ucf_cpp\fP directive was found also rules describing the \fIucf\fP
-file handling are added
+file handling are added, with \fI<file>\fP.ucf being the file given in the
+directive
 .EX
-   <stem>.ncd : <stem>.ucf
-   include sys_w11a_n2.dep_ucf_cpp
+   \fI<file>\fP.ncd : \fI<file>\fP.ucf
+   include \fI<file>\fP.dep_ucf_cpp
 .EE
-If this mechanism is used the \fIMakefile\fP must contain, usually via
+If there is no \fB@ucf_cpp\fP directive but a file \fI<stem>\fP.ucf exists, only
+the rule
+.EX
+   \fI<stem>\fP.ncd : \fI<stem>\fP.ucf
+.EE
+is added.
+If the \fB@ucf_cpp\fP mechanism is used the \fIMakefile\fP must contain, usually via
 another include, a pattern rule to create the \fI.dep_ucf_cpp\fP file,
 for example
 .EX
     %.dep_ucf_cpp : %.ucf_cpp
             cpp -I${RETROBASE}/rtl -MM $*.ucf_cpp |\\
-                sed 's/\.o:/\.ucf:/' > $*.dep_ucf_cpp
+                sed 's/\e.o:/\e.ucf:/' > $*.dep_ucf_cpp
 .EE
 
 \fB\-\-dep_isim\fP creates the dependencies for ISE \fBISim\fP
@@ -338,13 +360,13 @@ based simulation models and produces the following types of dependencies
 and produces the following types of dependencies
 .EX
    \fI<stem>\fP.bit : \fI<stem>\fP.dep_vsyn
-   \fI<stem>\fP.bit : \fB*\fP.vhd \fB*\fP.xdc
-   \fI<stem>\fP_syn.dcp : \fB*\fP.vhd \fB*\fP.xdc
-   \fI<stem>\fP_rou.dcp : \fB*\fP.vhd \fB*\fP.xdc
+   \fI<stem>\fP.bit : \fB*\fP.vhd \fB*\fP.xdc \fB*\fP.tcl
+   \fI<stem>\fP_syn.dcp : \fB*\fP.vhd \fB*\fP.xdc \fB*\fP.tcl
+   \fI<stem>\fP_rou.dcp : \fB*\fP.vhd \fB*\fP.xdc \fB*\fP.tcl
    \fI<stem>\fP.dep_vsyn : \fB*\fP.vbom
 .EE
 
-\fB\-\-dep_vsim\fP creates the dependencies for Vivado \fBxim\fP
+\fB\-\-dep_vsim\fP creates the dependencies for Vivado \fBxsim\fP
 based simulation models and produces the following types of dependencies
 .EX
    \fI<stem>\fP_XSim : \fI<stem>\fP.dep_vsim
@@ -361,6 +383,8 @@ The \fB\-\-ghdl_i_cmd\fP action writes to \fIstdout\fP
 a \fB"ghdl -i"\fP command for the \fBghdl\fP inspection step with all
 source file names in proper compilation order. The \fB\-\-ghdl_i\fP
 action immediately executes this command via \fBexec\fP(3).
+Both actions create the working directory \fIghdl.<mode>\fP, for
+example \fIghdl.bsim\fP, if it doesn't exist.
 .
 .\" ----------------------------------------------
 .TP
@@ -370,7 +394,8 @@ action immediately executes this command via \fBexec\fP(3).
 The \fB\-\-ghdl_a_cmd\fP action writes to \fIstdout\fP a list of
 \fB"ghdl -a"\fP commands for the \fBghdl\fP analysis step.
 The commands are in proper compilation order. The \fB\-\-ghdl_a\fP
-action immediately executes these commands via \fBexec\fP(3).
+action immediately executes these commands one after the other and stops
+when a command fails.
 .
 .\" ----------------------------------------------
 .TP
@@ -378,9 +403,11 @@ action immediately executes these commands via \fBexec\fP(3).
 .TQ
 .B \-\-ghdl_m
 The \fB\-\-ghdl_m_cmd\fP action writes to \fIstdout\fP
-a \fB"ghdl -m"\fP command for the \fBghdl\fP inspection make with all
+a \fB"ghdl -m"\fP command for the \fBghdl\fP make step with all
 required library and external object file qualifiers.
-The \fB\-\-ghdl_m\fP action immediately executes this command via
+If an old executable exists, the command is preceded by an \fBrm\fP(1) command
+which removes it to force a re-elaboration.
+The \fB\-\-ghdl_m\fP action immediately executes these commands via
 \fBexec\fP(3).
 .
 .\" ----------------------------------------------
@@ -399,7 +426,9 @@ the EXAMPLES section for practical usage in a make flow.
 This action writes to \fIstdout\fP a Tcl script suitable as project definition
 for Vivado synthesis. This script is source'ed or eval'ed and defines the
 source fileset and the constraints fileset. The VHDL source files are in
-proper compilation order.
+proper compilation order. If a file has the \fB-UUT\fP attribute, see
+\fBvbom\fP(5), the simulation fileset is also defined. The scripts given
+with \fB@tcl\fP directives are executed at the end.
 .
 .\" ----------------------------------------------
 .TP
@@ -419,22 +448,29 @@ simulation.
 .BI \-\-xst_export \fR=\fPpath
 .TQ
 .BI \-\-isim_export \fR=\fPpath
-These actions create a flat copy of all source files needed for an
-\fBxst\fP synthesis or a \fBghdl\fP or \fBISim\fP
-simulation model in the directory \fIpath\fP.
+These actions create a flat copy of all source files needed for a Vivado or
+\fBxst\fP synthesis or a \fBghdl\fP, Vivado \fBxsim\fP, or \fBISim\fP
+simulation model in the directory \fIpath\fP, which is created if needed.
 The sub directory structure is lost, all files will be in directory
 \fIpath\fP. This is for example helpful for setting up an ISE project.
+
+In addition, a project file is written to \fIpath\fP. This is a Tcl script
+\fI<stem>\fP.tcl for \fB\-\-vsyn_export\fP and \fB\-\-vsim_export\fP, and
+a file list \fI<stem>\fP.prj for the other actions.
+\fB\-\-xst_export\fP also creates an empty \fI<stem>\fP.xcf and copies all
+\fI.xcf\fP and \fI.ucf\fP files of the current directory.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-get_top\fP
 Returns the top-level entity name to \fIstdout\fP.
 Is by default the stem of the \fIvbom\fP file name, or given by a
-\fB@top\fP directive picked up during \fBvbom\fP traversal.
+\fB@top\fP directive in the top-level \fBvbom\fP.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-flist\fP
-Write an alphabetically sorted list of all source and vbom files to
-\fIstdout\fP.
+Writes an alphabetically sorted list of all source, vbom, constraint (ucf and
+xdc), and Tcl files to \fIstdout\fP. Condition prefixes are ignored, the list
+thus contains the files for all tools.
 This information for example helps to build a project export tool.
 Note that in contrast to most other actions the files are not in compilation
 but in alphabetic order, and that also the \fBvbom\fP files are included
@@ -445,17 +481,20 @@ in this list.
 Returns a non-zero exit status when the \fIvbom\fP
 file is not found or readable or none or multiple actions are given.
 .PP
-The \fB\-\-ghdl_a\fP, \fB\-\-ghdl_i\fP, or \fB\-\-ghdl_m\fP
+The \fB\-\-ghdl_i\fP and \fB\-\-ghdl_m\fP
 actions use \fBexec\fP(3) to execute the \fBghdl\fP command.
 In these cases, the caller will see the exit status of \fBghdl\fP.
+The \fB\-\-ghdl_a\fP action returns the exit status of the first \fBghdl\fP
+command that fails, or 1 if that command was aborted by a signal.
 .
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT
 .IP \fBVBOMCONV_XSIM_LANG\fP 4
 Controls the language for the generated models used by xsim. Can be set to
-\fIVerilog\fP or \fIVHDL\fP. If not defined \fIVerilog\fP is used.
+\fIverilog\fP or \fIvhdl\fP (lower case only). If not defined \fIverilog\fP
+is used.
 It affects \fB\-\-vsim_prj\fP but also \fB\-\-dep_vsim\fP.
-Use  \fBrm_dep\fP(1) to force regeneration of dependency files when this
+Use \fBrm_dep\fP(1) to force regeneration of dependency files when this
 environment variable is set, unset, or changed.
 .
 .IP \fBVBOMCONV_GHDL_OPTS\fP
@@ -466,7 +505,7 @@ symbols (needed for assertion failure backtrace).
 .IP \fBVBOMCONV_GHDL_GCOV\fP
 If defined and set to '1' \fBghdl\fP(1) models will be compiled with
 \fBgcov\fP(1) coverage support. This option is only available when ghdl
-was compiled with gcc backend, the llvm and mcode backend do not support
+was compiled with gcc backend, the llvm and mcode backends do not support
 coverage analysis. The generated ghdl options will be appended after the
 ones given by \fBVBOMCONV_GHDL_OPTS\fP. Note that no default options are
 assumed, so '-Ox' or '-g' options must be explicitly given via
@@ -481,13 +520,13 @@ The additional ghdl options are
 .\" ------------------------------------------------------------------
 .SH BUGS
 .IP \(bu 2
-Duplicate file elimination fails when one source file is refered to by
+Duplicate file elimination fails when one source file is referred to by
 different \fIvbom\fP's
-with different paths, like for example the file \fIaa/bb/cc/foo.vdh\fP
+with different paths, like for example the file \fIaa/bb/cc/foo.vhd\fP
 seen from \fIaa/xx/yy\fP via
 .EX
     ../../bb/cc/foo.vhd
-    ../../../aa/bb/cc/foo.vdh
+    ../../../aa/bb/cc/foo.vhd
 .EE
 The synthesis and simulation tools will react with sometimes hard to
 trace error messages.
@@ -504,10 +543,11 @@ is a kludge and should be revised.
 .
 .\" --------------------------------------------------------
 .SS Auto-Dependency Generation
-The \fB\-\-dep_xst\fP, \fB\-\-dep_ghdl\fP, and \fB\-\-dep_isim\fP
-actions allow to set up together with the auto-rebuild and restart semantics
-of the GNU \fBmake\fP(1) \fIinclude\fP directive to fully automatize the
-proper generation of dependencies.
+The \fB\-\-dep_ghdl\fP, \fB\-\-dep_xst\fP, \fB\-\-dep_isim\fP,
+\fB\-\-dep_vsyn\fP, and \fB\-\-dep_vsim\fP
+actions, together with the auto-rebuild and restart semantics
+of the GNU \fBmake\fP(1) \fIinclude\fP directive, allow to fully automate the
+generation of dependencies.
 Just add to the \fIMakefile\fP
 a pattern rule to create the dependency rule files from the \fBvbom\fP
 files and include them. In case they don't yet exist or are out of date
@@ -548,7 +588,7 @@ rule looks like
 It creates a working directory \fI./ise\fP, the xst project file, runs
 \fBxst\fP via ISE \fBxflow\fP, and copies the \fIngc\fP and \fIlog\fP files
 back into the working directory.
-The ISE environment is started with \fBxtwi\fR(1) wrapper.
+The ISE environment is started with the \fBxtwi\fP(1) wrapper.
 .
 .\" --------------------------------------------------------
 .SS Ghdl Simulation
@@ -560,20 +600,20 @@ pattern rule:
     % : %.vbom
             vbomconv --ghdl_i $<
             vbomconv --ghdl_m $<
-.EP
+.EE
 .
 .\" --------------------------------------------------------
 .SS Collecting Statistics
 A simple way to determine the number of sources involved in a
 synthesis or simulation model is to count with \fBwc\fP(1)
-the lines of a \fB\-\-xst_prj\fP or \fB\-\-isim_prj\fP
-output like in
+the lines of a \fB\-\-xst_prj\fP, \fB\-\-ghdl_a_cmd\fP, or
+\fB\-\-isim_prj\fP output like in
 .PP
 .EX
     vbomconv --xst_prj     sys_w11a_n2.vbom | wc
     vbomconv --ghdl_a_cmd  tb_w11a_n2.vbom  | wc
     vbomconv --isim_prj    tb_w11a_n2.vbom  | wc
-.EP
+.EE
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"
 .BR vbom (5),

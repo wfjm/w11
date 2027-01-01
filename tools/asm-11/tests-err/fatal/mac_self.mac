@@ -1,0 +1,10 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; check_fatal: endless recursion, macro calls itself
+;
+        .macro  self
+        self
+        .endm
+        self
+        .end

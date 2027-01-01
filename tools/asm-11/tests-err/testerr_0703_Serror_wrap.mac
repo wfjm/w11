@@ -1,0 +1,12 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test S error code (size error, asm-11 specific)
+; case: word data beyond 177776
+;
+        .asect
+        . = 177770
+        .word   1,2             ;;!!   177770: 000001 000002
+        .word   3,4,5           ;;!! S 177774: 000003 000004 000005
+        .word   6               ;;!!   000000:  ; should not be reached
+        .end

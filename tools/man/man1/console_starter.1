@@ -1,14 +1,13 @@
 .\"  -*- nroff -*-
-.\"  $Id: console_starter.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH CONSOLE_STARTER 1 2010-07-09 "Retro Project" "Retro Project Manual"
+.TH CONSOLE_STARTER 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
-console_starter \- setup vt52/vt100 emulator windows for ti_rri or simh
+console_starter \- set up vt52/vt100 emulator windows for ti_rri or simh
 .\" ------------------------------------------------------------------
 .SH SYNOPSIS
 .
@@ -20,7 +19,7 @@ console_starter \- setup vt52/vt100 emulator windows for ti_rri or simh
 .OP \-l
 .
 .SY console_starter
-.B \-\-h
+.B \-h
 .YS
 .
 .\" ------------------------------------------------------------------
@@ -28,7 +27,8 @@ console_starter \- setup vt52/vt100 emulator windows for ti_rri or simh
 Script to set up an \fBxterm\fP vt52 or vt100 emulator window which
 will connect to a DL11 or DZ11 serial interface emulation port of
 \fBti_rri\fP or a CPU emulator from the \fBsimh\fP suite,
-e.g. \fBpdp11\fP, via a \fBtelnet\fP connection.
+e.g. \fBpdp11\fP, via a \fBtelnet\fP connection. The connection is always
+made to \fIlocalhost\fP.
 
 If the connection to the interface emulation port fails or is terminated
 a message like
@@ -38,12 +38,13 @@ a message like
     Trying 127.0.0.1...
     telnet: Unable to connect to remote host: Connection refused
     telnet failed with rc=256
-    enter q or <^D> to quit, otherwise hit <ENTER> to reconnect:
+    enter q or <^D> to quit, r for tty reset, or <ENTER> to reconnect:
 .EE
 
-is displayed in the \fBxterm\fP window. Entering a 'q' or 'Control-D'
-will terminate the \fBxterm\fP window, after pressing the '<ENTER>'
-key a re-connect will be tried.
+is displayed in the \fBxterm\fP window. Entering 'q' followed by <ENTER>,
+or 'Control-D', terminates the \fBxterm\fP window. Entering 'r' followed by
+<ENTER> resets the terminal and tries to re-connect. Pressing only <ENTER>
+tries to re-connect.
 
 .
 .\" ------------------------------------------------------------------
@@ -58,7 +59,7 @@ defines the terminal emulator type. Allowed values are:
 .IP \fBvt100\fP 8
 use VT100 emulation. The default.
 .IP \fBvt52\fP
-use VT52 emulation. Useful in conjunction with OS which does not have VT100
+use VT52 emulation. Useful in conjunction with an OS which does not have VT100
 support, like early DEC RSX-11M versions.
 .RE
 .RE
@@ -77,7 +78,9 @@ first DL11 (usually console). The default.
 .IP \fBDL1\fP 6
 second DL11.
 .IP \fBDZ\fIn\fP 6
-eight lines of the first DZ11. \fIn\fP = 0,...,7.
+line \fIn\fP of the first DZ11, \fIn\fP = 0,...,7. With \fB\-s\fP all
+DZ11 lines share one port, \fIn\fP is then only used in the window title and
+does not select the line.
 .RE
 .RE
 .PD
@@ -92,7 +95,7 @@ Use a wide 132 column screen. Default is 80 column screen width.
 .
 .\" ----------------------------------------------
 .IP "\fB\-l\fR"
-Use a long 48 line screen. Default is a 24 lines screen height.
+Use a long 48 line screen. Default is a 24 line screen height.
 .
 .\" ----------------------------------------------
 .IP "\fB\-h\fR"
@@ -101,14 +104,21 @@ print full help text and exit.
 .
 .\" ------------------------------------------------------------------
 .SH EXIT STATUS
-In case of an error, an exit status 1 is returned.
+An invalid \fIterm\fP or \fIdev\fP value gives an exit status 1, an unknown
+option gives another non-zero exit status. A failure of \fBxterm\fP is only
+reported with a message on stderr, the exit status is 0 in this case.
+.
+.\" ------------------------------------------------------------------
+.SH ENVIRONMENT
+.IP \fBRETROBASE\fP 4
+Must be defined, is used to locate \fBtelnet_wrapper\fP(1).
 .
 .
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
 .IP "\fBconsole_starter -d DL0 &\fR" 4
 Creates a background process with an \fBxterm\fP in VT100 emulation mode
-with a 80x24 screen size which will try to connect to the primary DL11
+with an 80x24 screen size which will try to connect to the primary DL11
 emulator port of \fBti_rri\fP.
 .
 .IP "\fBconsole_starter -t vt52 -d DL1 -s &\fR"
@@ -119,7 +129,9 @@ emulator port of a \fBsimh\fP suite CPU emulator.
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"
 .BR telnet (1),
+.BR telnet_wrapper (1),
 .BR ti_rri (1),
+.BR ti_w11 (1),
 .BR xterm (1)
 
 .\" ------------------------------------------------------------------

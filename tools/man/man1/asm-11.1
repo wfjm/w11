@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: asm-11.1 1360 2023-01-29 11:51:48Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH ASM-11 1 2023-01-27 "Retro Project" "Retro Project Manual"
+.TH ASM-11 1 2027-01-01 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 asm-11 \- simple assembler for MACRO-11 style PDP-11 code
@@ -25,6 +24,8 @@ asm-11 \- simple assembler for MACRO-11 style PDP-11 code
 \fBasm-11\fP is a simple assembler for MACRO-11 style PDP-11 code that directly
 generates a load module for an absolute loader. It is mainly used to compile
 test bench code or other small bare-metal programs into a loadable format.
+If several input files are given they are processed like one file. All text
+after an \&.end is ignored, also in further input files.
 
 \fBasm-11\fP accepts a subset of the MACRO-11 language and generates an
 absolute binary in the formats
@@ -65,15 +66,15 @@ Activated with the \fB\-\-lst\fP or \fB\-\-olst\fP options.
   .endm     end of macro
   .endr     end of .rept repeat block
   .error    raise error
-  .even     ensure word aligment
+  .even     ensure word alignment
   .include  include another source file
   .if       assembles block if condition is met
   .iff      assembles block if condition tests false
   .ift      assembles block if condition tests true
   .iftf     assembles block regardless of condition
-  .list     minimal support for cnd,me,meb
-  .nlist    minimal support for cnd,me,meb
-  .macro    starts macro defintion (subset)
+  .list     enable listing (cnd,me,meb or level)
+  .nlist    disable listing (cnd,me,meb or level)
+  .macro    starts macro definition (subset)
   .mcall    load macro definitions
   .mdelete  delete macro definitions
   .mexit    terminate macro or .rept expansion
@@ -86,7 +87,29 @@ Activated with the \fB\-\-lst\fP or \fB\-\-olst\fP options.
   .word     store words of data
 .EE
 
-and thus restricted macro support and no psect support.
+Macro support is restricted, and there is no psect support.
+
+An empty place in the argument list of a macro call, like in 'm 1,,3', is a
+blank argument. A ',' always starts a further argument, also at the end of the
+list. Blank arguments, also when written as <> or ^//, are counted by \&.narg
+and keep the default value. Use key= to replace a default value with a blank.
+
+In a macro body one single quote directly before and one directly after a formal
+argument are removed. This allows one to concatenate an argument with other
+text, like in a'b or lbl'a. All other single quotes are kept. To get a character
+constant from an argument a write \&''a, because 'a is replaced by the plain
+value.
+
+Macro calls can be nested up to 1000 levels, which limits recursive macros, and
+\&.include up to 20 levels (MACRO-11 allows 5).
+
+The \&.list and \&.nlist directives act on the lines which follow. The supported
+arguments are 'cnd' (unsatisfied conditional code), 'me' (macro and repeat
+expansions) and 'meb' (lines of these expansions which generate code). Without
+an argument \&.list increments and \&.nlist decrements the listing level, which
+starts at 0. The arguments decide only when the level is 0. All lines are listed
+when it is above 0, and none when it is below 0. Lines with errors are always
+listed, and \&.list and \&.nlist without an argument never.
 .
 .SS Differences between asm-11 and MACRO-11
 .RS 2
@@ -94,7 +117,16 @@ and thus restricted macro support and no psect support.
 .IP "-" 2
 only single \.asect supported, no \.psect support
 .IP "-"
-assembler stops with error code 'S' when '.' exceeds 160000
+assembler stops with error code 'S' when '.' grows beyond 160000 or 177776, also
+for a negative \&.blkb or \&.blkw (MACRO-11 continues)
+.IP "-"
+a symbol defined with '=:' stays protected after a later '=' with the same value
+(MACRO-11 drops the protection), and the value can be a forward reference
+(MACRO-11 gives an 'M' error)
+.IP "-"
+opcodes, directives, register names and \&.if conditions must be in lower case,
+macro and macro argument names are case-sensitive. Symbols and labels are
+case-insensitive
 .IP "-"
 registers must be named r0,..,r5,sp,pc
 .IP "-"
@@ -102,7 +134,10 @@ the %n notation and register expressions are not supported
 .IP "-"
 labeled assignment statements cause a 'Q' error (MACRO-11 accepts)
 .IP "-"
-the \.emt and \.trap instruction must have the trap number specified
+only one label per line is supported, like in 'a: b:', a second one causes a
+\&'Q' error (MACRO-11 accepts)
+.IP "-"
+the emt and trap instructions must have the trap number specified
 .IP "-"
 a .macro definition must end with \.endm (\.endr not accepted)
 .IP "-"
@@ -110,15 +145,37 @@ a .rept block must end with \.endr (\.endm not accepted)
 .IP "-"
 macros: the \\ operator accepts only symbols, no expressions
 .IP "-"
-a \.if dif/idn doesn't work with blank arguments
+macros: empty places in the argument list of a \&.macro, like in 'm a,,b', are
+skipped (MACRO-11 ignores all arguments after an empty place)
+.IP "-"
+macros: <...> arguments can't be nested, use ^/.../ when the argument
+contains < or >
+.IP "-"
+macros: <...> and ^/.../ are also accepted for the value of a keyword argument
+and for default values (MACRO-11 V04.00 doesn't remove the delimiters properly)
+.IP "-"
+macros: a keyword argument is also accepted after all arguments have been given
+by position, and replaces the value (MACRO-11 ignores it and gives a 'Q' error)
+.IP "-"
+macros: a ',' at the end of the list is counted by \.narg also when only keyword
+arguments precede, like in 'm b=2,' (MACRO-11 doesn't count it)
+.IP "-"
+a \.if dif/idn accepts blank arguments only when written as <> or ^//
 .IP "-"
 a \.if df/ndf sees opcodes as defined (MACRO-11 doesn't)
 .IP "-"
 a \.if df/ndf sees register names as undefined (MACRO-11 doesn't)
 .IP "-"
-error codes on invail statements differ, especially 'A' and 'Q'
+a \.if block still open at the end of a macro or \.rept expansion is closed
+without an error (in MACRO-11 it stays open)
 .IP "-"
-the \.(n)list acts only on cnd, me and meb, ignores other values
+a missing \.end is accepted when no \.macro, \.rept or \.if block is open
+(MACRO-11 gives an 'E' error)
+.IP "-"
+error codes on invalid statements differ, especially 'A' and 'Q'
+.IP "-"
+the \.(n)list acts only on cnd, me and meb, ignores other values. The \&.if,
+\&.iff, \&.ift, \&.iftf and \&.endc lines are also listed for cnd=0
 .IP "-"
 the \.(n)list default is cnd=0,me=0,meb=1 (MACRO-11 cnd=1,meb=0)
 .IP "-"
@@ -167,19 +224,22 @@ The following directives will be added in future releases
 .IP "\fB\-I\fI path\fR"
 adds \fIpath\fP to the .include search path.
 The default search path is '.'  plus \fI$RETROBASE/tools/asm-11\fP if
-\fBRETROBASE\fP is defined. Each \fB\-I\fP adds \fIpath\fP after '.'.
-\fB\-I\fP can be given multiple times und must have a single path name.
+\fBRETROBASE\fP is defined. The paths are searched in the order '.', all
+\fB\-I\fP paths as given, and finally the default path.
+\fB\-I\fP can be given multiple times, each \fB\-I\fP takes exactly one path.
 .
 .\" ----------------------------------------------
 .IP "\fB\-L\fI path\fR"
 adds \fIpath\fP to the .library search path used by the \.mcall directive.
-The default search path is \fI$RETROBASE/tools/asm-11\fP if \fBRETROBASE\fP is
-defined.
-\fB\-L\fP can be given multiple times und must have a single path name.
+The default search path is \fI$RETROBASE/tools/asm-11/mlib\fP if
+\fBRETROBASE\fP is defined.
+The \fB\-L\fP paths are searched in the order given, before the default path.
+\fB\-L\fP can be given multiple times, each \fB\-L\fP takes exactly one path.
 .
 .\" ----------------------------------------------
 .IP "\fB\-E\fR"
-write .include processed code to \fIstdout\fP and stop after 1st pass.
+write the source to \fIstdout\fP, with all .include and .mcall directives
+replaced by the contents of the files, and stop after 1st pass.
 No other outputs are created, options like \fB\-\-lst\fR are ignored.
 Useful for the generation of self-contained macro files that are free
 of .include and .mcall directives and thus free of external references.
@@ -189,7 +249,8 @@ Was inspired by the -E option of gcc(1).
 .IP "\fB\-M\fR"
 write rules to \fIstdout\fP suitable for \fBmake\fP(1) describing the
 dependencies of generated .lda and .lst files from the source files.
-Outputs for .lda and .lst targets one rule per input or included file.
+For each input or included file, one rule for the .lda and one for the .lst
+target is written.
 Only useful when \fIFILE\fP is not '-'. Was inspired by the -M option of gcc(1).
 .
 .\" ----------------------------------------------
@@ -214,7 +275,7 @@ If \fIFILE\fP is '-' the output is written to \fIstdout\fP.
 .IP "\fB\-\-olda=\fIfnam\fR"
 create absolute loader output in \fBlda-11\fP(5) format and write it to
 file \fIfnam\fR.
-If \fIfnam\fP is '-' the compound output is written to \fIstdout\fP.
+If \fIfnam\fP is '-' the output is written to \fIstdout\fP.
 .
 .\" ----------------------------------------------
 .IP "\fB\-\-cof\fR"
@@ -226,7 +287,7 @@ If \fIFILE\fP is '-' the output is written to \fIstdout\fP.
 .IP "\fB\-\-ocof=\fIfnam\fR"
 create compound output in \fBcof-11\fP(5) format and write it to file \fIfnam\fR.
 If \fIfnam\fP is '-' the compound output is written to \fIstdout\fP.
-If both \fB\-\-olst=-\fP and \fB\-\-ocof=-\fP and are specified, the listing
+If both \fB\-\-olst=-\fP and \fB\-\-ocof=-\fP are specified, the listing
 output comes first, followed by the compound output.
 .
 .\" ----------------------------------------------
@@ -239,7 +300,7 @@ If \fIFILE\fP is '-' the output is written to \fIstdout\fP.
 .IP "\fB\-\-olsm=\fIfnam\fR"
 create lsmem style memory dump in \fBlsm-11\fP(5) format and write it to
 file \fIfnam\fR.
-If \fIfnam\fP is '-' the compound output is written to \fIstdout\fP.
+If \fIfnam\fP is '-' the output is written to \fIstdout\fP.
 .
 .\" ----------------------------------------------
 .IP "\fB\-list\fI opt\fR"
@@ -296,12 +357,75 @@ trace output file write.
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT
 .IP \fBRETROBASE\fP
-If defined adds an include path to the \fBasm-11\fP standard library.
+If defined, adds the default paths for .include and .mcall, see \fB\-I\fP
+and \fB\-L\fP.
+.
+.\" ------------------------------------------------------------------
+.SH ERROR CODES
+Source lines with errors are flagged with one or several single letter error
+codes, shown in the first columns of the listing. If no listing is requested,
+the lines with errors are written to \fIstderr\fP. A summary with the number of
+errors for each code is always written to \fIstderr\fP.
+The error codes are
+.RS 2
+.PD 0
+.IP "\fBA\fP" 4
+assembly error: missing or invalid argument of a directive, missing string
+delimiter, or branch target odd or out of range
+.IP "\fBB\fP"
+bounding error: instruction or word data at an odd address, '.' is
+incremented by one
+.IP "\fBD\fP"
+reference to a multiply defined symbol
+.IP "\fBE\fP"
+end of input reached without \&.end while a \&.macro, \&.rept or \&.if block
+is still open. Shown on an extra line with line number 0, which tells whether
+\&.endm, \&.endr or \&.endc is missing
+.IP "\fBI\fP"
+invalid character, only 7 bit ASCII is accepted. The line is ignored
+.IP "\fBM\fP"
+multiple definition of a label, or different values for a symbol which is
+defined with '=:' or '==:' or as a label. All definitions are flagged, also
+\&.narg, \&.nchr and \&.ntype
+.IP "\fBN\fP"
+number error: digit not allowed for the radix, e.g. an 8 in an octal number
+.IP "\fBO\fP"
+opcode error: directive not allowed in this context, e.g. \&.endc without
+\&.if or \&.end inside an open block. Also used for \&.macro without a name and
+for \&.mdelete of an unknown macro
+.IP "\fBP\fP"
+phase error: value of a label differs between pass 1 and pass 2. Also set
+by the \&.error directive
+.IP "\fBQ\fP"
+questionable syntax: unexpected, missing or surplus items in a line
+.IP "\fBR\fP"
+register expected, but something else found
+.IP "\fBS\fP"
+size error: '.' grows beyond 160000 or 177776, e.g. by code, data or \&.blkb, or
+code is placed between 160000 and 161000. The assembly is stopped. The size of
+\&.blkb and \&.blkw is unsigned, a negative size gives this error too. Setting '.'
+to 161000 or above is allowed to support boot PROM code (asm-11 specific)
+.IP "\fBT\fP"
+truncation error: number exceeds 16 bit, value too large for the field of
+the instruction or for a byte in \&.byte, \&.ascii and \&.asciz, or floating
+point accumulator not in the range r0 to r3. For bytes, emt and trap the range
+is -400 to 377 (octal)
+.IP "\fBU\fP"
+undefined symbol, or macro requested with \&.mcall not found. Also used when the
+argument of \&.blkb, \&.blkw, \&.rept or \&.if is only defined later
+.IP "\fBZ\fP"
+zero divide in an expression, the result of the division is set to 0
+.PD
+.RE
+.PP
+A line can have more than one error code, e.g. 'AU' for an unknown keyword
+argument in a macro call.
 .
 .\" ------------------------------------------------------------------
 .SH EXIT STATUS
-If files can't be opened or an assembler error is detected an
-exit status 1 is returned.
+If files can't be opened or written, macro calls or \&.include are nested too
+deep, or an assembler error is detected an exit status 1 is returned. An
+incomplete output file is removed after a write error.
 
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
@@ -322,23 +446,23 @@ integrating \fBasm-11\fP with other tools.
 .IP "\fBfrom ti_w11 command line\fR" 4
 The \fB-e\fP option of the \fBti_w11\fP command uses \fBasm-11\fP to compile a
 \fI.mac\fP source file and load the binary in either a
-w11 design on an FGPA or a test bench. Example
+w11 design on an FPGA or a test bench. Example
 .EX
   ti_w11 -n4d -e $RETROBASE/tools/mcode/dl11/dl11echo.mac
 .EE
 .
 .IP "\fBfrom ti_w11 command prompt\fR"
-The \fBlsasm\fP subcommand of a CPU object uses \fBasm-11\fP to compile a
+The \fBldasm\fP subcommand of a CPU object uses \fBasm-11\fP to compile a
 \fI.mac\fP source file, load the binary, and capture the listing and
 the symbol table.
 
 .EX
   cpu0 ldasm -file "test.mac" -sym sym -lst lst
-  cpu0 cp stapc $sym(...end)
+  cpu0 cp -stapc $sym(...end)
 .EE
 
-compiles \fItest.mac\fP and leaves the listing in Tcl variable \fIsym\fP and
-the symbol table in Tcl array \fIlst\fP. If the code specified a start address
+compiles \fItest.mac\fP and leaves the listing in Tcl variable \fIlst\fP and
+the symbol table in Tcl array \fIsym\fP. If the code specified a start address
 via a \fI.end\fP directive it can be accessed via \fI$sym(...end)\fP.
 
 .EX
@@ -348,7 +472,7 @@ via a \fI.end\fP directive it can be accessed via \fI$sym(...end)\fP.
 .EE
 
 compiles and loads a code snippet embedded in the Tcl script.
-Again, the symbol table in Tcl array \fIlst\fP.
+Again, the symbol table is available in Tcl array \fIsym\fP.
 This usage style is heavily used in test benches.
 The direct and easy access to the symbol table allows a very tight
 interaction between the verification code in the test bench and the

@@ -1,14 +1,15 @@
-; $Id: randzp.mac 1184 2019-07-10 20:39:44Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+; Copyright 2019-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; pseudo random number generator
 ;   seen in zpcae0; certainly not crypto grade quality !!
 ;
 ; Call:
 ;   jsr  pc, randzp
+; Returns:
+;   r0: random number (16 bit)
 ; 
-; All registers preserved
+; r1-r5 registers preserved
 ;  
 randzp: mov     1000$,r0
 	rol     r0

@@ -1,11 +1,10 @@
 .\"  -*- nroff -*-
-.\"  $Id: create_disk.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.\" Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+.\" Copyright 2013-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
 .\" ------------------------------------------------------------------
 .
-.TH CREATE_DISK 1 2015-06-04 "Retro Project" "Retro Project Manual"
+.TH CREATE_DISK 1 2026-12-31 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
 create_disk \- create disk container file for ti_w11
@@ -26,7 +25,8 @@ create_disk \- create disk container file for ti_w11
 .\" ------------------------------------------------------------------
 .SH DESCRIPTION
 Creates a disk container file \fIFILE\fP with the proper size for a disk of
-type \fItyp\fP.
+type \fItyp\fP. An already existing file is never overwritten, in this case
+\fBcreate_disk\fP stops with an error message.
 .
 .\" ------------------------------------------------------------------
 .SH OPTIONS
@@ -35,20 +35,25 @@ type \fItyp\fP.
 .IP \fB\-\-typ=\fItyp\fR
 determines disk type, must be specified.
 The list of supported disk types can be obtained with the \fB\-\-help\fP option.
+The type names are case-insensitive. RM02 is accepted as an alias for RM03, and
+RP04 as an alias for RP05.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-ini=\fIpat\fR
 determines whether the container file will be initialized with a specific
 data pattern. Note that the \fB\-\-bad\fP and \fB\-\-boot\fP options will
-overwrite the last track or the first sector(s) respectively.
+overwrite the first 10 sectors of the last track or the first sector(s) of the
+disk, respectively.
 The default without \fB\-\-ini\fR is to create a container with all zero data.
 It is implemented by writing a single zero byte after positioning with
 \fBlseek\fR(2) to the desired end. This creates a file with 'holes' and defers
 the actual allocation of disk space to the point when sectors are written.
+An unknown \fIpat\fP value causes only a warning, the option is ignored and
+the container is created with all zero data.
 Allowed values for \fIpat\fP are
 .RS
 .IP \fBzero\fP
-creates a disk with all sectors zero'ed. In this case, zero's are explicitly
+creates a disk with all sectors zeroed. In this case, zeros are explicitly
 written. The explicit allocation of disk space is the main effect of this
 option.
 .IP \fBones\fP
@@ -58,7 +63,7 @@ creates a disk with an alternating 0xdead 0xbeaf pattern. Can be helpful
 to diagnose whether an operating system accesses uninitialized parts of a disk.
 .IP \fBtest\fP
 creates a disk with a unique test pattern in each sector. The whole disk
-is initialized with groups of 8 16bit words (in PDP-11 little-endian) with
+is initialized with groups of 8 16-bit words (in PDP-11 little-endian) with
 
 .RS
 .RS 3
@@ -101,8 +106,8 @@ A \fBhexdump\fP(1) of an RP06 disk image initialized with
 .
 .\" ----------------------------------------------
 .IP \fB\-\-bad\fP
-creates a DEC standard 044 compliant bad block table on the last track
-of the disk container file.
+creates a DEC standard 144 compliant bad block table in the first 10 sectors of
+the last track of the disk container file. Not supported for RK05 disks.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-boot\fP
@@ -125,28 +130,29 @@ with \fBti_w11\fP(1) or a simh pdp11 a message like
   CPU WILL HALT
 .EE
 
-will be printed on the system console and the CPU HALTed.
+will be printed on the system console and the CPU halts.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-help\fP
-print full help, with list \fB\-\-typ\fP and \fB\-\-ini\fP options.
+print full help, with a list of the \fB\-\-typ\fP and \fB\-\-ini\fP options.
 .
 .\" ------------------------------------------------------------------
 .SH EXIT STATUS
-If the file \fIFILE\fP can not be created an exit status 1 is returned.
+An exit status 1 is returned if the command line is invalid, or if the file
+\fIFILE\fP exists already, cannot be created, or cannot be written.
 
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
-.IP "\fBcreate_disk -typ=rk05 rk05.dsk\fR" 4
-This will create a zero'ed disk contained sized for an RK05 disk. In most
-cases, it is sufficient to create such plain zero'ed disk images.
+.IP "\fBcreate_disk \-\-typ=rk05 rk05.dsk\fR" 4
+This will create a zeroed disk container sized for an RK05 disk. In most
+cases, it is sufficient to create such plain zeroed disk images.
 .
-.IP "\fBcreate_disk -typ=rl02 -bad rl02.dsk\fR"
+.IP "\fBcreate_disk \-\-typ=rl02 \-\-bad rl02.dsk\fR"
 Creates an RL02-sized disk with a 'factory bad block table'. When using
 RLxx, RPxx, or RMxx type disks, especially in conjunction with DEC
 operating systems, it is advisable to create disks with \fB\-\-bad\fP.
 .
-.IP "\fBcreate_disk -typ=rk05 -ini=test rk05_test.dsk\fR"
+.IP "\fBcreate_disk \-\-typ=rk05 \-\-ini=test rk05_test.dsk\fR"
 Creates an RK05-sized disk with a test pattern.
 .
 .\" ------------------------------------------------------------------

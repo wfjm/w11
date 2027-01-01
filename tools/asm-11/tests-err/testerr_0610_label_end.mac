@@ -1,0 +1,31 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test that a label on .endm, .endr and, after dropped code, on .endc and .iff
+; is ignored. Such a label is undefined, like in MACRO-11
+;
+        .asect
+        . = 1000
+;
+        .macro  foo
+        .word   1
+l1:     .endm
+        .rept   1
+        .word   2               ;;!! 001000: 000002
+l2:     .endr
+        .if     ne,0
+        .word   3
+l3:     .endc
+        .if     ne,0
+        .word   4
+l4:     .iff
+        .word   5               ;;!! 001002: 000005
+l5:     .endc
+;
+        .word   l1              ;;!!U 001004: 000000
+        .word   l2              ;;!!U 001006: 000000
+        .word   l3              ;;!!U 001010: 000000
+        .word   l4              ;;!!U 001012: 000000
+        .word   l5              ;;!! 001014: 001004
+;
+        .end

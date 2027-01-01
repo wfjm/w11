@@ -25,4 +25,24 @@ blk2:   .word   0
 2$:     .word   1$              ;;!! U
         .word   2$
 
+; for instructions with numeric operand
+
+        . = 1000
+        emt     nix             ;;!! U 001000: 104000
+        trap    nix             ;;!! U 001002: 104400
+        spl     nix             ;;!! U 001004: 000230
+        mark    nix             ;;!! U 001006: 006400
+        emt     fwd             ;;!!   001010: 104005
+
+; for .blkb, .blkw and .rept
+
+        .blkb   nix             ;;!! U 001012:
+        .blkw   nix             ;;!! U 001012:
+        .rept   nix             ;;!! U
+        .word   1
+        .endr
+        .word   2               ;;!!   001012: 000002
+
+fwd     =       5
+
         .end

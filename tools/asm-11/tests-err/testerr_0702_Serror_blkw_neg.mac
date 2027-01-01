@@ -1,0 +1,15 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test S error code (size error, asm-11 specific)
+; case: negative .blkw
+;
+        .asect
+        . = 1000
+        .word   1,2             ;;!!   001000: 000001 000002
+        . = .-2
+        .word   3               ;;!!   001002: 000003
+;
+        .blkw   -1              ;;!! S 001004:
+        .word   4               ;;!!   000000:  ; should not be reached
+        .end

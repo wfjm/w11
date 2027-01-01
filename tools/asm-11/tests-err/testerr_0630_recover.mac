@@ -1,0 +1,38 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test recovery after a syntax error: labels after the line give no P error
+;
+        .asect
+        . = 1000
+a1:     clr     r0 x            ;;!! Q 001000:
+a2:     mov     r0,r1 r2        ;;!! Q 001002:
+a3:     .word   a2              ;;!!   001004: 001002
+;
+        . = 1100
+b1:     mov     1000,r1 r2      ;;!! Q 001100:
+b2:     .word   b2              ;;!!   001104: 001104
+b3:     .word   1 2             ;;!! Q 001106:
+b4:     .byte   1,2,3 4         ;;!! Q 001106:
+b5:     .word   b5              ;;!!   001106: 001106
+b6:     .blkw   3 4             ;;!! Q 001110:
+b7:     .word   b7              ;;!!   001110: 001110
+;
+        . = 1200
+c1:     .word   c1              ;;!!   001200: 001200
+c2:     br      c1+1            ;;!! A 001202: 000777
+c3:     .word   c3              ;;!!   001204: 001204
+;
+; string without closing delimiter, includes the comment
+;
+c4:     .ascii  /abcd           ;;!! A 001206:
+c5:     .byte   1               ;;!!
+        . = 1300
+c6:     .word   c6              ;;!!   001300: 001300
+;
+; real phase errors are still seen, here caused by the forward reference
+;
+        . = dfwd
+d1:     .word   0               ;;!! P
+        dfwd =  2000
+        .end

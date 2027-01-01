@@ -1,0 +1,76 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test =: and ==: assignments without change of the value
+;
+        .asect
+        . = 1000
+
+; same value several times
+
+        a1 =:   5               ;;!! 000005
+        a1 =:   5               ;;!! 000005
+        a1 =    5               ;;!! 000005
+        a1 ==:  2+3             ;;!! 000005
+        .word   a1              ;;!! 001000: 000005
+        a2 =    6               ;;!! 000006
+        a2 =:   6               ;;!! 000006
+        .word   a2              ;;!! 001002: 000006
+
+; = and == can be changed
+
+        a3 =    1               ;;!! 000001
+        .word   a3              ;;!! 001004: 000001
+        a3 =    2               ;;!! 000002
+        .word   a3              ;;!! 001006: 000002
+        a3 ==   3               ;;!! 000003
+        .word   a3              ;;!! 001010: 000003
+
+; value of a variable symbol, the variable can be changed later
+
+        a4 =    1               ;;!! 000001
+        a5 =:   a4              ;;!! 000001
+        a4 =    2               ;;!! 000002
+        a6 =:   a4              ;;!! 000002
+        .word   a4,a5,a6        ;;!! 001012: 000002 000001 000002
+
+; counter in a loop
+
+        b1 =    0
+        .rept   3
+        b1 =    b1+1
+        .endr
+        b2 =:   b1              ;;!! 000003
+        .word   b1,b2           ;;!! 001020: 000003 000003
+
+; same value as a label
+
+c1:     .word   0               ;;!! 001024: 000000
+        c1 =:   .-2             ;;!! 001024
+        .word   c1              ;;!! 001026: 001024
+
+; .narg, .nchr and .ntype with the same value
+
+        .macro  cnt,arg
+        .narg   d1
+        .nchr   d2,arg
+        .ntype  d3,arg
+        .endm
+
+        d1 =:   1               ;;!! 000001
+        d2 =:   4               ;;!! 000004
+        d3 =:   11              ;;!! 000011
+        cnt     (r1)
+        .word   d1,d2,d3        ;;!! 001030: 000001 000004 000011
+
+; forward reference, MACRO-11 V04.00 gives an M error
+
+        .if     df,...top       ; asm-11 only
+        . = 1100
+        e1 =:   e3              ;;!! 001104
+        e2 =:   e3+2            ;;!! 001106
+        .word   e1,e2           ;;!! 001100: 001104 001106
+e3:     .word   e1              ;;!! 001104: 001104
+        .endc
+
+        .end

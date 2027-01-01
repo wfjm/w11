@@ -1,0 +1,20 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test I error code (Invalid character)
+; the line is ignored, also when the character is in a comment
+;
+        .asect
+        . = 1000
+;
+        .word   1               ;;!! 001000: 000001
+        .word   ä               ;;!!I
+        .word   2               ;;!!I ; ä
+        .ascii  /ä/             ;;!!I
+        .word   3               ;;!! 001002: 000003
+;
+        .if     ne,0
+        .word   ä               ;;!!I
+        .endc
+;
+        .end

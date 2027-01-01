@@ -1,0 +1,41 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test .ntype with invalid or missing operand, the symbol isn't changed
+;
+        .asect
+        . = 1000
+        off = 2
+;
+        .macro  badnt,dst
+        .ntype  $$,dst                  ;;!! Q
+        .word   $$                      ;;!! 000123
+        .endm
+        .macro  nont,dst
+        .ntype  $$,dst                  ;;!! A
+        .word   $$                      ;;!! 000123
+        .endm
+        .macro  nont1
+        .ntype  $$                      ;;!! A
+        .word   $$                      ;;!! 000123
+        .endm
+;
+        $$ = 123
+        badnt   <(r3>
+        badnt   <(r3)->
+        badnt   <(r3)+4>
+        badnt   <(r9)>
+        badnt   <+(r3)>
+        badnt   <r3,r4>
+        badnt   <r3 r4>
+        badnt   <off(r3)+>
+        badnt   <#>
+        badnt   <@>
+        badnt   <)>
+        badnt   <@@r3>
+        badnt   <off(r3)(r4)>
+        nont
+        nont    <>
+        nont1
+;
+        .end

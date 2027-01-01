@@ -28,9 +28,9 @@ TW11_all = $(MAC_all:.mac=.tw11)
 #
 DEP_all  = $(MAC_all:.mac=.dep)
 #
-# create export mac (with asm-11 -E)
+# create export mac (with asm-11 -E); remove incomplete file after an error
 %.exp.mac : %.mac
-	asm-11 -E $< > $@
+	asm-11 -E $< > $@ || { rm -f $@; false; }
 # execute SimH simulation
 %.tsim : %.lda
 	pdp11 tcode_exec.scmd $* | grep -q "HALT instruction, PC: 002002"

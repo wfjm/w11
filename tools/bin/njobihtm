@@ -1,10 +1,10 @@
 #!/usr/bin/perl -w
-# $Id: njobihtm 1244 2022-06-03 14:06:30Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2016-2026 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 #  Revision History:
 # Date         Rev Version  Comment
+# 2026-12-31         1.1.1  bailout for -m zero
 # 2022-06-03  1244   1.1    add -n and -h options
 # 2018-12-18  1089   1.0.1  add and use bailout
 # 2016-10-01   810   1.0    Initial version
@@ -56,6 +56,7 @@ if (defined $opts{mem}) {
   if ($opts{mem} =~ m/^(\d+)([MG])$/) {
     $mem =       1024 * $1 if $2 eq 'M';
     $mem = 1024* 1024 * $1 if $2 eq 'G';
+    bailout("bad -mem option '$opts{mem}', must be > 0") unless $mem > 0;
     my $njobm = int(($nkb - 1024*1024) / $mem);
     $njobm = 1 unless $njobm > 0;
     printf STDERR "#job (mem):   %d\n", $njobm if $opts{verbose};
@@ -122,7 +123,7 @@ sub print_help {
   print "usage: njobihtm [options]\n";
   print "  Options:\n";
   print "    -n         ignore hyperthreads\n";
-  print "    -m nn[MG]  memory per job as integer followed M or G\n";
+  print "    -m nn[MG]  memory per job as integer followed by M or G\n";
   print "    -v         print system parameters to STDERR\n";
   print "    -h         this message\n";
 }

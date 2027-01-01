@@ -1,0 +1,43 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test .include, and cases which matter for option -E (make allexport)
+;
+        .asect
+        . = 1000
+;
+        .if     df,...top       ; asm-11 only
+;
+; .include and .mcall with a label
+;
+l1:     .include |lib/defs_nzvc.mac|
+        .mcall  push
+10$:    .mcall  calls           ; loads callsp when used
+        .word   l1,10$          ;;!! 001000: 001000 001000
+l2::    .include |lib/defs_bits.mac|    ; with comment
+        .word   l2              ;;!! 001004: 001004
+        .word   cpnzvc          ;;!! 001006: 000017
+;
+; text that looks like a directive, or like a format
+;
+        nop                     ;;!! 001010: 000240 ; see .include above
+        .ascii  / .mcall x/     ;;!! 001012:
+        .ascii  /%s%d%%/        ;;!! 001023:
+        .even
+        mov     #'%,r0          ;;!! 001032: 012700 000045
+;
+; macro with .mcall in the body, called directly and in another macro
+;
+        .macro  docall,arg
+        calls   func,arg
+        .endm
+;
+        docall  #1
+t1:     nop                     ;;!! 001050: 000240
+        calls   func,#1,#2
+t2:     nop                     ;;!! 001070: 000240
+        push    r0
+func:   rts     pc              ;;!! 001074: 000207
+;
+        .endc
+        .end

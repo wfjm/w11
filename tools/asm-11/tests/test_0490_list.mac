@@ -1,0 +1,113 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test .list and .nlist
+; asm-11_expect doesn't notice missing or surplus lines, therefore the listing
+; is compared with test_0490_list.lstref, see 'make alllist'
+;
+        .asect
+        . = 1000
+;
+        .macro  ma,a
+        .word   a
+        x =     a
+        .endm
+;
+; me and meb
+;
+        .nlist  me,meb,cnd
+        ma      1               ; no expansion
+        .list   me
+        ma      2               ; full expansion
+        .nlist  me
+        ma      3               ; no expansion
+        .list   meb
+        ma      4               ; only .word
+        .nlist  meb
+        ma      5               ; no expansion
+;
+; .rept, body is always listed
+;
+        .rept   2               ; no expansion
+        .word   6
+        .endr
+        .list   me
+        .rept   2               ; full expansion
+        .word   7
+        .endr
+        .nlist  me
+;
+; nested .rept
+;
+        .rept   2               ; no expansion
+        .rept   1
+        .word   10
+        .endr
+        .endr
+;
+; cnd
+;
+        .if     ne,0
+        .word   11              ; not listed
+        .endc
+        .list   cnd
+        .if     ne,0
+        .word   12              ; listed
+        .list   me              ; listed, but not active
+        .endc
+        .nlist  cnd
+        .if     ne,0
+        .word   13              ; not listed
+        .endc
+        ma      14              ; no expansion
+;
+; change inside a macro
+;
+        .macro  mb,a
+        .word   a
+        .list   me
+        .word   a+1
+        x =     a
+        .nlist  me
+        .word   a+2
+        .endm
+        mb      20              ; expansion: from .list to a
+        .macro  mc,a
+        .word   a
+        .list   me
+        .endm
+        mc      30              ; expansion: only .list
+        mc      31              ; full expansion
+        .nlist  me
+;
+; level, .list and .nlist without argument are never listed
+;
+        .macro  md,a
+        .word   a
+        .list
+        .word   a+1
+        .nlist
+        .word   a+2
+        .endm
+        md      40              ; expansion: only a+1
+        .nlist
+        .word   50              ; not listed
+        .list   me
+        ma      51              ; not listed
+        .nlist  me
+        .nlist
+        .word   52              ; not listed
+        .list
+        .word   53              ; not listed
+        .list
+        .word   54              ; listed
+        .list
+        ma      55              ; full expansion
+        .if     ne,0
+        .word   56              ; listed
+        .endc
+        .nlist
+        ma      57              ; no expansion
+;
+        .word   60              ;;!! 001066: 000060
+        .end

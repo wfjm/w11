@@ -1,0 +1,206 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test directives after a label in macro bodies, repeat bodies and dropped code
+;   label forms:  lab:  lab::  lab :  10$:  and with leading blanks
+;
+        .asect
+        . = 1000
+;
+; label on .endm
+;
+        .macro  m1
+        .word   101             ;;!! 001000: 000101
+a1:     .endm
+        m1
+        .macro  m2
+        .word   102             ;;!! 001002: 000102
+a2::    .endm
+        m2
+        .macro  m3
+        .word   103             ;;!! 001004: 000103
+a3 :    .endm
+        m3
+        .macro  m4
+        .word   104             ;;!! 001006: 000104
+10$:    .endm
+        m4
+        .macro  m5
+        .word   105             ;;!! 001010: 000105
+   a5:  .endm
+        m5
+        .macro  m6
+        .word   106             ;;!! 001012: 000106
+  20$:  .endm
+        m6
+        .word   177             ;;!! 001014: 000177
+;
+; label on .endr
+;
+        .rept   1
+        .word   207             ;;!! 001016: 000207
+a7:     .endr
+        .rept   1
+        .word   210             ;;!! 001020: 000210
+a8::    .endr
+        .rept   1
+        .word   211             ;;!! 001022: 000211
+a9 :    .endr
+        .rept   1
+        .word   212             ;;!! 001024: 000212
+10$:    .endr
+        .rept   1
+        .word   213             ;;!! 001026: 000213
+   a11: .endr
+        .rept   1
+        .word   214             ;;!! 001030: 000214
+  20$:  .endr
+        .word   277             ;;!! 001032: 000277
+;
+; label on .endc of a dropped block
+;
+        .if     ne,0
+        .word   -1
+a13:    .endc
+        .word   315             ;;!! 001034: 000315
+        .if     ne,0
+        .word   -1
+a14::   .endc
+        .word   316             ;;!! 001036: 000316
+        .if     ne,0
+        .word   -1
+a15 :   .endc
+        .word   317             ;;!! 001040: 000317
+        .if     ne,0
+        .word   -1
+10$:    .endc
+        .word   320             ;;!! 001042: 000320
+        .if     ne,0
+        .word   -1
+   a17: .endc
+        .word   321             ;;!! 001044: 000321
+        .if     ne,0
+        .word   -1
+  20$:  .endc
+        .word   322             ;;!! 001046: 000322
+;
+; label on .iff after dropped code
+;
+        .if     ne,0
+        .word   -1
+a19:    .iff
+        .word   423             ;;!! 001050: 000423
+        .endc
+        .if     ne,0
+        .word   -1
+a20::   .iff
+        .word   424             ;;!! 001052: 000424
+        .endc
+        .if     ne,0
+        .word   -1
+a21 :   .iff
+        .word   425             ;;!! 001054: 000425
+        .endc
+        .if     ne,0
+        .word   -1
+10$:    .iff
+        .word   426             ;;!! 001056: 000426
+        .endc
+        .if     ne,0
+        .word   -1
+   a23: .iff
+        .word   427             ;;!! 001060: 000427
+        .endc
+        .if     ne,0
+        .word   -1
+  20$:  .iff
+        .word   430             ;;!! 001062: 000430
+        .endc
+;
+; label on nested .if in dropped code
+;
+        .if     ne,0
+a25:    .if     eq,0
+        .word   -1
+        .endc
+        .word   -2
+        .endc
+        .word   531             ;;!! 001064: 000531
+        .if     ne,0
+a26::   .if     eq,0
+        .word   -1
+        .endc
+        .word   -2
+        .endc
+        .word   532             ;;!! 001066: 000532
+        .if     ne,0
+a27 :   .if     eq,0
+        .word   -1
+        .endc
+        .word   -2
+        .endc
+        .word   533             ;;!! 001070: 000533
+        .if     ne,0
+10$:    .if     eq,0
+        .word   -1
+        .endc
+        .word   -2
+        .endc
+        .word   534             ;;!! 001072: 000534
+        .if     ne,0
+   a29: .if     eq,0
+        .word   -1
+        .endc
+        .word   -2
+        .endc
+        .word   535             ;;!! 001074: 000535
+        .if     ne,0
+  20$:  .if     eq,0
+        .word   -1
+        .endc
+        .word   -2
+        .endc
+        .word   536             ;;!! 001076: 000536
+;
+; label on nested .macro and .rept
+;
+        .macro  mo1
+10$:    .macro  mi1
+        .word   602             ;;!! 001102: 000602
+        .endm
+        .word   601             ;;!! 001100: 000601
+        .endm
+        mo1
+        mi1
+        .rept   1
+30$:    .rept   1
+        .word   603             ;;!! 001104: 000603
+        .endr
+        .word   604             ;;!! 001106: 000604
+        .endr
+;
+; a label on .endm, .endr and .endc (after dropped code) is ignored and doesn't
+; start a new local label scope
+;
+scope:
+10$:    .word   701             ;;!! 001110: 000701
+        .macro  ms1
+        .word   702             ;;!! 001112: 000702
+s1:     .endm
+        ms1
+        .rept   1
+        .word   703             ;;!! 001114: 000703
+s2:     .endr
+        .if     ne,0
+        .word   -1
+s3:     .endc
+        .word   10$             ;;!! 001116: 001110
+;
+; a label on .endc is defined when the code before is assembled
+;
+        .if     eq,0
+        .word   704             ;;!! 001120: 000704
+s4:     .endc                   ;;!! 001122:
+        .word   s4              ;;!! 001122: 001122
+;
+        .end

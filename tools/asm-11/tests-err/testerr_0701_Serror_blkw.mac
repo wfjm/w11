@@ -1,0 +1,16 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test S error code (size error, asm-11 specific)
+; case: .blkw from below 160000 to above 161000
+;
+        .asect
+        . = 157774
+        .blkw   2               ;;!!   157774:  ; up to 160000 is fine
+        . = 165000
+        .word   1               ;;!!   165000: 000001
+;
+        . = 157776
+        .blkw   1000            ;;!! S 157776:
+        .word   2               ;;!!   000000:  ; should not be reached
+        .end

@@ -26,5 +26,60 @@ a'b:    clr     dst
         .ascii  /a'b/                   ;;!! $l1
         .endm
         tconc2  dc,ba                   ;;!= l1 = 144 143 142 141
- 
+;
+; one ' directly before and one directly after an argument is removed
+        .macro  tconc3  a,b
+        .ascii  /1'a'2/                 ;;!! 061 170 170 062
+        .ascii  /a 'b/                  ;;!! 170 170 040 171 171
+        .ascii  /a''b/                  ;;!! 170 170 171 171
+        .ascii  /a'''b/                 ;;!! 170 170 047 171 171
+        .ascii  /'a'b'/                 ;;!! 170 170 171 171
+        .ascii  /''a/                   ;;!! 047 170 170
+        .ascii  /a''/                   ;;!! 170 170 047
+        .ascii  /q'a/                   ;;!! 161 170 170
+        .ascii  /a'q/                   ;;!! 170 170 161
+        .endm
+        tconc3  xx,yy
+;
+; all other ' are kept
+        .macro  tconc4  a
+        .ascii  /don't/                 ;;!! 144 157 156 047 164
+        .ascii  /q'z/                   ;;!! 161 047 172
+        .ascii  /'q/                    ;;!! 047 161
+        .ascii  /q''a/                  ;;!! 161 047 170 170
+        .endm
+        tconc4  xx
+;
+; character constants
+        .even
+        .macro  tconc5  a,b
+        .byte   ''a,''b                 ;;!! 170 171
+        .word   ''a,'q                  ;;!! 000170 000161
+        .word   'a                      ;;!! 000123
+        .endm
+        x = 123
+        tconc5  x,y
+;
+; a ' in the value of an argument is kept
+        .macro  tconc6  a,b
+        .ascii  /a/                     ;;!! 170 047 171
+        .ascii  /a'b/                   ;;!! 170 047 171 047 172
+        .endm
+        tconc6  <x'y>,<'z>
+        .macro  tconc7  a,b
+        .ascii  /a'b/                   ;;!! 170 047 047 172
+        .endm
+        tconc7  <x'>,<'z>
+;
+; nested definition, the outer expansion already removes one '
+        .macro  tconc8  a
+        .macro  tconc9  c
+        .ascii  /a'c/                   ;;!! 170 170 143
+        .ascii  /a''c/                  ;;!! 170 170 167 167
+        .ascii  /q''c/                  ;;!! 161 047 167 167
+        .endm
+        .endm
+        tconc8  xx
+        tconc9  ww
+;
         .end

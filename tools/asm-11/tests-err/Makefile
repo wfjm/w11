@@ -16,7 +16,7 @@ LSTRT_all  = $(MAC_all:.mac=.lstrt)
 #
 include ${RETROBASE}/tools/make/generic_asm11.mk
 #
-.PHONY : def alllst allrt allexp allexport clean cleanrt distclean
+.PHONY : def alllst allrt allexp allexport allnolst clean cleanrt distclean
 #
 def : alllst
 #
@@ -33,6 +33,11 @@ allexport : testerr_0720_Uerror_mcall.mac
 	@ if $(ASM11) -E $< > /dev/null 2>&1; then \
 	    echo "asm-11 -E: $< FAILED, exit status 0"; exit 1; \
 	  else echo "asm-11 -E: $< OK"; fi
+#
+# check error output on stderr when no listing is requested
+#
+allnolst : $(LSTERR_all)
+	@ ./check_nolst --asm11=$(ASM11) $^
 #
 clean :
 	@ rm -f $(LSTERR_all)

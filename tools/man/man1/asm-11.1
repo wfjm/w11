@@ -91,6 +91,12 @@ An empty place in the argument list of a macro call, like in 'm 1,,3', is a
 blank argument. A ',' always starts a further argument, also at the end of the
 list. Blank arguments, also when written as <> or ^//, are counted by \&.narg
 and keep the default value. Use key= to replace a default value with a blank.
+
+In a macro body one single quote directly before and one directly after a formal
+argument are removed. This allows one to concatenate an argument with other
+text, like in a'b or lbl'a. All other single quotes are kept. To get a character
+constant from an argument a write \&''a, because 'a is replaced by the plain
+value.
 .
 .SS Differences between asm-11 and MACRO-11
 .RS 2
@@ -109,6 +115,9 @@ registers must be named r0,..,r5,sp,pc
 the %n notation and register expressions are not supported
 .IP "-"
 labeled assignment statements cause a 'Q' error (MACRO-11 accepts)
+.IP "-"
+only one label per line is supported, like in 'a: b:', a second one causes a
+'Q' error (MACRO-11 accepts)
 .IP "-"
 the emt and trap instructions must have the trap number specified
 .IP "-"
@@ -135,6 +144,12 @@ a \.if dif/idn accepts blank arguments only when written as <> or ^//
 a \.if df/ndf sees opcodes as defined (MACRO-11 doesn't)
 .IP "-"
 a \.if df/ndf sees register names as undefined (MACRO-11 doesn't)
+.IP "-"
+a \.if block still open at the end of a macro or \.rept expansion is closed
+without an error (in MACRO-11 it stays open)
+.IP "-"
+a missing \.end is accepted when no \.macro, \.rept or \.if block is open
+(MACRO-11 gives an 'E' error)
 .IP "-"
 error codes on invalid statements differ, especially 'A' and 'Q'
 .IP "-"
@@ -343,7 +358,8 @@ incremented by one
 reference to a multiply defined symbol
 .IP "\fBE\fP"
 end of input reached without \&.end while a \&.macro, \&.rept or \&.if block
-is still open
+is still open. Shown on an extra line with line number 0, which tells whether
+\&.endm, \&.endr or \&.endc is missing
 .IP "\fBI\fP"
 invalid character, only 7 bit ASCII is accepted. The line is ignored
 .IP "\fBM\fP"

@@ -14,6 +14,7 @@ The [Makefile](Makefile) provides the targets
   make alllst           ; create all .lsterr files
   make allexp           ; check all .lsterr files with asm-11_expect
   make allexport        ; check exit status of option -E
+  make allnolst         ; check error output without listing (check_nolst)
   make allrt            ; create all .ldart and .lstrt files with MACRO-11
   make cleanrt          ; remove all .ldart and .lstrt files
   make distclean        ; remove all generated files

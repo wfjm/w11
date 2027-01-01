@@ -4,6 +4,8 @@
 #
 #  Revision History:
 # Date         Rev Version  Comment
+# 2027-01-01         1.3.3  BUGFIX: fix behavior without listing, missing .end?,
+#                           with labels on .end?; fix ' in macro bodies
 # 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option
 # 2026-12-31         1.3.1  BUGFIX: division by zero now gives a 'Z' error
 # 2026-12-30         1.3.0  BUGFIX: fix unary operator after binary operator
@@ -386,6 +388,11 @@ if ($end == 0 && ($mdeflvl + $reptlvl +     # no .end but .macro or .rept open
                   scalar(@ifstk) != 0)) {     # or .endc open
   pass1_line(1, 0, '');                       # add dummy line
   add_err($src[-1], 'E');                     # and signal E error
+  my @miss;                                   # and show what is missing
+  push @miss, ".endm for '$mdefnam'" if $mdeflvl;
+  push @miss, '.endr' if $reptlvl;
+  push @miss, '.endc' if scalar(@ifstk);
+  $src[-1]{line} = '; missing ' . join(', ', @miss);
 }
 exit 0 if $opts{M};                         # stop after pass1 for -M
 if ($opts{E}) {                             # stop after pass1 for -E
@@ -507,12 +514,14 @@ sub exec_macro {
     my $lineno = $rmline->{lineno};
     my $line   = '';
     while ($lrest =~ m/([a-zA-Z\$\.][a-zA-Z0-9\$\.]*)/) {
-      $line .= $`;
-      $line .= (defined $rmexec->{vals}{$1}) ? $rmexec->{vals}{$1} : $1;
+      my ($pre,$name) = ($`,$1);
       $lrest = $';
-      if (length($lrest) > 0 && substr($lrest,0,1) eq "'") { # concatenation
-        $lrest = substr($lrest,1);
+      if (defined $rmexec->{vals}{$name}) {   # formal argument ?
+        $pre   =~ s/'$//;                       # concatenation: drop one '
+        $lrest =~ s/^'//;                       #   before and after argument
+        $name  = $rmexec->{vals}{$name};
       }
+      $line .= $pre . $name;
     }
     $line .= $lrest;
     $mexit = 0;
@@ -690,8 +699,7 @@ sub parse_line {
   # handling for .macro and .rept definitions and conditional blocks
   my $dnam = '';
   my $ltrim = $line;
-  $ltrim =~ s/^[a-zA-Z\$\.][a-zA-Z0-9\$\.]*://; # trim label
-  $ltrim =~ s/^[0-9]+\$]://;                    # trim local label
+  $ltrim =~ s/^\s*([a-zA-Z\$\.][a-zA-Z0-9\$\.]*|[0-9]+\$)\s*::?//; # trim label
   $ltrim =~ s/^\s*//;                           # trim leading white
   if ($ltrim =~ m/^(\.[a-zA-Z\$\.][a-zA-Z0-9\$\.]*)/) {  # directive seen
     $dnam = $1;
@@ -710,6 +718,7 @@ sub parse_line {
         add_flag(\%l,'d');                      # flag condition drop
         return \%l;                             # ignore line
       }
+      $l{cl} = [split '',$ltrim];             # ignore label, like MACRO-11
     }
   }
 
@@ -724,6 +733,7 @@ sub parse_line {
                                   };
       return \%l;
     }
+    $l{cl} = [split '',$ltrim];             # ignore label, like MACRO-11
   }
 
   if (defined $mdefnam) {                   # handle .macro definition
@@ -737,6 +747,7 @@ sub parse_line {
                                     };
       return \%l;
     }
+    $l{cl} = [split '',$ltrim];             # ignore label, like MACRO-11
   }
 
   STATE: while (1) {
@@ -2720,7 +2731,7 @@ sub pass2_lst_line {
 
   # check active .list and skip if not selected
   if ($$rl{flag} =~ m/d/) {
-    return unless $list{cnd};
+    return unless $list{cnd} || $$rl{err} ne ''; # show line in case of errors
   }
   if ($$rl{flag} =~ m/[mr]/) {
     if ($$rl{err} eq '') {                  # show line in case of errors
@@ -2768,12 +2779,14 @@ sub pass2_lst_line {
   }
 
   my $line = $$rl{line};
-  # if only error reporting is done strip the comments. Use that the last
-  #   token is always type EOL and holds the comment in {val}. Therefore
-  #   @{$$rl{tl}}[-1]->{val} is either undefined, or the comment string
+  # if only error reporting is done strip the comments. If the line was fully
+  #   parsed the last token is type EOL and holds the comment in {val}, which
+  #   is undefined if there is no comment. Lines with an I error have no tokens,
+  #   and after a Q error the last token can be any type. Show them unchanged.
   if (not $lst_do) {                        # only error reporting ?
-    my $comm = @{$$rl{tl}}[-1]->{val};      # get comment (see above)
-    if (defined $comm) {                    # if comment seem
+    my $rt = $$rl{tl}[-1];                  # undef if line has no tokens
+    if (defined $rt && $$rt{tag} eq 'EOL' && defined $$rt{val}) { # comment seen
+      my $comm = $$rt{val};
       $line = substr($line,0,length($line)-length($comm));  # drop comment
       $line =~ s/\s*$//;                                    # drop traing blanks
     }

@@ -61,6 +61,8 @@ The full set of tests is only run for tagged releases.
     - BUGFIX: fix unary operator after binary operator in expressions
     - BUGFIX: division by zero now gives a 'Z' error, was a Perl abort
     - BUGFIX: fix blank macro arguments and -E option
+    - BUGFIX: fix behavior without listing, missing .end?, with labels on .end?
+    - BUGFIX: fix handling of ' in macro bodies
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

@@ -884,7 +884,8 @@ sub parse_line {
       my $rt0 = $l{tl}[-1];
       my $op = $$rt0{val};
       $l{oper} = $op;
-      if (exists $pst{$op}) {
+      # register names are in pst too, they start an implicit .word
+      if (exists $pst{$op} && $pst{$op}{typ} ne 'reg') {
         my $rs = $pst{$op};
         if ($$rs{typ} eq 'dir') {           # directives ------------------
           $d_dire = $op;
@@ -1046,7 +1047,7 @@ sub parse_line {
               while (1) {                   # loop over argument definitions
                 $rt = get_token(\%l, TMASK_MACROARG);
                 last if $$rt{tag} eq 'EOL';
-                next if $$rt{tag} eq 'DEL'; # FIXME_code: is that OK ?
+                next if $$rt{tag} eq 'DEL'; # skip empty places (not MACRO-11)
 
                 my $mod;
                 my $key;
@@ -2055,14 +2056,13 @@ sub lst_checkmdef {
 #-------------------------------------------------------------------------------
 
 sub eval_exp {
-  my ($rl,$ibeg,$iend,$nest) = @_;
+  my ($rl,$ibeg,$iend) = @_;
   my $rtl = $$rl{tl};
   my @uop;
   my $bop;
   my @val;
 
   return undef unless defined $ibeg && defined $iend;
-  return undef unless defined $$rtl[$ibeg] || $nest; # FIXME_code: test em !!
 
   for (my $i=$ibeg; $i<=$iend; $i++) {
     my $rt = $$rtl[$i];
@@ -2083,7 +2083,7 @@ sub eval_exp {
     } elsif ($$rt{val} eq '<') {
       my $pend = $$rt{pend};
       die "BUGCHECK: pend not found for rtl[$i]" unless defined $pend;
-      push @val, eval_exp($rl,$i+1,$pend-1,1);
+      push @val, eval_exp($rl,$i+1,$pend-1);
       $i = $pend;
 
     } else {
@@ -2912,8 +2912,7 @@ sub out_opcode {
 
 sub out_opcode_n {
   my ($rl,$code,$mask,$ebeg,$eend) = @_;
-  # FIXME_code: shouldn't we die here ?
-  return unless defined $ebeg;
+  die "BUGCHECK: no operand expression" unless defined $ebeg;
 
   my $val = eval_exp($rl,$ebeg,$eend);
   unless (defined $val) {
@@ -2932,8 +2931,7 @@ sub out_opcode_n {
 
 sub out_opcode_o {
   my ($rl,$code,$typ,$ebeg,$eend) = @_;
-  # FIXME_code: shouldn't we die here ?
-  return unless defined $ebeg;
+  die "BUGCHECK: no operand expression" unless defined $ebeg;
 
   my $val = eval_exp($rl,$ebeg,$eend);
   my $off;

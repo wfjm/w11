@@ -145,6 +145,9 @@ a .rept block must end with \.endr (\.endm not accepted)
 .IP "-"
 macros: the \\ operator accepts only symbols, no expressions
 .IP "-"
+macros: empty places in the argument list of a \&.macro, like in 'm a,,b', are
+skipped (MACRO-11 ignores all arguments after an empty place)
+.IP "-"
 macros: <...> arguments can't be nested, use ^/.../ when the argument
 contains < or >
 .IP "-"

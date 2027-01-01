@@ -1,0 +1,19 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test lines starting with a register name, was an endless loop
+; they are an implicit .word, registers in expressions are not supported
+; MACRO-11 uses the register number as value, and flags only 'pc+2' and 'r0 clr'
+;
+        .asect
+        . = 1000
+        r1                      ;;!! U 001000: 000000
+a1:     r1                      ;;!! U 001002: 000000
+        sp                      ;;!! U 001004: 000000
+        r1,r2                   ;;!! U 001006: 000000 000000
+        pc+2                    ;;!! U 001012: 000000
+        .word   r1              ;;!! U 001014: 000000
+        r0 clr                  ;;!! Q
+        .word   a1              ;;!!   001016: 001002
+
+        .end

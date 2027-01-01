@@ -107,6 +107,10 @@ only single \.asect supported, no \.psect support
 assembler stops with error code 'S' when '.' grows beyond 160000 or 177776, also
 for a negative \&.blkb or \&.blkw (MACRO-11 continues)
 .IP "-"
+a symbol defined with '=:' stays protected after a later '=' with the same value
+(MACRO-11 drops the protection), and the value can be a forward reference
+(MACRO-11 gives an 'M' error)
+.IP "-"
 opcodes, directives, register names and \&.if conditions must be in lower case,
 macro and macro argument names are case-sensitive. Symbols and labels are
 case-insensitive
@@ -118,7 +122,7 @@ the %n notation and register expressions are not supported
 labeled assignment statements cause a 'Q' error (MACRO-11 accepts)
 .IP "-"
 only one label per line is supported, like in 'a: b:', a second one causes a
-'Q' error (MACRO-11 accepts)
+\&'Q' error (MACRO-11 accepts)
 .IP "-"
 the emt and trap instructions must have the trap number specified
 .IP "-"
@@ -364,7 +368,9 @@ is still open. Shown on an extra line with line number 0, which tells whether
 .IP "\fBI\fP"
 invalid character, only 7 bit ASCII is accepted. The line is ignored
 .IP "\fBM\fP"
-multiple definition of a label
+multiple definition of a label, or different values for a symbol which is
+defined with '=:' or '==:' or as a label. All definitions are flagged, also
+\&.narg, \&.nchr and \&.ntype
 .IP "\fBN\fP"
 number error: digit not allowed for the radix, e.g. an 8 in an octal number
 .IP "\fBO\fP"

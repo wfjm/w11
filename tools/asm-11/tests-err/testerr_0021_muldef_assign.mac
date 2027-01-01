@@ -1,0 +1,90 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test multiple defined symbol response for =: and ==: assignments
+; all definitions give M, all references give D
+;
+        .asect
+        . = 1000
+
+; =: after =:
+
+        .word   a1              ;;!! D 001000: 000006
+        a1 =:   5               ;;!! M 000005
+        .word   a1              ;;!! D 001002: 000005
+        a1 =:   6               ;;!! M 000006
+        .word   a1              ;;!! D 001004: 000006
+
+; = after =:
+
+        a2 =:   5               ;;!! M 000005
+        a2 =    7               ;;!! M 000007
+        .word   a2              ;;!! D 001006: 000007
+
+; =: after =
+
+        a3 =    5               ;;!! M 000005
+        a3 =:   6               ;;!! M 000006
+        .word   a3              ;;!! D 001010: 000006
+
+; == and ==:
+
+        a4 ==:  5               ;;!! M 000005
+        a4 ==:  6               ;;!! M 000006
+        .word   a4              ;;!! D 001012: 000006
+        a5 ==:  5               ;;!! M 000005
+        a5 ==   6               ;;!! M 000006
+        .word   a5              ;;!! D 001014: 000006
+
+; value changed before and after =:
+
+        a6 =    1               ;;!! M 000001
+        a6 =    2               ;;!! M 000002
+        a6 =:   2               ;;!! M 000002
+        .word   a6              ;;!! D 001016: 000002
+
+; symbol names are case-insensitive
+
+        a7 =:   1               ;;!! M 000001
+        A7 =:   2               ;;!! M 000002
+
+; label and assignment
+
+        . = 1100
+b1:     .word   0               ;;!! M 001100: 000000
+        b1 =    5               ;;!! M 000005
+        .word   b1              ;;!! D 001102: 000005
+        b2 =    5               ;;!! M 000005
+b2:     .word   0               ;;!! M 001104: 000000
+        .word   b2              ;;!! D 001106: 000005
+b3:     .word   0               ;;!! M 001110: 000000
+        b3 =:   7               ;;!! M 000007
+        .word   b3              ;;!! D 001112: 000007
+b4:     .word   0               ;;!! M 001114: 000000
+b4:     .word   0               ;;!! M 001116: 000000
+        b4 =    5               ;;!! M 000005
+        .word   b4              ;;!! D 001120: 000005
+
+; .narg, .nchr and .ntype
+
+        . = 1200
+        .macro  cnt,arg
+        .narg   c1              ;;!! M 000001
+        .nchr   c2,arg          ;;!! M 000004
+        .ntype  c3,arg          ;;!! M 000011
+        .endm
+
+        c1 =:   5               ;;!! M 000005
+        c2 =:   5               ;;!! M 000005
+        c3 =:   5               ;;!! M 000005
+        cnt     (r1)
+        .word   c1,c2,c3        ;;!! D 001200: 000001 000004 000011
+
+; stays protected after = with same value (asm-11 only, accepted by MACRO-11)
+
+        d1 =:   5               ;;!! M 000005
+        d1 =    5               ;;!! M 000005
+        d1 =    6               ;;!! M 000006
+        .word   d1              ;;!! D 001206: 000006
+
+        .end

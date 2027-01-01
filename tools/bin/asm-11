@@ -4,7 +4,7 @@
 #
 #  Revision History:
 # Date         Rev Version  Comment
-# 2027-01-01         1,3.4  BUGFIX: fix .ntype, range checks
+# 2027-01-01         1,3.4  BUGFIX: fix .ntype, range checks, '=:' handling
 # 2027-01-01         1.3.3  BUGFIX: fix behavior without listing, missing .end?,
 #                           with labels on .end?; fix ' in macro bodies
 # 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option
@@ -1934,17 +1934,30 @@ sub setsym {
 
   my $namelc = lc($name);
 
-  if ($typ ne 'ass' && exists $lst{$namelc} &&
+  if ($typ =~ m/^l?lbl$/ && exists $lst{$namelc} &&
       $lst{$namelc}{typ} ne 'udef' && $pass==1) {
     # Note: 'M' etaging done in pass 2!
     $lst{$namelc}{mdef} = 1;
     return;
   }
 
+  # A symbol defined as label or with '=:' must have the same value in all
+  # definitions, otherwise all of them get an 'M' in pass 2. Only values of the
+  # same pass are compared, because forward references are undefined in pass 1.
+  my $rold  = $lst{$namelc};
+  my $const = $typ ne 'ass' || $$rold{const};
+  my $chg   = $$rold{chg};
+  $chg = 1 if defined $val && defined $$rold{val} &&
+              ($$rold{pass} // 0) == $pass && $val != $$rold{val};
+
   $lst{$namelc} = {name => $name,
                    val  => $val,
                    typ  => $typ,
-                   psect=> $cur_psect};
+                   psect=> $cur_psect,
+                   pass => $pass,
+                   const=> $const,
+                   chg  => $chg,
+                   mdef => $$rold{mdef} || ($const && $chg)};
   return;
 }
 
@@ -2653,10 +2666,12 @@ sub pass2_out {
       $$rl{lstval} = 0;
       add_err($rl, 'U');
     }
+    add_err($rl, 'M') if lst_checkmdef($$rl{asym});
 
   # handle .nxxx as pseudo-assignment
   } elsif ($$rl{typ} eq 'nxx') {
     setsym($rl, 'ass', $$rl{asym}, $$rl{lstval});
+    add_err($rl, 'M') if lst_checkmdef($$rl{asym});
 
   } else {
     die "BUGCHECK: unknown line typ '$$rl{typ}'";

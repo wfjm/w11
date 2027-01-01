@@ -52,7 +52,9 @@ jobs:
         make -j 2 -C tools/src/testtclsh
         make all_tcl
         make -C tools/asm-11/tests allexp
+        make -C tools/asm-11/tests allexport
         make -C tools/asm-11/tests-err allexp
+        make -C tools/asm-11/tests-err allexport
         make -C tools/mcode all
     - name: test
       run: |

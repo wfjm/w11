@@ -1,0 +1,13 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+;
+; test U error code for a macro that isn't found by .mcall
+; also used to test the exit status of option -E (make allexport)
+;
+        .asect
+        . = 1000
+;
+        .mcall  nosuch          ;;!!U
+        nop                     ;;!! 001000: 000240
+;
+        .end

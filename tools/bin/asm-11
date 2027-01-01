@@ -4,7 +4,7 @@
 #
 #  Revision History:
 # Date         Rev Version  Comment
-# 2027-01-01         1.3.2  BUGFIX: blank macro arguments handled properly
+# 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option
 # 2026-12-31         1.3.1  BUGFIX: division by zero now gives a 'Z' error
 # 2026-12-30         1.3.0  BUGFIX: fix unary operator after binary operator
 # 2023-02-16  1373   1.2.7  BUGFIX: fix directly nested .if behavior
@@ -387,7 +387,15 @@ if ($end == 0 && ($mdeflvl + $reptlvl +     # no .end but .macro or .rept open
   pass1_line(1, 0, '');                       # add dummy line
   add_err($src[-1], 'E');                     # and signal E error
 }
-exit 0 if $opts{E} || $opts{M};             # stop after pass1 for -E -M
+exit 0 if $opts{M};                         # stop after pass1 for -M
+if ($opts{E}) {                             # stop after pass1 for -E
+  foreach my $rl (@src) {                     # no listing, so show error lines
+    next if $$rl{err} eq '';
+    printf STDERR "%s:%d: %s: %s\n", $flist[$$rl{fileno}-1], $$rl{lineno},
+      prt_err($rl), $$rl{line};
+  }
+  exit_status();
+}
 $lst{'...top'}->{val} = $psect{'.abs.'}{dotmax};
 dump_sym() if $opts{dsym1};
 
@@ -414,15 +422,22 @@ write_cof($cof_fname) if $cof_do;
 write_lsm($lsm_fname) if $lsm_do;
 
 # and exit
-if ($errcnt_tot > 0) {
-  print STDERR "asm-11-E: compilation errors:";
-  foreach my $err (sort keys %errcnt) {
-    printf STDERR "  %s: %d", $err, $errcnt{$err};
+exit_status();
+
+#-------------------------------------------------------------------------------
+# print error summary and exit, status is 1 in case of errors
+
+sub exit_status {
+  if ($errcnt_tot > 0) {
+    print STDERR "asm-11-E: compilation errors:";
+    foreach my $err (sort keys %errcnt) {
+      printf STDERR "  %s: %d", $err, $errcnt{$err};
+    }
+    print STDERR "\n";
+    exit 1;
   }
-  print STDERR "\n";
-  exit 1;
+  exit 0;
 }
-exit 0;
 
 #-------------------------------------------------------------------------------
 
@@ -461,11 +476,17 @@ sub read_file {
   while (<$fh>) {
     chomp;
     my $line = $_;
-    if ($opts{E} && $line !~ m/\s*\.(include|mcall)/) {   # if -E and no include
-      printf "$line\n";                           # write to stdout
+    my $eline = $line;                      # line to be written for -E
+    if ($opts{E} && $line =~
+        m/^(\s*[a-zA-Z0-9\$\.]+::?)?\s*\.(include|mcall)(?![a-zA-Z0-9\$\.])/) {
+      print "$1\n" if defined $1;             # keep label
+      $eline = undef;                         # drop .include and .mcall
     }
     $lineno += 1;
     pass1_line($fileno, $lineno, $line);
+    # write line after processing, so that macros loaded by a .mcall in a macro
+    # body are defined before the line which uses them
+    print "$eline\n" if $opts{E} && defined $eline;
     last if $end;
   }
 
@@ -565,7 +586,7 @@ sub pass1_line {
           $mseen = 1 if $line =~m/^\s*\.macro/; # .macro seen ?
           next unless $mseen;
           pass1_line($fileno, $lineno, $line);
-          printf "$line\n" if $opts{E};     # if -E write to stdout
+          print "$line\n" if $opts{E};      # if -E write to stdout
           last if $mdeflvl == 0;                # final .endm seen ?
         }
       } else {

@@ -12,6 +12,7 @@ The [Makefile](Makefile) provides the targets
   make allcof           ; create all .cof files
   make alllst           ; create all .lst files
   make allexp           ; check all .lst files with asm-11_expect
+  make allexport        ; check option -E, export must give the same code
   make allrt            ; create all .ldart and .lstrt files with MACRO-11
   make cleanrt          ; remove all .ldart and .lstrt files
   make distclean        ; remove all generated files

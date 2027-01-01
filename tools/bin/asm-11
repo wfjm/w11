@@ -4,10 +4,10 @@
 #
 #  Revision History:
 # Date         Rev Version  Comment
-# 2027-01-01         1,3.4  BUGFIX: fix .ntype, range checks, '=:' handling
-# 2027-01-01         1.3.3  BUGFIX: fix behavior without listing, missing .end?,
-#                           with labels on .end?; fix ' in macro bodies
-# 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option
+# 2027-01-01         1.3.2  BUGFIX: fix blank macro arguments and -E option,
+#                           behavior without listing, missing .end*., .ntype,
+#                           .list/.nlist, range checks, '=:' handling,
+#                           labels on .end*, ' in macro bodies.
 # 2026-12-31         1.3.1  BUGFIX: division by zero now gives a 'Z' error
 # 2026-12-30         1.3.0  BUGFIX: fix unary operator after binary operator
 # 2023-02-16  1373   1.2.7  BUGFIX: fix directly nested .if behavior
@@ -73,6 +73,7 @@ push @{$opts{L}}, "$ENV{RETROBASE}/tools/asm-11/mlib" if defined $ENV{RETROBASE}
 my %list = (cnd => 0,                       # unsatisfied conditional code   off
             me  => 0,                       # macro&repeat expansions        off
             meb => 1);                      # macro&repeat expansions binary  on
+my $listlvl = 0;                            # .list/.nlist level count
 # --list and --nlist
 foreach my $arg (@{$opts{list}}) {
   if (exists $list{$arg}) {
@@ -550,6 +551,7 @@ sub pass1_line {
   my ($fileno,$lineno,$line) = @_;
 
   my $rl = parse_line($fileno, $lineno, $line);
+  $$rl{list} = {%list, lvl => $listlvl};    # keep .list status for pass 2
   dump_rl($rl) if $opts{tpass1};
   push @src, $rl;
 
@@ -688,7 +690,8 @@ sub parse_line {
 
   # basics flags
   add_flag(\%l, 'm') if scalar(@mexecstk);  # in macro execution
-  add_flag(\%l, 'r') if scalar(@reptstk);   # in .rept expansion
+  # in .rept expansion, but not for the body of an outermost .rept definition
+  add_flag(\%l, 'r') if scalar(@reptstk) > ($reptlvl > 0 ? 1 : 0);
 
   # quit if invalid character found (non 7 bit ascii in asm-11)
   foreach my $c (@{$l{cl}}) {
@@ -1182,15 +1185,21 @@ sub parse_line {
 
           } elsif ($op eq '.list' ||          # .list ----------------
                    $op eq '.nlist') {         # .nlist ---------------
+            my $nopt = 0;
             while (1) {                       # loop over options
               $rt = get_token(\%l, $tmask);
               last if $$rt{tag} eq 'EOL';
+              $nopt += 1;
               next if check_token($rt, 'DEL', ',');
               if ($$rt{tag} eq 'SYM') {
                 $list{$$rt{val}} = $op eq '.list' if exists $list{$$rt{val}};
               } else {
                 add_err(\%l, 'A');            # non-symbol as arg -> O error
               }
+            }
+            if ($nopt == 0) {                 # no options -> change level
+              $listlvl += ($op eq '.list') ? 1 : -1;
+              $l{nolst} = 1;                    # never listed, like MACRO-11
             }
             $state = 'end';
           } elsif ($op eq '.end') {           # .end -----------------
@@ -2730,16 +2739,15 @@ sub pass2_lst_line {
   my $str = '';
   my $flag = ' ';
 
-  # check active .list and skip if not selected
-  if ($$rl{flag} =~ m/d/) {
-    return unless $list{cnd} || $$rl{err} ne ''; # show line in case of errors
-  }
-  if ($$rl{flag} =~ m/[mr]/) {
-    if ($$rl{err} eq '') {                  # show line in case of errors
-      if (scalar(@ow)+scalar(@ob) == 0) {
-        return unless $list{me};
-      } else {
-        return unless $list{me} || $list{meb};
+  # check .list status of this line and skip if not selected
+  if ($$rl{err} eq '') {                    # show line in case of errors
+    my $rlist = $$rl{list};
+    return if $$rl{nolst} || $$rlist{lvl} < 0;
+    if ($$rlist{lvl} == 0) {                # level > 0 lists all lines
+      return if $$rl{flag} =~ m/d/ && not $$rlist{cnd};
+      if ($$rl{flag} =~ m/[mr]/) {
+        my $meb = $$rlist{meb} && scalar(@ow)+scalar(@ob) > 0;
+        return unless $$rlist{me} || $meb;
       }
     }
   }

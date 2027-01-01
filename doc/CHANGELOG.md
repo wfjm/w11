@@ -66,6 +66,7 @@ The full set of tests is only run for tagged releases.
     - BUGFIX: fix .ntype for @Rn, @(Rn) and other operand forms
     - BUGFIX: fix range checks for .byte, branches and '.'
     - BUGFIX: changing a symbol defined with =: now gives an 'M' error
+    - BUGFIX: .list and .nlist now act from their position, also without argument
   - tools/tcode
     - cpu_mmu.mac: BUGFIX: use mmr0 page mode for PSW PM if ico=1
   - src/librtools

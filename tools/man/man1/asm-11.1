@@ -70,8 +70,8 @@ Activated with the \fB\-\-lst\fP or \fB\-\-olst\fP options.
   .iff      assembles block if condition tests false
   .ift      assembles block if condition tests true
   .iftf     assembles block regardless of condition
-  .list     minimal support for cnd,me,meb
-  .nlist    minimal support for cnd,me,meb
+  .list     enable listing (cnd,me,meb or level)
+  .nlist    disable listing (cnd,me,meb or level)
   .macro    starts macro definition (subset)
   .mcall    load macro definitions
   .mdelete  delete macro definitions
@@ -97,6 +97,14 @@ argument are removed. This allows one to concatenate an argument with other
 text, like in a'b or lbl'a. All other single quotes are kept. To get a character
 constant from an argument a write \&''a, because 'a is replaced by the plain
 value.
+
+The \&.list and \&.nlist directives act on the lines which follow. The supported
+arguments are 'cnd' (unsatisfied conditional code), 'me' (macro and repeat
+expansions) and 'meb' (lines of these expansions which generate code). Without
+an argument \&.list increments and \&.nlist decrements the listing level, which
+starts at 0. The arguments decide only when the level is 0. All lines are listed
+when it is above 0, and none when it is below 0. Lines with errors are always
+listed, and \&.list and \&.nlist without an argument never.
 .
 .SS Differences between asm-11 and MACRO-11
 .RS 2
@@ -158,7 +166,8 @@ a missing \.end is accepted when no \.macro, \.rept or \.if block is open
 .IP "-"
 error codes on invalid statements differ, especially 'A' and 'Q'
 .IP "-"
-the \.(n)list acts only on cnd, me and meb, ignores other values
+the \.(n)list acts only on cnd, me and meb, ignores other values. The \&.if,
+\&.iff, \&.ift, \&.iftf and \&.endc lines are also listed for cnd=0
 .IP "-"
 the \.(n)list default is cnd=0,me=0,meb=1 (MACRO-11 cnd=1,meb=0)
 .IP "-"

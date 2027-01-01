@@ -19,7 +19,7 @@ EXPORT_all = $(MAC_all:.mac=.export)
 #
 include ${RETROBASE}/tools/make/generic_asm11.mk
 #
-.PHONY : def alllda allcof alllst allrt allexp allexport clean cleanrt distclean
+.PHONY : def alllda allcof alllst allrt allexp allexport alllist clean cleanrt distclean
 #
 def : alllda
 #
@@ -37,6 +37,12 @@ allexp : $(LST_all)
 # check -E: the export must give the same code, also without lib and mlib
 #
 allexport : $(EXPORT_all)
+#
+# check .list and .nlist: compare listing with a reference
+#
+alllist : test_0490_list.lst
+	@ diff test_0490_list.lstref $<
+	@ echo "asm-11 .list: $< OK"
 #
 .PHONY : $(EXPORT_all)
 $(EXPORT_all) : %.export : %.mac

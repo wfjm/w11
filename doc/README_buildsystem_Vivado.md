@@ -1,6 +1,6 @@
 ## Guide to the Build System (Xilinx Vivado Version)
 
-###  Table of content
+###  Table of contents
 
 - [Concept](#user-content-concept)
 - [Set up system environment](#user-content-sysenv)
@@ -28,7 +28,7 @@ makefiles which are included.
 
 Simulation and synthesis tools usually need a list of the VHDL source
 files, sometimes in proper compilation order (libraries before components).
-The different tools have different formats of these 'project descriptions.
+The different tools have different formats of these 'project descriptions'.
 
 The build system employed in this project is based on manifest files called
 
@@ -80,7 +80,7 @@ Notes:
 #### <a id="ghdllibs">Compile UNISIM/UNIMACRO libraries for GHDL</a>
 
 A few entities use `UNISIM` or `UNIMACRO` primitives, and post-synthesis models 
-require also `UNISIM` primitives. In these cases, GHDL has to link against a 
+require also `UNISIM` primitives. In these cases, GHDL has to link against 
 compiled `UNISIM` or `UNIMACRO` libraries.
 
 To make the handling of the parallel installation of several Vivado versions
@@ -89,27 +89,27 @@ easy the compiled libraries are stored in sub-directories under `$XTWV_PATH`:
      $XTWV_PATH/ghdl/unisim
      $XTWV_PATH/ghdl/unimacro
 
-A helper scripts will create these libraries:
+A helper script will create these libraries:
 
      cd $RETROBASE
      xviv_ghdl_unisim            # does UNISIM and UNIMACRO
 
-Run these scripts for each Vivado version that is installed.
+Run this script for each Vivado version that is installed.
 
 Notes:
 - Vivado supports `SIMPRIM` libraries only in Verilog form, there is no VHDL
   version anymore.
 - GHDL can therefore not be used to do timing simulations with Vivado.
-  However: under ISE `SIMPRIM` was available in VHDL, but GHDL did never 
+  However: under ISE `SIMPRIM` was available in VHDL, but GHDL did not 
   accept the sdf files, making GHDL timing simulations impossible under ISE too.
 
 ### <a id="buildtb">Building test benches</a>
 
-The build flows currently supports GHDL and the Vivado simulator xsim.
+The build flows currently support GHDL and the Vivado simulator xsim.
 
 #### <a id="buildtb-ghdl">With GHDL</a>
 
-To compile a GHDL based test bench named `<tbench>` all is needed is
+To compile a GHDL based test bench named `<tbench>` all that is needed is
 
     make <tbench>
 
@@ -118,8 +118,8 @@ and generate the needed GHDL commands.
 
 In some cases, the test benches can also be compiled against the gate
 level models derived after the synthesis or optimize step. 
-Vivado only generated functional (`UNISIM` based) models in VHDL. Timing
-(`SIMPRIM` based) models are only available on Verilog. The combination
+Vivado only generates functional (`UNISIM` based) models in VHDL. Timing
+(`SIMPRIM` based) models are only available in Verilog. The combination
 Vivado + GHDL is therefore limited to functional model simulation.
 
 To compile them
@@ -131,7 +131,7 @@ To compile them
 
 Individual working directories are used for the different models
 
-    ghdl.bsim        for bahavioral model
+    ghdl.bsim        for behavioral model
     ghdl.ssim        for post synthesis
     ghdl.osim        for post optimize
     ghdl.rsim        for post routing
@@ -140,13 +140,13 @@ and can co-exist. The `make ghdl_tmp_clean` can be used to flush the GHDL
 work areas, but in general this is not needed (since V0.73).
 
 Notes:
-- Many post-synthesis functional currently fail due to startup and 
+- Many post-synthesis functional simulations currently fail due to startup and 
   initialization problems
   (see [issue #10](https://github.com/wfjm/w11/issues/10)).
 
 #### <a id="buildtb-xsim">With Vivado xsim</a>
 
-To compile a Vivado xsim based test bench named <tbench> all is needed is
+To compile a Vivado xsim based test bench named <tbench> all that is needed is
 
     make <tbench>_XSim
 
@@ -179,12 +179,12 @@ Notes:
  
 ### <a id="buildfpga">Building FPGA bit files</a>
 
-To generate a bit file for a system named `<sys>` all is needed is
+To generate a bit file for a system named `<sys>` all that is needed is
 
     make <sys>.bit
 
 The make file will use `<sys>.vbom`, create all make dependency files and 
-starts Vivado in batch mode with the proper scripts which will handle the
+start Vivado in batch mode with the proper scripts which will handle the
 build steps. The log files and reports are conveniently renamed
 
     <sys>_syn.log            # synthesis log                 (from runme.log)
@@ -221,7 +221,7 @@ If only the post synthesis, optimize or route design checkpoints are wanted
 A simple _message filter_ system is also integrated into the make build flow.
 For many (though not all) systems a `.vmfset` file has been provided which
 defines the synthesis, implementation, and bitfile messages which are
-considered ok. To see only the remaining message extracted from the various
+considered ok. To see only the remaining messages extracted from the various
 `.log` files simply use the make target
 
     make <sys>.mfsum
@@ -229,7 +229,7 @@ considered ok. To see only the remaining message extracted from the various
 ### <a id="buildviv">Building Vivado projects, creating gate level models</a>
 
 Vivado is used in 'project mode', whenever one of the targets mentioned
-above is build a Vivado project is freshly created in the directory
+above is built a Vivado project is freshly created in the directory
 
     project_mflow
 
@@ -259,7 +259,7 @@ Specifically
     make <sys>_psim.v          # post-optimize  timing model (Verilog)
     make <sys>_tsim.v          # post-routing   timing model (Verilog)
 
-For timing model Verilog file an associated sdf file is also generated.
+For timing model Verilog files an associated sdf file is also generated.
 
 ### <a id="config-fpga">Configuring FPGAs</a>
 
@@ -269,14 +269,14 @@ Vivado hardware server. Simply use
     make <sys>.vconfig
 
 Note: works with Arty, Basys3, Cmod A7, Nexys A7, and Nexys4,
-only one board must connected.
+only one board must be connected.
 
 ### <a id="ise">Note on ISE</a>
 
 The development for Nexys4 started in 2013 with ISE but moved to Vivado when
 it matured in 2014 (see
 [blog](https://wfjm.github.io/blogs/w11/2015-02-01-vivado-and-nexys4.html)).
-The make files for the ISE build flows have been kept for comparison are have
+The make files for the ISE build flows have been kept for comparison and have
 the name `Makefile.ise`.
 So for some Nexys4 designs one can still start with a 
 

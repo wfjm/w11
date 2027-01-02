@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: xviv_msg_filter.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -56,7 +55,7 @@ Print a summary of all accepted messages. The match count for each rule is
 listed.
 .
 .IP \fB\-\-pcnt\fP
-Print a statistics of all detected messages.
+Print statistics of all detected messages.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-help\fP
@@ -80,7 +79,7 @@ A line of the form
 .EE
 acts as a version range tag and specifies a range of Vivado versions for which
 the following rules shall be applied.
-"{:2016.4}" means up to version 2016.4, "{:2017.1}" from 2017.1 on, while
+"{:2016.4}" means up to version 2016.4, "{2017.1:}" from 2017.1 on, while
 "{:}" cancels version range checking.
 
 A line starting with '@' specifies a nested mfset file. This allows to

@@ -2,7 +2,7 @@
 
 ### SimH: stack limit check and addressing modes
 
-The stack limit check is implemented slightly differenly on all models that
+The stack limit check is implemented slightly differently on all models that
 support it. All models check the stack limit only in kernel mode for specifiers
 with `SP` as register and compare the effective address with the stack limit.
 Beyond that, the 11/70 and the J11 logic are very different

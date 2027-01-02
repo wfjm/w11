@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: xviv_msg_filter 1189 2019-07-13 16:41:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2016-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -95,8 +94,8 @@ foreach my $m (@mlist) {
 
   # accept all INFO except 'further msg disabled'
   # show 'further msg disabled' only
-  #   if the code is not an INFO messages
-  #   if the code is not covered by a 'I' rule
+  #   if the code is not an INFO message
+  #   if the code is not covered by an 'I' rule
   if ($$m{sev} eq 'INFO') {
     if ($$m{code} eq 'Common 17-14') {
       if ($$m{text} =~ m/Message '(.*?)' appears/) {
@@ -121,7 +120,7 @@ if ($nackcnt) {
   foreach my $m (@mlist) {
     next if $$m{cnt};
 
-    # now prety print the message
+    # now pretty print the message
     #   remove $RETROBASE from file names
     my $mtext = $$m{text};
     $mtext =~ s/${retrobase}/.../g if defined $retrobase;

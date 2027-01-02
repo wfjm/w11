@@ -1,6 +1,4 @@
-# $Id: defs_dz.das 1286 2022-08-25 06:53:38Z mueller $
-#
-# definitions for DZ11 controler
+# definitions for DZ11 controller
 #
 # <float> : v..dz: .vect  ... is floating
 #

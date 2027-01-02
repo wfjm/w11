@@ -1,8 +1,8 @@
 # Guide to running test benches
 
-### Table of content
+### Table of contents
 
-- [Tests bench environment](#user-content-env)
+- [Test bench environment](#user-content-env)
 - [Unit test benches](#user-content-tb-unit)
 - [System test benches](#user-content-tb-sys)
 - [Test bench driver](#user-content-tb-driver)
@@ -18,7 +18,7 @@
 - For timing simulations, only Vivado xsim can be used.
 - ISE isim is also available, but considered legacy support
 
-### <a id="env">Tests bench environment</a>
+### <a id="env">Test bench environment</a>
 
 All test benches have the same simple structure:
 
@@ -55,7 +55,7 @@ All test benches have the same simple structure:
 
 ### <a id="tb-unit">Unit test benches</a>
 
-All unit test are executed via `tbw` (test bench wrapper) script.
+All unit tests are executed via `tbw` (test bench wrapper) script.
 
 - the test bench is run like
 
@@ -110,7 +110,7 @@ build the model if it is not available or outdated. This is very convenient
 when working with a single test bench during development.
 
 When executing a large number of them it's in general better to separate
-the model building (make phase) made model execution (run phase). Both
+the model building (make phase) and model execution (run phase). Both
 the low level drivers as well as `tbrun` support this via the options
 `--nomake` and `--norun`.
 
@@ -126,7 +126,7 @@ the shell commands to execute the test, are shown.
 ### <a id="tb-exec">Execute all available tests</a>
 
 As stated above it is in general better to separate the model building 
-(make phase) made model execution (run phase). The currently recommended
+(make phase) and model execution (run phase). The currently recommended
 way to execute all test benches is given below.
 The run time is measured on a 3 GHz dual-core system.
 
@@ -136,17 +136,17 @@ The run time is measured on a 3 GHz dual-core system.
      time nice tbrun -j 2 -norun -tag=ise -tee=tbrun_make_ise_bsim.log
        # --> real 3m41.732s   user 6m3.381s   sys 0m24.224s
 
-     #   than all with Vivado work flow
+     #   then all with Vivado work flow
      time nice tbrun -j 2 -norun -tag=viv -tee=tbrun_make_viv_bsim.log
        # --> real 3m36.532s   user 5m58.319s   sys 0m25.235s
      
-     # than execute all behavioral models
+     # then execute all behavioral models
      time nice tbrun -j 2 -nomake -tag=ise -tee=tbrun_run_ise_bsim.log
        # --> real 3m19.799s   user 5m45.060s   sys 0m6.625s
      time nice tbrun -j 2 -nomake -tag=viv -tee=tbrun_run_viv_bsim.log
        #--> real 3m49.193s   user 5m44.063s   sys 0m5.332s
 
-All test create an individual logfile. `tbfilt` can be used to scan
+All tests create an individual logfile. `tbfilt` can be used to scan
 these logfiles and create a summary with
 
      tbfilt -all -sum -comp

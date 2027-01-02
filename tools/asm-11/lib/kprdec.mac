@@ -1,4 +1,3 @@
-; $Id: kprdec.mac 1184 2019-07-10 20:39:44Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2013- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -34,12 +33,12 @@ kprdec: mov     r1,-(sp)        ; save r1,..,r3
 2$:     mov     r2,r3           ; r2 is rest to convert
         beq     3$              ; break if zero
         clr     r2              ; now (r2,r3) 32bit rest to convert
-        div     #10.,r2         ; div: r2->quotient; r3->reminder
-        add     #'0,r3          ; r3 is reminder, convert to char
+        div     #10.,r2         ; div: r2->quotient; r3->remainder
+        add     #'0,r3          ; r3 is remainder, convert to char
         movb    r3,-(r1)        ; write (backwards) to buffer
         sob     r0,2$           ; go for next digit
 
-3$:     mov     r1,r0           ; r1 now points to convered string
+3$:     mov     r1,r0           ; r1 now points to converted string
         jsr     pc,kprstr       ; print it
 
         mov     (sp)+,r3        ; restore r1,..,r3

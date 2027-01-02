@@ -1,4 +1,3 @@
-; $Id: setup_w11a_basic.scmd 1314 2022-11-09 10:55:29Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -12,7 +11,7 @@ set cpu idle
 ; set sysid, leading '1' indicates simulator, next '1' SimH
 dep sysid 110234
 ;
-; disable simulator stop conditions, especially "read stack trap"
+; disable simulator stop conditions, especially "red stack trap"
 ;
 dep STOP_TRAPS 0
 dep STOP_SPA   0

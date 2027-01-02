@@ -14,13 +14,13 @@ SimH implements a substantially different behavior for all PDP-11 models.
 A stack limit violation is checked at the end of the vector flow, after the
 writes have been performed and one or two values have been potentially written
 into the red zone. An emergency stack is set up and a vector 4 flow is started
-that will save the PS and PC values taken read in beginning of the aborted
+that will save the PS and PC values read in the beginning of the aborted
 vector flow.
 
 **Note**: The SimH behavior for vector push aborts caused by an MMU abort is
 different. These aborts are detected before the actual write, and the vector
 flow handling of the abort saves the PS and PC values present at the beginning
-of the initial vector flow. This occurs both for a vector 240 flow when a push
+of the initial vector flow. This occurs both for a vector 250 flow when a push
 to a non-kernel stack failed, and a vector 4 flow when a push to kernel stack
 failed and is converted to a fatal stack error. In these cases, SimH
 implements the 11/70 behavior.

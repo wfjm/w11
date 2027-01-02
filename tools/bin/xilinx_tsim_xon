@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: xilinx_tsim_xon 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2010-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -17,10 +16,10 @@
 #        generic map(
 #   and adds
 #      XON => false,   -- added by xilinx_tsim_xon tool --
-#   if <name> is matched by a regexp found in file stem..tsim_xon_dat
+#   if <name> is matched by a regexp found in file <stem>.tsim_xon_dat
 #
 #   all old 'XON => false' lines in input file are removed first, so this
-#   tool can be rerun with changing desciptor files.
+#   tool can be rerun with changing descriptor files.
 #
 
 use strict;

@@ -1,4 +1,3 @@
-# $Id: test_attn.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2015 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -18,7 +17,7 @@ package require rlink
 
 namespace eval rbtest {
   #
-  # Test with stat connectivity of the cntl register.
+  # Test with attn connectivity of the cntl register.
   #
   proc test_attn {{attnmsk 0x0}} {
     # quit if nothing to do...
@@ -58,7 +57,7 @@ namespace eval rbtest {
 
     #
     #-------------------------------------------------------------------------
-    #rlc log "  test 3: verify that <attn> comma is send"
+    #rlc log "  test 3: verify that <attn> comma is sent"
     #set apat [lindex $apats 0]
     #rlc exec -init 0xff [regbld rlink::INIT anena] -estat $esdval $esdmsk 
     #rlc exec -wreg te.attn $apat -estat $esdval $esdmsk

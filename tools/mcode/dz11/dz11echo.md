@@ -1,6 +1,6 @@
 # DZ11 echo tester
 
-The `dz11echo` code echos any input entered or prints generated output on
+The `dz11echo` code echoes any input entered or prints generated output on
 all DZ11 lines.
 Default is direct echo, only modification is to add a `LF` after `CR`.
 Other modes can be selected by two ESC plus a character:
@@ -21,8 +21,8 @@ controlled and inspected via single character commands entered on the console
   0-7  define current line
    h   hangup:  set dtr=0
    r   ready:   set dtr=1
-   b   break:   set brk=0 and send one char
-   u   unbreak: set brk=1
+   b   break:   set brk=1 and send one char
+   u   unbreak: set brk=0
    g   generate test output on line
    q   quit generating test output
 ```
@@ -34,7 +34,7 @@ If the board has LEDs the light pattern depends on DZ11 device state
   no lines connected:  2.11BSD style
   >0 lines connected:  RSX11-M style
   ring active:         msb: 11111111-00000000  lsb: ring mask
-  co change: :         msb: 10101010-01010101  lsb: co   mask
+  co change:         msb: 10101010-01010101  lsb: co   mask
 ```
 
 ### Start on w11
@@ -42,7 +42,7 @@ See general notes on
 - [FPGA Board setup](../../../doc/w11a_board_connection.md)
 - [Rlink and Backend Server setup](../../../doc/w11a_backend_setup.md)
 
-Start `dl11echo` on an FPGA board for 2 DZ windows with
+Start `dz11echo` on an FPGA board for 2 DZ windows with
 ```bash
     console_starter -d DL0 &
     console_starter -d DZ0 &

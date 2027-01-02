@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: dmpcntanal 1189 2019-07-13 16:41:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -58,7 +57,7 @@ my %cnam2ind = (cpu_cpbusy   =>  0,
                 ext_rltxback => 20,
                 ext_usec     => 31,
                 # calculated values
-                cpu_tot      => -1,         # total cpu cyles
+                cpu_tot      => -1,         # total cpu cycles
                 cpu_act      => -2,         # active cpu cycles (no cp + wait)
                 ca_totwt     => -3,         # total cache wait cycles
                 ib_tot       => -4,         # total ibus requests
@@ -237,7 +236,7 @@ sub read_file {
       $hdif{ib_tot} = $hdif{ib_rd} + $hdif{ib_wr};
       $hdif{rb_tot} = $hdif{rb_rd} + $hdif{rb_wr};
 
-      # accululation of (sub-)totals
+      # accumulation of (sub-)totals
       foreach my $dsc (@sumdsc) {
         if ($time >= $dsc->{from}-$sumdt && $time <= $dsc->{to}+$sumdt) {
           $dsc->{count} += 1;
@@ -469,18 +468,18 @@ sub chknum {
 
 sub print_help {
   print "usage: dmpcntanal file\n";
-  print "  --cstate          show cpu state colums\n";
-  print "  --cevent          show cpu events colums\n";
+  print "  --cstate          show cpu state columns\n";
+  print "  --cevent          show cpu events columns\n";
   print "  --clk             show cpu clock column\n";
   print "  --cpi             show cpu cycle/instruction column\n";
   print "  --cpb             show cpu cycle/branch column\n";
-  print "  --cache           show all cache colums\n";
-  print "  --chit            show cache hit+wait colums (subset of --cache)\n";
-  print "  --ibus            show ibus colums\n";
-  print "  --rbus            show rbus colums\n";
+  print "  --cache           show all cache columns\n";
+  print "  --chit            show cache hit+wait columns (subset of --cache)\n";
+  print "  --ibus            show ibus columns\n";
+  print "  --rbus            show rbus columns\n";
   print "  --raw=c[,c,..]    show raw data of counter c\n";
   print "  --dat=c[,c,..]    show rate data of counter c\n";
-  print "  --fmt=h,f,m,n[,d] add custom colum with\n";
+  print "  --fmt=h,f,m,n[,d] add custom column with\n";
   print "                      h  header text\n";
   print "                      f  format as len.pre (default 4.1)\n";
   print "                      m  multiplier (default 1.)\n";

@@ -31,7 +31,7 @@
         .macro  badlbl  ?100
         .endm
 ;
-; .macro with \ modfier in key definition
+; .macro with \ modifier in key definition
         .macro  badmod  \a
         .endm
 ;

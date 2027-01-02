@@ -1,5 +1,4 @@
 #!/bin/bash
-# $Id: xviv_ghdl_unisim 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -54,7 +53,7 @@ pushd primitive
 #
 cp -p $XTWV_PATH/data/vhdl/src/unisims/primitive/*.vhd .
 cp -p $XTWV_PATH/data/vhdl/src/unisims/primitive/vhdl_analyze_order .
-# in Vivado 2014.4 the vhdl_analyze_order and contains two extraneous entries
+# in Vivado 2014.4 the vhdl_analyze_order contains two extraneous entries
 # simply drop them to avoid errors later on
 sed -i.bak -e '\|OBUFTDSE3| d' \
            -e '\|OBUFTE3| d' \

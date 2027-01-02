@@ -1,4 +1,3 @@
-# $Id: test_mem.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -16,7 +15,7 @@ package require rlink
 
 namespace eval tst_mig {
   #
-  # test_regs: Test register access
+  # test_mem: Test memory access
   #
   proc test_mem {} {
     variable mwidth

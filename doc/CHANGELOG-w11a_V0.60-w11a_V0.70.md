@@ -6,7 +6,7 @@
   see [ECO-026](ECO-026-div.md))
 - revised rbus protocol V4
   (in [w11a_V0.62](#user-content-w11a_V0.62),
-  see [README_Rlink_V4(README_Rlink_V4.md))
+  see [README_Rlink_V4](README_Rlink_V4.md))
 - add basic Vivado support
   (in [w11a_V0.64](#user-content-w11a_V0.64))
 - add Nexys4 and Basys3 port of w11a
@@ -15,7 +15,7 @@
   (in [w11a_V0.64](#user-content-w11a_V0.64))
 - add RH70+RP/RM disk support
   (in [w11a_V0.65](#user-content-w11a_V0.65))
-- add TM11/TY10 tape support
+- add TM11/TU10 tape support
   (in [w11a_V0.66](#user-content-w11a_V0.66))
 - reference system now ISE 14.7, Vivado 2014.4; Ubuntu 14.04 64 bit, GHDL 0.31
 
@@ -27,7 +27,7 @@
 - Release [w11a_V0.63](#user-content-w11a_v0.63)
 - Release [w11a_V0.62](#user-content-w11a_v0.62)
 - Release [w11a_V0.61](#user-content-w11a_v0.61)
-- [CHANGELOG for w11a_V.50 to w11a_V0.60](CHANGELOG-w11a_V0.50-w11a_V0.60.md)
+- [CHANGELOG for w11a_V0.50 to w11a_V0.60](CHANGELOG-w11a_V0.50-w11a_V0.60.md)
 
 <!-- --------------------------------------------------------------------- -->
 ---
@@ -52,7 +52,7 @@
       sys_w11a_n3  now 64 MHz (was 68 MHz)
 
 - w11a has now a complete set of mass storage peripherals. This is a good
-  reason of a major release, thus go for version V0.70.
+  reason for a major release, thus go for version V0.70.
 - there are many known issues, and in many cases only core functionality
   used by operating systems has been implemented. The missing parts will
   be implemented in the upcoming releases towards V0.80, also much more
@@ -99,14 +99,14 @@
   so for all practical purposes the simple 800 bpi TU10 drive emulation is
   fully adequate.
 - The TM11/TU10 was tested under 211bsd with creating a tape distribution
-  kit and building a RP06 based system from such a tape. A 211bsd_tm
-  oskit is provided with a recipe to restore a RP06 from tape.
+  kit and building an RP06 based system from such a tape. A 211bsd_tm
+  oskit is provided with a recipe to restore an RP06 from tape.
 - bug fixes
   - the `ti_rri` event loop aborted under heavy load with three devices, seen
     when RP disk, TM tape and DL11 run simultaneously. Was caused by a race
     condition in attention handling and dispatching.
   - the boot command failed when cpu was running and the unit not decoded
-    properly, so boots from units other then 0 failed.
+    properly, so boots from units other than 0 failed.
 
 ### Summary
 - added TM11/TU10 tape support
@@ -114,7 +114,7 @@
 ### New features
 
     - new modules
-      - rtl/ibus/ibdr_rm11        - ibus controller for RM11
+      - rtl/ibus/ibdr_tm11        - ibus controller for TM11
       - tools/bin
         - file2tap                  - create a tap container from disk files
         - tap2file                  - split a tap container into disk files
@@ -130,7 +130,7 @@
 ### Changes
 
     - renames
-      - tools/tbench              - the text benches were re-organized and 
+      - tools/tbench              - the test benches were re-organized and 
                                     grouped now in sub directories:
                                       cp    for w11a control port
                                       w11a  for w11a CPU tests
@@ -150,7 +150,7 @@
 - all issues: see README_known_issues.txt
 - resolved issues: _none_
 - new issues:
-  - **V0.66-1**: the TM11 controller transfers data byte wise (all disk do it
+  - **V0.66-1**: the TM11 controller transfers data byte wise (all disks do it
     16bit word wise) and allows for odd byte length transfers. Odd length
     transfers are currently not supported and rejected as invalid command.
     Odd byte length records aren't used by OS, if at all, so in practice
@@ -166,10 +166,10 @@
 ### Preface
 - With small RK05 or RL02 sized disks only quite reduced OS setups could
   be booted, full featured systems were beyond reach. Now finally large
-  disks are available, with a RH70 + RP/RM disk controller emulation. It
+  disks are available, with an RH70 + RP/RM disk controller emulation. It
   supports up to four disks and allows now to run full featured 211bsd
   or rsx-11mplus systems.
-- to track down issues with ibus devices a 'ibus monitor' was added, it can
+- to track down issues with ibus devices an 'ibus monitor' was added, it can
   record in the default setup up to 511 ibus transactions. An address filter
   allows to select accesses of one device. The `ibd_ibmon tcl` package
   contains the appropriate support scripts.
@@ -188,7 +188,7 @@
     special code in `RlinkPortTerm` has been removed. This allows to use 
     `xon/xoff` flow control also in simulation links via `RlinkPortFifo`.
   - status check cleanup: it is very helpful to have a default status check
-    and an easy way to modify it cases where some error flags are expected
+    and an easy way to modify it in cases where some error flags are expected
     (e.g. on device polls). In the old logic status and data checks were
     done via `RlinkCommandExpect`. The new logic reflects that status checks
     are the normal case, and store the status check pattern in `RlinkCommand`.
@@ -203,8 +203,8 @@
 
            rk ? csr 177400 vector 220 didn't interrupt
 
-    for boots from a RK11 it didn't have consequences, but when booted from
-    a RL,RP, or RM disk this prevents that the RK11 disks are configured.
+    for boots from an RK11 it didn't have consequences, but when booted from
+    an RL,RP, or RM disk this prevents that the RK11 disks are configured.
     Was caused by a missing interrupt after device reset. Now fixed.
 
 ### Summary
@@ -225,7 +225,7 @@
       - tools/src/librw11
         - Rw11(Cntl|Unit)RHRP       - Controller/Unit for RHRP
       - tools/tbench
-        - test_rhrp_*               - test tbench for RHRP
+        - test_rhrp_*               - test bench for RHRP
     - new oskits
       - tools/oskit/211bsd_rp     - new oskit for 2.11BSD on RP06
       - tools/oskit/rsx11mp-30_rp - new oskit for RSX-11Mplus V3.0 on RP06
@@ -243,14 +243,14 @@
       - rtl/ibus/ibd_kw11l        - freeze timer when cpu suspended
       - tools/bin/tbrun_tbwrri    - add --fusp,--xon
       - tools/bin/ti_w11          - rename -fu->-fc, add -f2,-fx; setup defaults
-      - tools/bin/librlink
+      - tools/src/librlink
         - RlinkCommandList          - add SetLastExpect() methods
         - RlinkPort                 - add XonEnable()
         - RlinkPortCuff             - add noinit attribute
         - RlinkPort(Fifo|Term)      - add xon,noinit attributes
      - tools/src/librw11
        - Rw11Cpu                    - add AddRbibr(), AddWbibr(), RAddrMap()
-     - tools/bin/librlinktpp
+     - tools/src/librlinktpp
         - RtclRlinkConnect          - errcnt: add -increment
                                       log: add -bare,-info..
                                       wtlam: allow tout=0 for attn cleanup
@@ -269,7 +269,7 @@
       - ibdr_rk11                 - interrupt after dreset and seek command start
     - tools/src/librlink
       - RlinkConnect                - WaitAttn(): return 0. (not -1.) if poll
-      - RlinkServer                 - Stop(): fix race in (could hang)
+      - RlinkServer                 - Stop(): fix race condition (could hang)
 
 ### Known issues
 - all issues: see README_known_issues.txt
@@ -283,7 +283,7 @@
 
     doesn't affect normal operation, will be fixed in upcoming release.
   - **V0.65-2**: some exotic RH70/RP/RM features and conditions not implemented
-    - last block transfered flag (in DS)
+    - last block transferred flag (in DS)
     - `CS2.BAI` currently ignored and not handled
     - read or write 'with header' gives currently ILF
       All this isn't used by any OS, so in practice not relevant.
@@ -310,14 +310,14 @@
   BRAM. That allows to implement a purely BRAM based w11a system with
   176 kB memory. Not enough for 2.11BSD, but for many other less demanding
   OS available for a PDP11.
-- The Nexyx4 and Basys3 have 16 LEDs. Not quite the 'blinking lights'
+- The Nexys4 and Basys3 have 16 LEDs. Not quite the 'blinking lights'
   console of the classic 11/45 and 11/70, but enough to display the
   well known OS typical light patterns the veterans remember so well.
 - With a new design tool, a new FPGA generation, two new boards, and a
-  new interface for the rlink connection that some of the code and tools
+  new interface for the rlink connection some of the code and tools
   base had to be re-organized.
 - Last but not least: finally access to a bit bigger disks: RL11 support
-- Many changes, some known issues, some rough edges may still lurke around
+- Many changes, some known issues, some rough edges may still lurk around
 
 ### Summary
 - added support for Vivado
@@ -395,7 +395,7 @@
       - rtl/sys_gen/w11a/*
         - sys_w11a_*                  - use new led and dsp control modules
       - tools/src/librlink
-        - RlinkConnect                - drop LogOpts, indivitual getter/setter
+        - RlinkConnect                - drop LogOpts, individual getter/setter
         - RlinkPortTerm               - support custom baud rates (5M,6M,10M,12M)
       - tools/src/librtcltools
         - RtclGetList                 - add '?' (key list) and '*' (kv list)
@@ -421,9 +421,9 @@
 ### Known issues
 - resolved issues: _none_
 - new issues:
-  - **V0.64-7**: GHDL simulated OS boots via ti_w11 (-n4 ect options) fail due to
+  - **V0.64-7**: GHDL simulated OS boots via ti_w11 (-n4 etc options) fail due to
     a flow control issue (likely since V0.63).
-  - **V0.64-6**: IO delays still unconstraint in vivado. All critical IOs use
+  - **V0.64-6**: IO delays still unconstrained in vivado. All critical IOs use
     explicitly IOB flops, thus timing well defined.
   - **V0.64-5**: w11a_tb_guide.txt covers only ISE based tests
     (see also V0.64-4).
@@ -444,10 +444,10 @@
 
 ### Summary
 - the w11a rbus interface used so far a narrow dynamically adjusted 
-  rbus->ibus window. Replaces with a 4k word window for whole IO page.
+  rbus->ibus window. Replaced with a 4k word window for whole IO page.
 - utilize rlink protocol version 4 features in w11a backend
   - use attn notifies to dispatch attn handlers
-  - use larger blocks (7*512 rather 1*512 bytes) for rdma transfers
+  - use larger blocks (7*512 rather than 1*512 bytes) for rdma transfers
   - use labo and merge csr updates with last block transfer
   - this combined reduces the number of round trips by a factor 2 to 3, 
     and in some cases the throughput accordingly.
@@ -553,15 +553,15 @@ Notes:
     - rtl/vlib/simlib/simlib      - add simfifo_*, wait_*, writetrace
     - tools/bin/
       - fx2load_wrapper           - use _ic instead of _as as default firmware
-      - ti_rri                    - use tclshcpp (C++ based) rather tclsh
+      - ti_rri                    - use tclshcpp (C++ based) rather than tclsh
     - tools/fx2/bin/*.ihx         - recompiled with sdcc 3.3.0 + bugfixes
     - tools/fx2/src/Makefile      - support sdcc 3.3.0
     - tools/src/
-      - */*.cpp                   - adopt for rlink v4; use nullptr 
-      - librlink/RlinkCrc16       - 16 crc, replaces RlinkCrc8
+      - */*.cpp                   - adapt for rlink v4; use nullptr 
+      - librlink/RlinkCrc16       - 16 bit crc, replaces RlinkCrc8
       - librlink/RlinkConnect     - many changes for rlink v4
-      - librlink/RlinkPacketBuf*  - re-write for for rlink v4
-    - tools/tcl/*/*.tcl           - adopt for rlink v4
+      - librlink/RlinkPacketBuf*  - re-write for rlink v4
+    - tools/tcl/*/*.tcl           - adapt for rlink v4
     - renames:
       - tools/bin/telnet_starter  -> tools/bin/console_starter
 
@@ -574,10 +574,10 @@ Notes:
 ### Known issues
 - new issues:
   - **V0.62-1**: rlink v4 error recovery not yet implemented, will crash on error
-  - **V0.62-2**:command lists aren't split to fit in retransmit buffer size  
+  - **V0.62-2**: command lists aren't split to fit in retransmit buffer size  
     _{both issues are not relevant for w11 backend over USB usage because the
      backend produces proper command lists and the USB channel is error free}_
-  - **V0.62-3**:the rbus monitor (`rbd_rbmon`) not yet handling 16 bit addresses 
+  - **V0.62-3**: the rbus monitor (`rbd_rbmon`) not yet handling 16 bit addresses 
     and therefore of limited use
 
 <!-- --------------------------------------------------------------------- -->
@@ -591,7 +591,7 @@ Notes:
 - `xtwi` usage and `XTWI_PATH` setup explained in INSTALL.txt
 
 ### New features
-- the Makefile's for in all rtl building block directories allow now to
+- the Makefiles in all rtl building block directories allow now to
   configure the target board for a test synthesis via the `XTW_BOARD`
   environment variable or `XTW_BOARD=<board name>` make option.
 

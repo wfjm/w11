@@ -5,11 +5,11 @@
 The 11/70 calculates in a vector flow the target addresses for 1st and 2nd
 vector push before the 1st memory access is done. State `SVC.50` decrements
 `SP` by two. State `SVC.60` decrements `SP` again by two, starts the 1st
-push, and checks for check limit. Therefore, the `SP` is decremented twice
+push, and checks for stack limit. Therefore, the `SP` is decremented twice
 when a 1st stack push fails. `MMR1` consequently shows two `SP` decrements
 in that case.
 
-The w11 handles the two vector push separately, `SP` is decremented and the
+The w11 handles the two vector pushes separately, `SP` is decremented and the
 stack limit is checked before each push. Therefore, the `SP` is decremented
 only once when the 1st push fails, and `MMR1` consequently shows one `SP`
 decrement.

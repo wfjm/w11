@@ -1,4 +1,3 @@
-# $Id: test_tm11_regs.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -109,7 +108,7 @@ $cpu cp -wma  "tma.cr" [regbld ibd_tm11::CR {unit 4}]\
 
 rlc log "    B1.5: setup unit 0:3 as onl=1 bot=1 ----------------"
 
-# use use ONL=1 BOT=1 for all units -> no error flags
+# use ONL=1 BOT=1 for all units -> no error flags
 set rsr0 [regbld ibd_tm11::RRL {onl 1} {bot 1} {unit 0}]
 set rsr1 [regbld ibd_tm11::RRL {onl 1} {bot 1} {unit 1}]
 set rsr2 [regbld ibd_tm11::RRL {onl 1} {bot 1} {unit 2}]

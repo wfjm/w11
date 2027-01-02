@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: xtwv.1 1235 2022-05-07 12:47:28Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2014-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\" 
@@ -30,19 +29,19 @@ of the Vivado version to be used.
 and execs the \fICOMMAND\fP. This way \fICOMMAND\fP is executed in the
 Vivado environment, while the login shell stays clean.
 
-\fBxtwi\fP can also set up a clean environment when \fBBARE_PATH\fP and
+\fBxtwv\fP can also set up a clean environment when \fBBARE_PATH\fP and
 \fBBARE_LD_LIBRARY_PATH\fP are defined.
 
 .
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT
 .TP 4
-.B BXTWV_PATH
+.B XTWV_PATH
 Install path of Vivado
 .
 .TP 
 .B BARE_PATH
-Optional. If defined \fBxtwi\fP will set
+Optional. If defined \fBxtwv\fP will set
 .EX
    export PATH=$BARE_PATH:$RETROBASE/tools/bin
 .EE
@@ -51,7 +50,7 @@ defined too.
 .
 .TP 
 .B BARE_LD_LIBRARY_PATH
-Optional. If defined \fBxtwi\fP will set
+Optional. If defined \fBxtwv\fP will set
 .EX
    export LD_LIBRARY_PATH=$BARE_LD_LIBRARY_PATH
 .EE

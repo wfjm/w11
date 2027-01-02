@@ -1,4 +1,4 @@
-## Notes on oskit: 2.11BSD system on a RP06 volume
+## Notes on oskit: 2.11BSD system on an RP06 volume
 
 ### General remarks
 See notes on
@@ -48,7 +48,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 - Hit `<ENTER>` in the `xterm` window to connect to backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        70Boot from xp(0,0,0) at 0176700
        : {<CR>}
@@ -100,7 +100,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        login:
   ```
 
-  The login prompt is sometimes mangled with system messages, if its not
+  The login prompt is sometimes mangled with system messages, if it's not
   visible just hit `<ENTER>` to get a fresh one.
   ```
        login: {root}
@@ -114,7 +114,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
   Also simple networking via SLIP and a DZ11 line, for details see
   [using SLIP with 211bsd](../doc/211bsd_slip.md).
   
-  At the end is important to shutdown properly with a `halt`:
+  At the end it is important to shutdown properly with a `halt`:
   ```
        # {pstat -T}
         49/186 files
@@ -134,7 +134,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        halting
   ```
 
-  While the system was running the server process display the
+  While the system was running the server process displays the
   ```
        cpu0> 
   ```

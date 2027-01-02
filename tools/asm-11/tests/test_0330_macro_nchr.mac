@@ -1,4 +1,3 @@
-; $Id: test_0330_macro_nchr.mac 1355 2023-01-25 21:14:24Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -33,7 +32,7 @@
 ;;!= l2 = 001040: 004
         tascii  \b                      ;;!= l1 = 065 064 063 062
 ;
-; define macro which uses full instruction as agrument
+; define macro which uses full instruction as argument
 ;
         .macro  toper op1
         op1                             ;;!! $l1

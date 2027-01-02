@@ -15,7 +15,7 @@ The current setup assumes
 
 ### Setup in 211bsd
 In the [211bsd_rp](../211bsd_rp/README.md) system the last DZ11 line
-`/dev/tty07` is already setup at startup time via the
+`/dev/tty07` is already set up at startup time via the
 ` /etc/netstart` lines
 ```
     ifconfig sl0 inet 192.168.178.150 192.168.178.20 -arp -trailers ...
@@ -44,7 +44,7 @@ To connect the pty to the Linux host network stack use
   sudo slattach -d -v -p slip /dev/pts/<unit>
   sudo ifconfig sl0 192.168.178.20 pointopoint 192.168.178.150 up
 ```
-where `<unit>` is the pty unit number return by `cpu0dza7 get channelid`.
+where `<unit>` is the pty unit number returned by `cpu0dza7 get channelid`.
 The setup can be verified with a `route` command
 ```
   route

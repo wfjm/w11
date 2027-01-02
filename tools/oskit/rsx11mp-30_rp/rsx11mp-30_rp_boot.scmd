@@ -1,5 +1,3 @@
-; $Id: rsx11mp-30_rp_boot.scmd 1381 2023-03-12 12:16:45Z mueller $
-;
 ; Setup file for RSX11-M+ V3.0 RP06 based system
 ;
 ; Usage:
@@ -9,7 +7,7 @@ do ../../simh/setup_w11a_max.scmd
 set tto 7b
 set dlo0 7b
 ;
-; The RSX11-M+ V3.0 secondary bootstrap produces a 11/70 "Red stack trap".
+; The RSX11-M+ V3.0 secondary bootstrap produces an 11/70 "Red stack trap".
 ; It is properly handled, and on a real 11/70 or the w11 the system boots.
 ; In SimH the "Red stack trap" is by default a simulator stop condition.
 ; This must be disabled by setting the STOP_TRAPS register to 0.

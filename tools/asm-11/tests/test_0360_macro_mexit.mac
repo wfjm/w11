@@ -1,4 +1,3 @@
-; $Id: test_0360_macro_mexit.mac 1373 2023-02-16 11:21:26Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -10,7 +9,7 @@
 ; list macro expansion
         .list   me,cnd
 ;
-; nested macro calls, ensure that .mexit individually
+; nested macro calls, ensure that .mexit exits only the current macro
         .macro  mtop,src
         mbot    #1,a
         mbot    src,b

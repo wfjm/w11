@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: fx2load_wrapper.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -69,7 +68,7 @@ and located in the path defined with the \fB\-\-ihx_path\fP option.
 .
 .\" ----------------------------------------------
 .IP \fB\-\-ihx_path=\fIp\fR
-specifies the directory were firmware image files are searched. The default
+specifies the directory where firmware image files are searched. The default
 is \fI$RETROBASE/tools/fx2/bin\fP.
 .
 .\" ----------------------------------------------
@@ -106,7 +105,7 @@ firmware path in case no \fB\-\-ihx_path\fP option is given.
 .SH EXAMPLES
 .IP "\fBfx2load_wrapper --board=nexys2 --file=nexys2_jtag_2fifo_ic.ihx\fR" 4
 Checks whether the 'nexys2_jtag_2fifo_ic' version of the firmware is loaded
-and in case not, loads the firmware image.
+and if not, loads the firmware image.
 
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"

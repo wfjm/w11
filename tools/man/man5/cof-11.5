@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: cof-11.5 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -16,7 +15,7 @@ cof-11 \- compound output format for absolute loader images
 of an \fBasm-11\fP compilation in an easy to process text format.
 It is usually used to transfer the compilation result when \fBasm-11\fP is
 embedded.
-A \fBcof-11\fP has a symbol section with a list of name-value pairs and
+A \fBcof-11\fP file has a symbol section with a list of name-value pairs and
 a data section with a list of word or byte blocks. Each block has a
 word/byte indicator, the starting address, and a blank-separated list of values.
 All numerical values are in octal format.

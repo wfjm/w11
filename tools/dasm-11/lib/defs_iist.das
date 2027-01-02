@@ -1,6 +1,4 @@
-# $Id: defs_iist.das 1286 2022-08-25 06:53:38Z mueller $
-#
-# definitions for IIST controler
+# definitions for IIST controller
 #
 000260 : v..iis: .vect
 #

@@ -20,7 +20,7 @@
 
 ## 2017-05-25: major update
 - kernel config unchanged
-- kernel rebuild (to reflect node name ect)
+- kernel rebuild (to reflect node name etc)
 - disk set re-build from [211bsd_rp](../211bsd_rp) master
   - main change is the group 7 fixup done for 211bsd_rp
 
@@ -35,7 +35,7 @@
     INET          YES            -->  NO
     NPTY          16             -->  8
   ```
-- create a set of 4 disks with a absolute minimal non-networking system
+- create a set of 4 disks with an absolute minimal non-networking system
   ```
     /dev/rk0h       /       ufs
     /dev/rk1h       none    swap
@@ -43,7 +43,7 @@
     /dev/rk3h       /bin    ufs
     /dev/rk4h       /usr    ufs
   ```
-  `/bin' contains the absolute mininal set of basic Unix tools
+  `/bin' contains the absolute minimal set of basic Unix tools
   ```
     [           csh         grep        mt          sed         true
     adb         date        hostid      mv          sh          tty

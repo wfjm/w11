@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: tbrun 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2016-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -162,12 +161,12 @@ sub check_tagfilter {
     foreach my $tfele (@$tfilt) {           # loop over filter elements
       my $match = 0;
       foreach my $tag (@$tlist) {           # loop over tags
-        $match = $tag =~ m/$tfele/;         # tag matchs filter element
+        $match = $tag =~ m/$tfele/;         # tag matches filter element
         last if $match;
       }
       $fok = 0 unless $match;               # filter missed if one element missed
     }
-    return 1 if $fok;                       # return ok of one filter matched
+    return 1 if $fok;                       # return ok if one filter matched
   }
   return 0;                                 # here if no filter matched
 }
@@ -456,7 +455,7 @@ sub open_job_fh {
   my ($cmd) = @_;
   my $fh = new FileHandle;
 
-  # add STDERR->STDOUT redirect (create sub shell of needed)
+  # add STDERR->STDOUT redirect (create sub shell if needed)
   $cmd = '(' . $cmd . ')' if  $cmd =~ m/\n/g;
   $cmd .= ' 2>&1';
 
@@ -656,7 +655,7 @@ sub start_jobs {
       next;                                   # and re-test i'th list element
     } # if ($nlock == 0)
 
-    $i += 1;                                # inspect nexyt list element
+    $i += 1;                                # inspect next list element
   } # for (my $i=0; ...
   return;
 }
@@ -670,7 +669,7 @@ sub kill_job {
 
   $titem->{killed} = $trun;
 
-  # get process tree data (for whole user, no pgid filtering possible
+  # get process tree data (for whole user, no pgid filtering possible)
   my $rank = 0;
   open PS,"ps -H -o pid,ppid,pgid,comm --user $ENV{USER}|";
   while (<PS>) {
@@ -707,7 +706,7 @@ sub kill_job {
   my $nstrip = 0;
   $nstrip = length($1) if ($phash{$$}->{args} =~ m/^(\s*)/);
 
-  # recursively mark all childs of job master
+  # recursively mark all children of job master
   my @pids = ($pid);
   while (scalar(@pids)) {
     my $cpid = shift @pids;
@@ -738,7 +737,7 @@ sub kill_job {
   # print trace message, if selected
   if ($opts{trace}) {
     print_ticker();
-    printf "#-I: kill  t%03d after %3.1fs, kill proccesses:\n",
+    printf "#-I: kill  t%03d after %3.1fs, kill processes:\n",
       $titem->{id}, $trun, join("\n");
     print  "#       pid   ppid   pgid   command\n";
     print  join("\n",@ktext) . "\n";

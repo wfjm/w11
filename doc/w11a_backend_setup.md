@@ -2,20 +2,20 @@
 
 After a board has been [connected and configured](w11a_board_connection.md)
 and `vt100` emulator windows have been started with `console_starter`,
-the backend server can be started and an [oskits](../tools/oskit/README.md)
+the backend server can be started and an [oskit](../tools/oskit/README.md)
 or a _bare metal_ code like an [mcode](../tools/mcode/README.md) be executed.
 
 The first step is to ensure that the switches on the FPGA board have the correct
-setting for w11 operation. The usage of the available switches, bottons and
+setting for w11 operation. The usage of the available switches, buttons and
 LEDs is documented in the top entity of the respective design. The default
 setting for w11 operation is given in the next section.
 
-Finally, the backend server is started the `ti_w11` quick start wrapper script
+Finally, the backend server is started with the `ti_w11` quick start wrapper script
 ```
   ti_w11 <opt> <script>
 ```
-with options `<opt>` that define to connection setup to the board and
-the a Tcl script `<script>` that defines the system configuration.
+with options `<opt>` that define the connection setup to the board and
+a Tcl script `<script>` that defines the system configuration.
 Alternatively, `ti_w11` can start a GHDL based simulation model for
 a w11 design.
 
@@ -35,7 +35,7 @@ GHDL simulation runs are
 | [sys_w11a_s3](../rtl/sys_gen/w11a/s3board/README.md)  | USB-RS232 | 00101010          | -tu&lt;dn&gt;,460k,break,xon | -s3 | |
    
 Notes:
-- a detailed documentation `ti_w11` is available via `man ti_w11`.
+- a detailed documentation of `ti_w11` is available via `man ti_w11`.
 - the letter after `-tu` is either the serial device number,
   denoted as `<dn>`, or the letter `D` for auto-detection of
   Digilent boards with an FT2232HQ based interface.
@@ -49,7 +49,7 @@ Notes:
   - `<dn>` is typically '0' if only a single USB-RS232 cable is connected
 
 - the LEDs are used, if available, by default to show the PDP-11 display register.
-  On boards with less then 16 LEDs the pattern is folded. Other usages are on some
+  On boards with less than 16 LEDs the pattern is folded. Other usages are on some
   boards available with SWI(3)
 
         0 -> system status

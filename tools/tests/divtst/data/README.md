@@ -1,6 +1,6 @@
 ## divtst: data collection
 
-`divstst` has been run on real PDP-11 CPUs as well as on simulated CPUs
+`divtst` has been run on real PDP-11 CPUs as well as on simulated CPUs
 with the [SimH](http://simh.trailing-edge.com/) and the
 [E11](http://www.dbit.com/) simulator.
 The results are available in
@@ -8,7 +8,7 @@ The results are available in
 | Case      | sim | CPU | Comment |
 | --------- | --- | --- | ------- |
 | [2014-08-22_1170_btq](2014-08-22_1170_btq.log)    | real | 11/70 | from Johnny Billquist, node magica |
-| [2014-08-22_1193_btq](2014-08-22_1170_btq.log)    | real | 11/93 (J11) | from Johnny Billquist, node pontus |
+| [2014-08-22_1193_btq](2014-08-22_1193_btq.log)    | real | 11/93 (J11) | from Johnny Billquist, node pontus |
 | [2014-08-22_e11_1174_btq](2014-08-22_e11_1174_btq.log)    | E11 | 11/74 | from Johnny Billquist, node mim |
 | [2014-08-22_simh_1194_btq](2014-08-22_simh_1194_btq.log)  | SimH | 11/94 (J11) | from Johnny Billquist, node jocke |
 | [2022-08-11_w11a_wfjm](2022-08-11_w11a_wfjm.log)  |  | w11a | from wfjm |

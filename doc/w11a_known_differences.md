@@ -38,7 +38,7 @@ the _PDP-11 Family Differences Table_ in
 - [PDP-11 MICRO/PDP-11 Handbook 1983-84](http://www.bitsavers.org/pdf/dec/pdp11/handbooks/EB-24944-18_Micro_PDP-11_Handbook_1983-84.pdf) Appendix G p387
 - and also [PDP-11 family differences appendix](https://gunkies.org/wiki/PDP-11_family_differences_appendix)
 
-Also helpful are the differences sections in the manuals of for processors
+Also helpful are the differences sections in the manuals of other processors
 - [T-11 User's Guide 1982](http://www.bitsavers.org/pdf/dec/pdp11/t11/T11_UsersMan.pdf) Appendix B p221
 - [J-11 Programmer's Reference Rev 2.04 1982](http://www.bitsavers.org/pdf/dec/pdp11/j11/J-11_Programmers_Reference_Jan82.pdf) Section 11.0 p37 (focus on registers and instructions)
 - [KD11-E (11/34) Central Processor Manual](http://www.bitsavers.org/pdf/dec/pdp11/1134/EK-KD11E-TM-001_KD11-E_Central_Processor_Maintenance_Manual_Dec76.pdf) Table 2-8 p41
@@ -56,10 +56,10 @@ Also helpful are the differences sections in the manuals of for processors
   A 'watch dog' mechanism will be added in a future version which
   suspends the CPU when the server doesn't respond fast enough.
 
-### Known differences between Simh, E11, a real 11/70, and w11a
-The Simh and E11 simulators do not model some 11/70 details that have no
+### Known differences between SimH, E11, a real 11/70, and w11a
+The SimH and E11 simulators do not model some 11/70 details that have no
 effect on normal operation for performance reasons. Test codes, like
-[xxdp](../tools/xxdp/README.md) diagostic programs or the
+[xxdp](../tools/xxdp/README.md) diagnostic programs or the
 [tcodes](../tools/tcode/README.md) of the w11 verification suite are
 sometimes sensitive to those details, so the most relevant ones are
 listed under

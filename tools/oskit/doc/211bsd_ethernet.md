@@ -8,8 +8,8 @@ with the Linux host as well as with any other node.
 
 ### Setup of _tap_ and _bridge_
 The _tap_ device should be created such that it is accessible by the
-account under with _ti_w11_ executes. This way only setting up the _tap_
-device require root access, but not subsequent usage.
+account under which _ti_w11_ executes. This way only setting up the _tap_
+device requires root access, but not subsequent usage.
 
 A support script
 ```

@@ -227,7 +227,7 @@ while (scalar(@ARGV)) {
   push @tiopts, shift @ARGV;
 }
 
-# handle comands
+# handle commands
 my @ticmds;
 while (scalar(@ARGV)) {
   my $curarg = shift @ARGV;
@@ -284,7 +284,7 @@ push @arglist, '--';
 
 #
 # actions prior to first exec
-#   setup tmu ect
+#   setup tmu etc
 #   setup access path --> handle -f options
 #
 if ($opt_io eq 'f') {

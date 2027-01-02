@@ -3,12 +3,12 @@
 ### V0.791-5 {[issue #37](https://github.com/wfjm/w11/issues/37)} -- PSW changed after MMU aborts in dstw flows
 
 #### Original Issue
-The dstw flow updates the condition codes before the the last possible
+The dstw flow updates the condition codes before the last possible
 MMU abort. Example is the ccwe = 1 in s_dstw_def.
 The condition codes are therefore changed when an MMU abort happens.
 
-Detected in a code rewiew.  
-Not practical consequences because only CLR, SXT, and MOV are affected.  
+Detected in a code review.  
+No practical consequences because only CLR, SXT, and MOV are affected.  
 Only SXT depends on a condition code (N), but doesn't change this cc.  
 Therefore, an instruction re-execution will always give the correct result.  
 But clearly a BUG, the condition codes must not change in case of MMU aborts.
@@ -26,10 +26,10 @@ The 11/70 documentation clearly describes this behavior.
 
 This is the reason why test 063 of the `ekbee1` diagnostics currently fails.
 
-Since the MMU trap mechanism is is only available on 11/45 and 11/70, but
+Since the MMU trap mechanism is only available on 11/45 and 11/70, but
 not in the J11, it is not used by common operating systems.
 
-Therefore this is considered a to be a minor deficit. Will be fixed in an
+Therefore this is considered to be a minor deficit. Will be fixed in an
 upcoming release.
 
 #### Reason for closure on 2020-12-08
@@ -41,13 +41,13 @@ Not fixed, documented as [known difference](https://github.com/wfjm/w11/blob/mas
 The current w11a implementation has several deficits in the handling of
 traps and interrupts which lead to non-conforming behavior when multiple
 trap, fault and interrupt conditions occur simultaneously, for example
-- bad stack frame when `IOT` trigger stack violation (TCK-003)
+- bad stack frame when `IOT` triggers stack violation (TCK-003)
 - bad stack frame when interrupt triggers stack violation (TCK-004)
 - no yellow stack abort when `jsr` triggers a stack violation (TCK-006)
 - no odd address trap when `EMT` is executed with odd `SP` (TCK-007)
 - no yellow stack abort for `mov (sp),(sp)` (TCK-028)
 
-These situations never occur during the execution of operation systems, and
+These situations never occur during the execution of operating systems, and
 in case they do, the operating system will crash anyway. Thus there is no
 impact in normal usage, but diagnostics programs do complain. Will be fixed
 in an upcoming release.
@@ -62,8 +62,8 @@ see [ECO-035](ECO-035-stklim-tbit-fixes.md).
 The s_idecode prefetch logic checks only for tflag and int_pending, but not
 for pending MMU traps.
 
-If the instruction read of a RR instruction, like ROR R0 or ADD R0,R1 causes
-an MMU trap, this trap will not executed. In fact, it's not even queued,
+If the instruction read of an RR instruction, like ROR R0 or ADD R0,R1 causes
+an MMU trap, this trap will not be executed. In fact, it's not even queued,
 it's lost.
 
 Detected in a code review.  
@@ -93,10 +93,10 @@ The test does
 and expects that these accesses are done to I space.  
 They are done to D space instead.
 
-The w11 uses D space only for `(pc)+` and `@(pc)+` specifiers.  
+The w11 uses I space only for `(pc)+` and `@(pc)+` specifiers.  
 Clearly a bug.  
 Wasn't detected so far because this access mode has no practical value  
-and this therefore not used in normal software.
+and is therefore not used in normal software.
 
 #### Fix
 Fixed with commit [278d2e2](https://github.com/wfjm/w11/commit/278d2e2),
@@ -125,7 +125,7 @@ see [ECO-033](ECO-033-MMU_AFC-1_PDR-A.md).
 The `PDR` `A` bit is described in the Technical Manual as
 >  A bit (bit 7) - This bit is used by software to determine whether or not  
 >  any accesses to this page met the trap condition specified by the Access  
->  Control Field (ACF). (A = I is affirmative). The A bit is used in the  
+>  Control Field (ACF). (A = 1 is affirmative). The A bit is used in the  
 >  process of gathering Memory Management statistics.
 
 It is set when the page `ACF` enables an MMU trap, thus for
@@ -135,7 +135,7 @@ It is set when the page `ACF` enables an MMU trap, thus for
 
 The w11 currently sets the 'A' bit on any non-aborted access regardless of the ACF value.
 
-No practical impact, the 'A' bit in `PDR` is a 11/45 11/70 only feature and not used in OS software.
+No practical impact, the 'A' bit in `PDR` is an 11/45 11/70 only feature and not used in OS software.
 
 #### Fix
 Fixed with commit [1644863](https://github.com/wfjm/w11/commit/1644863),
@@ -150,20 +150,20 @@ access is aborted.
 
 This is the reason why test 064 of the `ekbee1` diagnostics currently fails.
 
-Since the MMU trap mechanism is is only available on 11/45 and 11/70, but
+Since the MMU trap mechanism is only available on 11/45 and 11/70, but
 not in the J11, it is not used by common operating systems.
 
-Therefore this is considered a to be a minor deficit. Will be fixed in an
+Therefore this is considered to be a minor deficit. Will be fixed in an
 upcoming release.
 
 #### Fix
 Fixed with commit [1644863](https://github.com/wfjm/w11/commit/1644863),
 see [ECO-033](ECO-033-MMU_AFC-1_PDR-A.md).
 
-### V0.50-5 {[issue #25](https://github.com/wfjm/w11/issues/25)} -- CPU: The AIB bit in MMU PDR register set independant of ACF field
+### V0.50-5 {[issue #25](https://github.com/wfjm/w11/issues/25)} -- CPU: The AIB bit in MMU PDR register set independent of ACF field
 
 #### Original Issue
-The MMU should set the AIB A bit in the the PDR only when _"trap condition is
+The MMU should set the AIB A bit in the PDR only when _"trap condition is
 met by the Access Control Field (ACF)"_. Thus for
 ```
    ACF=001 read-only  trap on read
@@ -178,10 +178,10 @@ The current pdp11_mmu implementation always sets the bit, the logic is simply
     end if;
 ```
 
-Since the MMU trap mechanism is is only available on 11/45 and 11/70, but not
+Since the MMU trap mechanism is only available on 11/45 and 11/70, but not
 in the J11, it is not used by common operating systems.
 
-Therefore this is considered a to be a minor deficit. Will be fixed in an
+Therefore this is considered to be a minor deficit. Will be fixed in an
 upcoming release.
 
 #### Fix
@@ -194,7 +194,7 @@ see [ECO-033](ECO-033-MMU_AFC-1_PDR-A.md).
 The SimH scmd scripts were originally developed for SimH 3.8, and worked for
 SimH 3.9 and later releases. The SimH 4.* development team decided not to
 provide releases anymore, and over time this version became incompatible with
-the scmd scripts used for w11. That is most pronounced for the RT11 V4.3 oskit.
+the scmd scripts used for w11. That is most pronounced for the RT11 V5.3 oskit.
 A simple
 ```
   cd $RETROBASE/tools/oskit/rt11-53_rl
@@ -207,7 +207,7 @@ works fine for SimH V3.9, V3.10 and V3.11-1, but fails
 - for pdp11-2019-07-28-2f707ffc with signal SIGSEGV in pdp11_xu
 - for pdp11-2020-03-26-261abfc3 with signal SIGSEGV in pdp11_xu
 - for pdp11-2021-08-22-64b12234 with signal SIGSEGV in pdp11_xu
-- for pdp11-2022-04-17-d3f1ee09 with with errors like
+- for pdp11-2022-04-17-d3f1ee09 with errors like
   - Device auto configuration is now disabled
   - Command not allowed (for set rha enabled)
   - container incompatible with the RL device
@@ -226,7 +226,7 @@ Test 12 of maindec `ekbee1` fails because it expects after a
 ```
         mov    #100000,@#mmr0
 ```
-which sets an error bit in `mmr0` and thus freezes `mmr0`, that `mmr1` contains
+which sets an error bit in `mmr0` and thus freezes `mmr1`, that `mmr1` contains
 ```
   013427 (00010 111 00010 111) (+2,r7;+2,r7)
 ```
@@ -236,7 +236,7 @@ while w11a gives
 ```
 The `mmr1` content is _different_ compared to the original 11/70 behavior,
 but is _logically correct_, fault recovery in OS (like in 211bsd) will work
-correctly.  Therefore this is considered a to be a _minor deficit_.
+correctly.  Therefore this is considered to be a _minor deficit_.
 
 The 11/70 documentation clearly states that there is an additional state bit
 that counts the write accesses to `mmr1`. This ensures that each of the two
@@ -267,16 +267,16 @@ The w11a design for Nexys4 DDR, see
 was provided to support also an up-to-date Nexys4 board. It is so far only
 simulation tested.
 
-Testing done with a real Nexyx4 DDR, or a newer Nexys A7-100T, would be highly
+Testing done with a real Nexys4 DDR, or a newer Nexys A7-100T, would be highly
 appreciated. Please double check the pin assignments
 (see _mig_a.prj and nexys4d*.xdc_) with the documentation of your board
 to avoid potential damage.
 
-Looking forward to receive test reports.
+Looking forward to receiving test reports.
 
 #### Fix
 The Nexys4 _(classic, with 16 MByte PSRAM)_ board, on which most of the recent
-w11 was done, broke in late July 2019
+w11 work was done, broke in late July 2019
 (see [blog](https://wfjm.github.io/blogs/w11/2019-07-27-nexys4-obituary.html))
 and a Nexys A7 was ordered as replacement.
 
@@ -310,7 +310,7 @@ Closed with commit
 
 ### V0.66-1 {[issue #8](https://github.com/wfjm/w11/issues/8)} -- TM11 controller doesn't support odd transfer size
 #### Original Issue
-The TM11 controller transfers data byte wise (all disk do it 16bit 
+The TM11 controller transfers data byte wise (all disks do it 16bit 
 word wise) and allows for odd byte length transfers. Odd length transfers
 are currently not supported and rejected as invalid command. Odd byte 
 length records aren't used by OS, so in practice this limitation 
@@ -343,7 +343,7 @@ throughput in the DL11 emulation for low speed links, like the
 460kBaud the S3board is limited to. Will be overcome by a DL11
 controller with more buffering.
 #### Fix
-Fixed Resolved with buffered DL11 in commit
+Fixed with buffered DL11 in commit
 [1c9dbeb](https://github.com/wfjm/w11/commit/1c9dbeb).
 
 ### V0.50-10 {[issue #20](https://github.com/wfjm/w11/issues/20)} -- DL11: output chars lost when device polling used
@@ -375,12 +375,12 @@ compiler issue.
 #### Fix
 The culprit was that automatic return type determination for the getter
 lambdas was used. This fails when the called method returns a reference of
-an object. The deduced lambda return type will the object, not a reference.
+an object. The deduced lambda return type will be the object, not a reference.
 Unfortunately this doesn't lead to a compile time error but to a run time error.
 
-Bottom lime is
+Bottom line is
 - automatic return type detection for lambda's can be error prone
-- it is safer and also more compact to use `std:bind` as method forwarder
+- it is safer and also more compact to use `std::bind` as method forwarder
 
 Fixed with commit [6024dce](https://github.com/wfjm/w11/commit/6024dce).
 
@@ -422,9 +422,9 @@ Testing done with a real Arty S7, would be highly appreciated. Please double
 check the pin assignments (see _mig_a.prj and artys7*.xdc_) with the
 documentation of your board to avoid potential damage.
 
-Looking forward to receive test reports.
+Looking forward to receiving test reports.
 
 #### Reason for closure on 2020-04-20
-Apparently nobody invested into an Arty S7.
+Apparently nobody invested in an Arty S7.
 The sys_w11a_as7 will be marked untested, removed from the default build
 and test flows, but kept in the repository.

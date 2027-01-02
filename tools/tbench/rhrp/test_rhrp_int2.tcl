@@ -1,4 +1,3 @@
-# $Id: test_rhrp_int2.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -23,7 +22,7 @@ if {![ibd_rhrp::setup]} {
 rlc set statmask  $rw11::STAT_DEFMASK
 rlc set statvalue 0
 
-# de-configure all drives (and clear errros and reset vv)
+# de-configure all drives (and clear errors and reset vv)
 $cpu cp -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 0] \
         -wibr rpa.ds  [regbld ibd_rhrp::DS erp vv] \
         -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 1] \
@@ -151,7 +150,7 @@ stop:
 
 ; RHRP interrupt handler
 vh.rp:  clrb    @#rp.cs2        ;   cs2 (unit=0)
-        mov     #177200,(r5)+   ; tag: regs after seek started
+        mov     #177200,(r5)+   ; tag: regs in interrupt handler
         mov     @#rp.cs1,(r5)+  ;   cs1
         mov     @#rp.cs2,(r5)+  ;   cs2
         mov     @#rp.er1,(r5)+  ;   er1
@@ -168,7 +167,7 @@ vh.rp:  clrb    @#rp.cs2        ;   cs2 (unit=0)
 ;
         movb    r2,@#rp.cs2     ;   cs2 (unit=i)
         mov     r2,(r5)
-        add     #177300,(r5)+   ; tag: regs after seek started
+        add     #177300,(r5)+   ; tag: regs in interrupt handler
         mov     @#rp.cs1,(r5)+  ;   cs1
         mov     @#rp.cs2,(r5)+  ;   cs2
         mov     @#rp.er1,(r5)+  ;   er1
@@ -192,7 +191,7 @@ proc tmpproc_dotest {cpu symName args} {
 
   set tout 10.;                   # FIXME_code: parameter ??
 
-# setup defs hash, first defaults, than write over concrete run values  
+# setup defs hash, first defaults, then write over concrete run values  
   args2opts opts {i.nseek  0 \
                   i.idly   0 }  {*}$args
 
@@ -294,13 +293,13 @@ proc tmpproc_dotest {cpu symName args} {
             -rmi   -edata $oisas
   }
 
-  # ckeck end tag
+  # check end tag
   $cpu cp -rmi   -edata 0177777 
 
   return
 }
 
-# discard pending attn to be on save side
+# discard pending attn to be on the safe side
 rlc wtlam 0.
 rlc exec -attn
 

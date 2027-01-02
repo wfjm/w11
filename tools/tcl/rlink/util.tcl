@@ -1,4 +1,3 @@
-# $Id: util.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2017 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -26,7 +25,7 @@ namespace eval rlink {
   regdsc RLSTAT {lcmd 15 8} {babo 7} {rbsize 2 3}
 
   # RLUSRACC describes the 32 bit value returned by the usracc property
-  # assuming that standart Xilinx TIMESTAMP format is used for USR_ACCESS
+  # assuming that standard Xilinx TIMESTAMP format is used for USR_ACCESS
   regdsc RLUSRACC {day 31 5} {mon 26 4} {yr 22 6} {hr 16 5} {min 11 6} {sec 5 6}
 
   # 'pseudo register', describes 3rd word in return list element for -rlist
@@ -41,7 +40,7 @@ namespace eval rlink {
   variable ADDR_RLSTAT 0xfffe
   variable ADDR_RLID1  0xfffd
   variable ADDR_RLID0  0xfffc
-  # define rlink optinal regs addresses (are system constants too)
+  # define rlink optional regs addresses (are system constants too)
   variable ADDR_RLUA1  0xfffb
   variable ADDR_RLUA0  0xfffa
 
@@ -70,7 +69,7 @@ namespace eval rlink {
   }
 
   #
-  # isopen: returns 1 if open and 0 if close
+  # isopen: returns 1 if open and 0 if closed
   #
   proc isopen {} {
     if {[rlc open] eq ""} { return 0 }

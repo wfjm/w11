@@ -1,11 +1,11 @@
 # Install Cypress FX2 Support
 
-The Nexys2 and Nexys3 board feature a Cypress FX2 USB interface. It allows
-to configure the FPGA and to transfer between FPGA and a PC. The retro
+The Nexys2 and Nexys3 boards feature a Cypress FX2 USB interface. It allows
+to configure the FPGA and to transfer data between FPGA and a PC. The retro
 project uses a custom firmware in the FX2, this writeup describes the
 installation of tools, environment setup and generation of the FX2 firmware.
 
-### Table of content
+### Table of contents
 
 - [System requirements](#user-content-sysreq)
 - [Set up environment variables](#user-content-envvar)
@@ -14,7 +14,7 @@ installation of tools, environment setup and generation of the FX2 firmware.
 
 ### <a id="sysreq">System requirements</a>
   
-the download contains pre-build firmware images for the Cypress FX2
+the download contains pre-built firmware images for the Cypress FX2
 USB Interface. Re-building them requires
 - Small Device C Compiler -> package: `sdcc` `sdcc-ucsim`
 - for FX2 firmware download and jtag programming over USB one needs
@@ -53,7 +53,7 @@ Notes:
 
 ### <a id="fx2-firmware">Rebuild Cypress FX2 firmware</a>
 
-The download includes pre-build firmware images for the Cypress FX2
+The download includes pre-built firmware images for the Cypress FX2
 USB interface used on the Digilent Nexys2 and Nexys3 boards.
 These firmware images are under
 

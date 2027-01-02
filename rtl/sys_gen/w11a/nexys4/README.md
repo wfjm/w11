@@ -1,4 +1,4 @@
-## Notes on w11 systems: w11a for and Nexys 4
+## Notes on w11 systems: w11a for Nexys 4
 
 - [Basics](#user-content-basics)
 - [Usage](#user-content-usage)
@@ -30,13 +30,13 @@ For complete instructions on how to run operating system images,
 The default setup is:
 
 ```
-  SWI = 00000000 00101000   (gives console light display on LEDS)
+  SWI = 00000000 00101000   (gives console light display on LEDs)
   ti_w11 -tuD,12M,break,cts  @<oskit-name>_boot.tcl
 ```
 
 ### <a id="status">Status & History</a>
 
-The Nexys 4 board was the main w11 development platforms until it
+The Nexys 4 board was the main w11 development platform until it
 [failed in July 2019](https://wfjm.github.io/blogs/w11/2019-07-27-nexys4-obituary.html). Until July 2019 the sys_w11a_n4 design was often FPGA tested with
 [ostest](../../../../tools/bin/ostest) against all
 [oskits](../../../../tools/oskit). Since July 2019 this design is

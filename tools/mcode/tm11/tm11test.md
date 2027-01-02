@@ -18,7 +18,7 @@ It can be inspected with the `tap2file` command
 ```bash
   tap2file -v w11_tm11test.tap
 ```
-and give the output
+and gives the output
 ```
    0,    0 :     80 : 00 00 00 00 50 00 06 07 08 09 0a 0b 0c 0d 0e 0f ...
    0,    1 :     80 : 00 00 01 00 50 00 06 07 08 09 0a 0b 0c 0d 0e 0f ...
@@ -48,7 +48,7 @@ w11_tm11test_02.dat:      4 records, length min=  130, max=  140
 
 ### Start on SimH
 ```bash
-pdp11 tm11write.scmd
+pdp11 tm11test.scmd
 ```
 The run will produce a tape container file `simh_tm11test.tap`.
 It can be inspected with the `tap2file` command and should give the same

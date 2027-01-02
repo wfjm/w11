@@ -6,9 +6,9 @@ The program is available in two versions
 - for BSD Unix systems, written in C and assembler, see directory [bsd](bsd)
 - for RSX systems, written in MACRO-11 assembler, see directory [rsx](rsx)
 
-Some results for different systems is available in directory [data](data).
+Some results for different systems are available in directory [data](data).
 
-The `divtst` program read the test cases from a file with the high and low part
+The `divtst` program reads the test cases from a file with the high and low part
 of dividend and the divisor followed by _expected_ condition codes, quotient,
 and remainder. All in octal like
 ```
@@ -36,7 +36,7 @@ RBAD for remainder mismatch (only checked if V=0)
 Note that the N and Z condition codes are _unspecified_ for the `DIV`
 instruction after a zero divide or overflow abort, which both set V=1.
 The `w11` sets N=0 Z=1 for zero divide and Z=0 and N to the expected sign
-of the result for an overflow. Same does SimH. The expected condition codes
+of the result for an overflow. SimH does the same. The expected condition codes
 in the file [tstall.dat](tstall.dat) are set like this for V=1 cases,
 but not checked.
 

@@ -41,9 +41,9 @@
   ```
 
 ## 2017-05-25: Major update
-The oskit was so far an almost 'out-of-the-box' 211bsb tape distribution kit,
+The oskit was so far an almost 'out-of-the-box' 211bsd tape distribution kit,
 updated to version #447 and set up with a kernel including `FPSIM`.
-The current revision for a first time brings a system tuned for w11a.
+The current revision for the first time brings a system tuned for w11a.
 
 ### Issues with old oskit (all fixed now)
 - swap partition too small for a crash dump of a 4 MB system
@@ -92,6 +92,6 @@ Setup 211bsd system from tape distribution kit obtained from
   - load tape distribution kit (is version 431)
   - install all patches: 432,...,444
   - `FPSIM` didn't work. Fixed with [patch #445](https://wfjm.github.io/blogs/211bsd/2007-01-03-patch-445.html).
-  - boot from a `RK05` wasn't possible. Fixed with [patch #446+447](https://wfjm.github.io/blogs/211bsd/2009-01-04-patch-446+447.html).
+  - boot from an `RK05` wasn't possible. Fixed with [patch #446+447](https://wfjm.github.io/blogs/211bsd/2009-01-04-patch-446+447.html).
 - build a kernel with `FPSIM` enabled (see `/sys/conf/RETRONFPNW`)
 - set up oskits for RP06, RL02 and RK05

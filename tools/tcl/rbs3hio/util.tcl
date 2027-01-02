@@ -1,4 +1,3 @@
-# $Id: util.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2017 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -19,13 +18,13 @@ package require rutiltpp
 
 namespace eval rbs3hio {
   #
-  # setup register descriptions for s3_humanio_rbus
+  # setup register descriptions for sn_humanio_rbus
   #
   regdsc STAT {emu 15} {hdig 14 3} {hled 11 4} {hbtn 7 4} {hswi 3 4}
   regdsc CNTL {dsp1en 4} {dsp0en 3} {dpen 2} {leden 1} {swien 0}
 
   #
-  # setup: amap definitions for s3_humanio_rbus
+  # setup: amap definitions for sn_humanio_rbus
   # 
   proc setup {{base 0xfef0}} {
     if {[rlc amap -testname hi.stat $base]} {return}

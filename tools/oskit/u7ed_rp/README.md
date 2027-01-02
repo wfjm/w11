@@ -1,10 +1,10 @@
-## Notes on oskit: Unix 7th Edition system on a RP04 volume
+## Notes on oskit: Unix 7th Edition system on an RP04 volume
 
 ### Proviso
 
 The current disk image is the plain 'Keith_Bostic' distribution
-**without any adoptions of further configurations**.
-Especially no program was rebuild to use the floating point simulator.
+**without any adaptations or further configurations**.
+Especially no program was rebuilt to use the floating point simulator.
 
 **All programs using floating point arithmetic will core dump !!**
 
@@ -55,7 +55,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 - Hit `<ENTER>` in the xterm window to connect to backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        {boot}
        Boot

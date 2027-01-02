@@ -22,7 +22,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 ### Usage
 
-- Start disk imge in SimH simulator (see section SimH in
+- Start disk image in SimH simulator (see section SimH in
   [w11a_os_guide](../../../doc/w11a_os_guide.md#user-content-simh))
   ```
       pdp11 rsx11m-31_rk_boot.scmd
@@ -38,7 +38,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 - Hit `<ENTER>` in the `xterm` window to connect to SimH or backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
          RSX-11M V3.1 BL22   65408K MAPPED
        >RED DK0:=SY0:
@@ -51,8 +51,8 @@ Download, unpack and copy the disk images (*.dsk), e.g.
   size of accessible memory in words. For configurations with 1 MByte
   and below the correct value is displayed, above a wrong one.
 
-  This os version was released in December 1977, so it's no suprise
-  that it is not y2k ready. So enter a date before prior to 2000.
+  This os version was released in December 1977, so it's no surprise
+  that it is not y2k ready. So enter a date prior to 2000.
   ```  
        >* PLEASE ENTER TIME AND DATE (HR:MN DD-MMM-YY) [S]: {<.. see above ..>}
        >TIM 17:18 12-may-83
@@ -95,6 +95,6 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
   Now you are at the MCR prompt and can exercise the system.
 
-  At the end is important to shutdown properly with a `run $shutup`.
-  The simululaor (or the rlink backend) can be stopped when the
+  At the end it is important to shutdown properly with a `run $shutup`.
+  The simulator (or the rlink backend) can be stopped when the
   CPU has halted.

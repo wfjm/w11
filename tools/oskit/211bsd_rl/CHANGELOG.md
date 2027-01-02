@@ -18,7 +18,7 @@
 
 ## 2017-05-25: major update
 - kernel config unchanged
-- kernel rebuild (to reflect node name ect)
+- kernel rebuild (to reflect node name etc)
 - disk set re-build from [211bsd_rp](../211bsd_rp) master
   - main change is the group 7 fixup done for 211bsd_rp
 

@@ -6,7 +6,7 @@
 
 ### Symptom summary
 Tests done with the `pc11copy.mac` code after the buffered version
-`ibdr_pc11_buf.vhd` of the `PC11` taper tape reader/puncher had been
+`ibdr_pc11_buf.vhd` of the `PC11` paper tape reader/puncher had been
 implemented showed that sometimes a reader interrupt is lost when
 the interrupt rate limiter is enabled.
 
@@ -20,27 +20,27 @@ The `ib_intmap24` entity evaluates the `EI_REQ` status, determines the
 highest priority source, and forwards the resulting priority and vector
 information to `pdp11_core`.
 When the CPU accepts an interrupt it sends an acknowledge signal `EI_ACKM`
-which is send by `ib_intmap24` to the `EI_REQ` line of the winning
+which is sent by `ib_intmap24` to the `EI_ACK` line of the winning
 interrupt source.
 
 ### Analysis
-The `EI_ACKM` signal is send in the cycle _after_ the `EI_REQ` pattern was
+The `EI_ACKM` signal is sent in the cycle _after_ the `EI_REQ` pattern was
 evaluated. The old implementation of `ib_intmap24` was plain combinatoric
 logic, and routed `EI_ACKM` to the `EI_ACK` line based on the status of
 the `EI_REQ` pattern of the current cycle. That fails when a higher
 priority interrupt source appeared in this cycle. In such cases the
-acknowledge is send to the new winner, where it most likely will clear
-the interrupt request. The net effect is that the new winner might loose
-and interrupt, while the old winner misses an `EI_ACK` and most likely
+acknowledge is sent to the new winner, where it most likely will clear
+the interrupt request. The net effect is that the new winner might lose
+an interrupt, while the old winner misses an `EI_ACK` and most likely
 causes a double interrupt.
 
 The obvious question is: _why did it apparently work the last 12 years ?_
 
 Before the buffered versions of `LP11`, `PC11`, and `DL11` were introduced
-all interrupts where caused by `ibus` transactions, the only exception was
-the `KW11-L` line clock. So device interrupts were never created in the in
+all interrupts were caused by `ibus` transactions, the only exception was
+the `KW11-L` line clock. So device interrupts were never created in
 a cycle where a vector decision is taken. Only clock interrupts were
-vulnerable, but loosing a clock interrupt in rare cases has little practical
+vulnerable, but losing a clock interrupt in rare cases has few practical
 consequences.
 
 ### Fixes

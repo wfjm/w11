@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: config_wrapper 1189 2019-07-13 16:41:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2010-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -167,7 +166,7 @@ if ($cmd eq "iconfig") {
   #    PID: 03ef  (VOTI free for internal lab use 1007)
   #
   #   !! Important Note on Usage of this USB VID/PID !!
-  #   This VID/PID is owned by VOTI, a small dutch company. Usage is granted
+  #   This VID/PID is owned by VOTI, a small Dutch company. Usage is granted
   #   for 'internal lab use only' by VOTI under the conditions:
   #     - the gadgets in which you use those PIDs do not leave your desk
   #     - you won't complain to VOTI if you get in trouble with duplicate PIDs

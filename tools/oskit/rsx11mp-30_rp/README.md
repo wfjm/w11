@@ -1,4 +1,4 @@
-## Notes on oskit: RSX-11Mplus V3.0 system on a RP06 volume
+## Notes on oskit: RSX-11Mplus V3.0 system on an RP06 volume
 
 ### General remarks
 See notes on
@@ -39,7 +39,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 - Hit `<ENTER>` in the `xterm` window to connect to SimH or backend server.
   The boot dialog in the console xterm window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        RSX-11M-PLUS V3.0  BL24   1920.KW  System:"RSXMPL"
        >RED DB:=SY:
@@ -50,8 +50,8 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        >; ... some comments ...
   ```
 
-  This os version was released in July 1985, so it's no suprise
-  that it is not y2k ready. So enter a date before prior to 2000.
+  This os version was released in July 1985, so it's no surprise
+  that it is not y2k ready. So enter a date prior to 2000.
   ```
        >* Please enter time and date (HH:MM DD-MMM-YY) [S]: {<.. see above ..>}
 

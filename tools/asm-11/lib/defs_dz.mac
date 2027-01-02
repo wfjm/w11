@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2019-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
-; definitions for primary DZ11 controler (as in defs_dz.das)
+; definitions for primary DZ11 controller (as in defs_dz.das)
 ; 
 ; vector address/priority definition
 ; 

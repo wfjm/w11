@@ -8,7 +8,7 @@ USB drivers identify hardware by means of two 16 bit identifiers
     VID - Vendor ID
     PID - Product ID
 
-In a 'softcoded' USB Controler like the Cypress FX2 each firmware with a
+In a 'softcoded' USB Controller like the Cypress FX2 each firmware with a
 specific functionality should have a unique VID/PID so that drivers can
 automatically detect and configure.
 
@@ -33,11 +33,11 @@ compatible with the `usbblaster` cable driver provided by `UrJtag`, and can
 therefore be operated with the `jtag` command.
 
 However, because the firmware offers additional functionality it should have a
-separate VID/PID. Unfortunately it is not longer possible to buy at very modest
-cost a PID sub-range, as was done by the `usb_jtag` project bought many years 
+separate VID/PID. Unfortunately it is no longer possible to buy at very modest
+cost a PID sub-range, as was done by the `usb_jtag` project many years 
 ago. 
 
-VOTI, a small dutch company, has bought a VID for it's own developments and
+VOTI, a small Dutch company, has bought a VID for its own developments and
 made a small range of PID publicly available as ***free for internal lab use***.
 Usage is granted for ***internal lab use only*** by VOTI under the conditions:
 - the gadgets in which you use those PIDs do not leave your desk
@@ -53,6 +53,6 @@ The retro11 project uses one of these ***free for internal lab use*** PIDs
 from VOTI as default VID/PID.
 
 So keep in mind
-- **This is is perfectly fine for plain hobbyist usage**
+- **This is perfectly fine for plain hobbyist usage**
 - **But respect the ownership of VOTI of this VID/PID and do not
   use this VID/PID for other purposes!**

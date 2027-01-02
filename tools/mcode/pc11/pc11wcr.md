@@ -27,7 +27,7 @@ ti_w11 <opt> -b @pc11read_run.tcl
 with the options `<opt>` as described in
 [Rlink and Backend Server setup](../../../doc/w11a_backend_setup.md).
 The first command will produce a file `w11_pc11write.dat`.
-The second command reads that file and produce a file `w11_pc11copy.dat`.
+The second command reads that file and produces a file `w11_pc11copy.dat`.
 The final command reads the file `w11_pc11copy.dat`.
 
 ### Start on SimH
@@ -36,4 +36,4 @@ pdp11 pc11write.scmd
 pdp11 pc11copy.scmd
 pdp11 pc11read.scmd
 ```
-The logic is as decribed for w11, except the file names start with `simh_`.
+The logic is as described for w11, except the file names start with `simh_`.

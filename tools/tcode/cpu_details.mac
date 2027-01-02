@@ -1,4 +1,3 @@
-; $Id: cpu_details.mac 1385 2023-03-23 08:27:44Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2022-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -63,7 +62,7 @@
 ;   A2.1    CPUERR cp.hlt
 ;   A2.2    CPUERR cp.odd
 ;   A2.3    CPUERR cp.nxm
-;   A2.4    CPUERR cp.iot
+;   A2.4    CPUERR cp.ito
 ;   A2.5    CPUERR cp.ysv
 ;   A2.6    CPUERR cp.rsv
 ;   A2.7    CPUERR cp.odd + stack error
@@ -216,7 +215,7 @@ ta0101: vecset  v..pir,1000$,cp.pr7     ; set up PIRQ handler at pr7
 ta0102: spl     0               ; ensure execution at PR0
         vecset  v..pir,1000$,cp.pr7     ; set up PIRQ handler at pr7
         mov     #pi.r03,cp.pir  ; request PIRQ 3
-        halt                    ; halt if not taken immediatly
+        halt                    ; halt if not taken immediately
 ;
 1000$:  clr     cp.pir          ; cancel all PIRQ levels
         mov     #1100$,(sp)     ; continue
@@ -230,7 +229,7 @@ ta0102: spl     0               ; ensure execution at PR0
 ;   This sub-section verifies operation of CPUERR register
 ;
 ; setup for all A2.* tests
-        mov     #cp.err,r0      ; ptr tp CPUERR
+        mov     #cp.err,r0      ; ptr to CPUERR
         vecset  v..iit,vhugen   ; set iit handler at pr0
 ;
 ; Test A2.1 -- CPUERR cp.hlt +++++++++++++++++++++++++++++++++++++++++
@@ -460,7 +459,7 @@ ta0301:
 100$:   mov     (r0)+,r4                ; get value
         mov     r4,(r3)                 ; load STKLIM
         bic     r2,r4                   ; clear LSB
-        hcmpeq  r4,(r3)                 ; read and ckeck STKLIM
+        hcmpeq  r4,(r3)                 ; read and check STKLIM
         sob     r1,100$                 ; go for next STKLIM value
         br      2000$
 ;
@@ -489,7 +488,7 @@ ta0302:
 ;   fails and causes a red stack trap. Done for
 ;         0    yellow below 000400
 ;      1400    yellow below 002000
-;    157400    yellow below 156000
+;    157400    yellow below 160000
 ;
 ;   Note: SimH has simplified stack limit testing in vector flows.
 ;         The stack is checked at end of flow. SimH will happily
@@ -531,7 +530,7 @@ ta0302:
 ;
 1000$:  tst     sp                      ; red abort seen ?
         beq     1010$                   ; if yes, check status
-        inc     r2                      ; if no, got for next push
+        inc     r2                      ; if no, go for next push
         rti
 ;
 1010$:  hcmpeq  #14.,r2                 ; all traps taken ?
@@ -584,7 +583,7 @@ ta0302:
 ;
 ; part 3: check red zone PSW protection ------------------------------
 ;   push to 177776 should also cause a red stack abort
-;   w11 and e11 implement this, SimH doesnt
+;   w11 and e11 implement this, SimH doesn't
 ;
 3000$:  cmpb    systyp,#sy.sih          ; skip on SimH
         beq     9999$
@@ -609,13 +608,13 @@ ta0302:
 ;   Verifies that mode 1,2,4,6 trap for dstw flows and dstr when rmw
 ;   Verifies that mode 3,5,7 writes do not trap
 ;   Verifies that mode 1-7 reads do not trap
-;   Verifies that implict pushes (JSR,MFPI) trap
+;   Verifies that implicit pushes (JSR,MFPI) trap
 ;   Verifies that vector push of trap instructions (EMT,TRAP tested) traps
 ;   Verifies that vector push of an interrupt (PIRQ tested) traps
 ;   Notes:
 ;   - dstw (mov,clr,..) and dstr (add,bis,...) flows write to stack -> test both
-;   - inspired by eqkce0 test 041 that verifies do/dont trap instruction cases
-;   - SimH currently does not support full 11/70 mode behaviour
+;   - inspired by eqkce0 test 041 that verifies do/don't trap instruction cases
+;   - SimH currently does not support full 11/70 mode behavior
 ;
 ta0303: cmpb    systyp,#sy.sih          ; skip on SimH
         bne     100$
@@ -639,16 +638,16 @@ ta0303: cmpb    systyp,#sy.sih          ; skip on SimH
         clr     0(sp)                   ; dstw mode 6: SP now 1776 (6)
         mov     (sp),0(sp)              ; dstw mode 6: SP now 1776 (7)
 ; implied push
-        jsr     pc,1300$                ; implied push: SP now 1176 (8)
+        jsr     pc,1300$                ; implied push: SP now 1776 (8)
         mfpi    r0                      ; implied push: SP now 1774 (9)
-; trap instrunctions
-        emt     100                     ; trap push: SP now 1174 (10)
-        trap    200                     ; trap push: SP now 1174 (11)
+; trap instructions
+        emt     100                     ; trap push: SP now 1774 (10)
+        trap    200                     ; trap push: SP now 1774 (11)
 ; dstr mode 1,2,4,6 when rmw
-        add     (sp),(sp)               ; dstr mode 1: SP now 1174 (12)
-        bis     (sp),-(sp)              ; dstr mode 4: SP now 1172 (13)
-        incb    (sp)+                   ; dstr mode 2: SP now 1174 (14)
-        dec     0(sp)                   ; dstr mode 6: SP now 1174 (15)
+        add     (sp),(sp)               ; dstr mode 1: SP now 1774 (12)
+        bis     (sp),-(sp)              ; dstr mode 4: SP now 1772 (13)
+        incb    (sp)+                   ; dstr mode 2: SP now 1774 (14)
+        dec     0(sp)                   ; dstr mode 6: SP now 1774 (15)
 ;
         br      1500$
 ;
@@ -671,22 +670,22 @@ ta0303: cmpb    systyp,#sy.sih          ; skip on SimH
         mov     r2,(r2)                 ; load on stack (not using SP)
         mov     r2,sp                   ; SP in yellow zone
 ; dstw mode 3,5,7
-        mov     (sp)+,@-(sp)            ; dstw mode 5: SP now 1176
-        mov     @(sp),@(sp)+            ; dstw mode 3: SP now 1200
-        mov     -(sp),@(sp)             ; dstw mode 7: SP now 1176
+        mov     (sp)+,@-(sp)            ; dstw mode 5: SP now 1776
+        mov     @(sp),@(sp)+            ; dstw mode 3: SP now 2000
+        mov     -(sp),@(sp)             ; dstw mode 7: SP now 1776
 ; dstr mode 3,5,7 when rmw
-        bis     (sp)+,@-(sp)            ; dstw mode 5: SP now 1176
-        bis     @(sp),@(sp)+            ; dstw mode 3: SP now 1200
-        bis     -(sp),@(sp)             ; dstw mode 7: SP now 1176
+        bis     (sp)+,@-(sp)            ; dstr mode 5: SP now 1776
+        bis     @(sp),@(sp)+            ; dstr mode 3: SP now 2000
+        bis     -(sp),@(sp)             ; dstr mode 7: SP now 1776
 ; dstr mode 1,2,4,6 in read-only
-        tst     (sp)                    ; dstr mode 1: SP now 1176
-        cmp     (sp),-(sp)              ; dstr mode 4: SP now 1174
-        cmp     (sp),(sp)+              ; dstr mode 2: SP now 1176
-        cmp     (sp),0(sp)              ; dstr mode 6: SP now 1176
+        tst     (sp)                    ; dstr mode 1: SP now 1776
+        cmp     (sp),-(sp)              ; dstr mode 4: SP now 1774
+        cmp     (sp),(sp)+              ; dstr mode 2: SP now 1776
+        cmp     (sp),0(sp)              ; dstr mode 6: SP now 1776
 ; dstr mode 3,5,7 in read-only
-        cmp     (sp),@(sp)+             ; dstr mode 3: SP now 1200
-        cmp     (sp),@-(sp)             ; dstr mode 5: SP now 1176
-        cmp     (sp),@(sp)              ; dstr mode 7: SP now 1176
+        cmp     (sp),@(sp)+             ; dstr mode 3: SP now 2000
+        cmp     (sp),@-(sp)             ; dstr mode 5: SP now 1776
+        cmp     (sp),@(sp)              ; dstr mode 7: SP now 1776
 ; check that EA is compared against STKLIM
         clr     sp
         mov     @#2000,2000(sp)         ; SP=0, EA=2000 -> no trap
@@ -696,7 +695,7 @@ ta0303: cmpb    systyp,#sy.sih          ; skip on SimH
 ;   The PIRQ interrupt vector push will issue a ysv trap.
 ;   That trap executes before the first instruction of the pir handler.
 ;   The iit handler must therefore execute at PR7 to lockout interrupts.
-;   When the iit handler returns, the pir hander will execute.
+;   When the iit handler returns, the pir handler will execute.
 ;
 3000$:  vecset  v..iit,3100$,cp.pr7     ; set up iit handler, lockout interrupts
         vecset  v..pir,3200$,cp.pr7     ; set up pir handler, lockout interrupts
@@ -743,7 +742,7 @@ ta0303: cmpb    systyp,#sy.sih          ; skip on SimH
 ;
 ; Test A3.4 -- red stack abort conditions ++++++++++++++++++++++++++++
 ;   Verifies that instruction writes abort
-;   Verifies that implict pushes (JSR,MFPI) abort
+;   Verifies that implicit pushes (JSR,MFPI) abort
 ;   Verifies that vector push after trap instructions and interrupts abort
 ;     Abort on 1st and 2nd push is tested.
 ;
@@ -779,7 +778,7 @@ ta0304: vecset  v..iit,1000$,cp.pr7     ; set up iit handler, lockout interrupts
         beq     500$
         mov     sp,r0
         mov     #123456,(r0)+           ; write marker to 1740, r0 to avoid ysv
-        mov     r0,sp                   ; SP now 1402 -> abort on 2nd push
+        mov     r0,sp                   ; SP now 1742 -> abort on 2nd push
         mov     #cp.pr3,cp.psw          ; set pr3 as marker
         mov     #420$,r5                ; leaves NZVC = 0000
         emt     100
@@ -1016,7 +1015,7 @@ ta0401:
 9999$:  iot                                     ; end of test A4.1
 ;
 ; Test A4.2 -- PSW write/read via RTI/RTT ++++++++++++++++++++++++++++
-;   Verifies cm, rset and priority priviledge escalation protection
+;   Verifies cm, rset and priority privilege escalation protection
 ;
 ta0402:
 ;
@@ -1180,9 +1179,9 @@ ta0403:
 ; Test A4.4 -- tbit trace tests ++++++++++++++++++++++++++++++++++++++
 ;
 ta0404: vecset  v..bpt,vhtbpt,cp.pr7    ; BPT handler, PR7 (lockout PIRQ)
-        vecset  v..emt,vhtemt           ; EMT handler, PR0 (no PIRQ competion)
+        vecset  v..emt,vhtemt           ; EMT handler, PR0 (no PIRQ competition)
         vecset  v..pir,vhtpir,cp.pr7    ; PIRQ handler,PR7 (lockout PIRQ)
-        vecset  v..trp,vhttrp           ; TRAP handler,PR0 (no PIRQ competion)
+        vecset  v..trp,vhttrp           ; TRAP handler,PR0 (no PIRQ competition)
 ;
 ; part  0: traced TRAP that clears tbit ------------------------------
 ;   Checks that a traced TRAP which loads a PS with tbit=0 does not trap.
@@ -1202,15 +1201,15 @@ ta0404: vecset  v..bpt,vhtbpt,cp.pr7    ; BPT handler, PR7 (lockout PIRQ)
         htacmp  #v..trp,#110$          ; final trap
 ;
 ; part  1: simple instruction sequence -------------------------------
-;   Checks that trace traps are taken instructions which allow prefetch
+;   Checks that trace traps are taken after instructions which allow prefetch
 ;   and that the destination PC is saved for flow control instructions.
 ;
         mov     #1200$,r5
         mov     #1300$,vhtend
         rtijmp  #cp.t,#1100$            ; RTI used to see bpt before 1st inst
 ;
-1100$:  inc     r0                      ; 1st inst, shouldnt prefetch
-1110$:  dec     r0                      ; 2nd inst, shouldnt prefetch
+1100$:  inc     r0                      ; 1st inst, shouldn't prefetch
+1110$:  dec     r0                      ; 2nd inst, shouldn't prefetch
 1120$:  cmp     #1,#2                   ; 3rd inst
 1130$:  bne     1160$                   ; 4th inst
         halt
@@ -1260,13 +1259,13 @@ ta0404: vecset  v..bpt,vhtbpt,cp.pr7    ; BPT handler, PR7 (lockout PIRQ)
 ;
 ; part  3: tbit vs interrupt precedence (via PIRQ) -------------------
 ;   Checks that interrupt has precedence over tbit traps.
-;   On a 11/70 and the w11 the PIRQ handler is sprung first, and sees as return
+;   On an 11/70 and the w11 the PIRQ handler is sprung first, and sees as return
 ;   address the PC after the movb that triggers the PIRQ. The tbit trap is
 ;   sprung on return of the PIRQ handler, and also sees as return address
 ;   the PC after the movb that triggers the PIRQ.
 ;   On a J11 and on SimH the BPT handler is sprung first, and sees as return
 ;   address the PC after the movb that triggers the PIRQ. After the signature
-;   is looged, the handler lower priority to 0, at that point the PIRQ
+;   is logged, the handler lowers priority to 0, at that point the PIRQ
 ;   handler is sprung and sees as return address the PC after the clr cp.psw
 ;   that enabled the PIRQ interrupt.
 ;
@@ -1344,7 +1343,7 @@ ta0404: vecset  v..bpt,vhtbpt,cp.pr7    ; BPT handler, PR7 (lockout PIRQ)
         htacmp  #v..trp,#5130$          ; final trap
 ;
 ; part  6: tbit trap after continuation over s_idle ------------------
-;   Checks instructions that complete via s_idle are properly traced
+;   Checks that instructions that complete via s_idle are properly traced
 ;   Four instructions branch at completion to s_idle
 ;     WAIT      s_op_wait (after interrupt)
 ;     RESET     s_op_reset
@@ -1378,14 +1377,14 @@ ta0404: vecset  v..bpt,vhtbpt,cp.pr7    ; BPT handler, PR7 (lockout PIRQ)
         clr     @#2
 ;
 ; part  7: no tbit trap after an abort -------------------------------
-;   Checks that an aborted instruction doesnt tbit trap.
+;   Checks that an aborted instruction doesn't tbit trap.
 ;   Uses a bus timeout as abort reason (access to 160000).
 ;
 7000$:  vecset  v..iit,7300$            ; setup local vector 4 handler
         mov     #7200$,r5
         rttjmp  #cp.t,#7100$            ; enable tbit
 ;
-7100$:  clr     cp.err                  ; clear CPUERR (will trace trap)
+7100$:  clr     cp.err                  ; clear CPUERR (will tbit trap)
 7110$:  clr     @#160000                ; will fail
         halt
 ;
@@ -1474,7 +1473,7 @@ ta0404: vecset  v..bpt,vhtbpt,cp.pr7    ; BPT handler, PR7 (lockout PIRQ)
 ;
 ; Test A5:  MBRK +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ; Test A5.1 -- MBRK direct write/read test +++++++++++++++++++++++++++
-;   MBRK is a writable and readable 8 bit register an has no specific
+;   MBRK is a writable and readable 8 bit register and has no specific
 ;   function in w11.
 ;
 ta0501: mov     #cp.mbr,r0
@@ -1516,7 +1515,7 @@ ta0501: mov     #cp.mbr,r0
 ;   B4.3    dstw and byte access
 ;
 ; Test B1:  address mode torture tests +++++++++++++++++++++++++++++++++++++++
-;   This sub-section tests peculiar address node usage
+;   This sub-section tests peculiar address mode usage
 ;
 ; Test B1.1 -- src-dst update hazards with (r0)+,(r0) ++++++++++++++++
 ;
@@ -1648,7 +1647,7 @@ tb0201: mov     #2,r5
 9999$:  iot                     ; end of test B2.1
 ;
 ; Test B2.2 -- self-modifying code, use (pc) case 2 ++++++++++++++++++
-;   Was insprired by KDJ11A.MAC (J11 is indeed pipelined)
+;   Was inspired by KDJ11A.MAC (J11 is indeed pipelined)
 ;
 tb0202: mov     #2,r5
 100$:   mov     1000$,-(sp)
@@ -2024,11 +2023,11 @@ tb0403: mov     #100$,r1                ; dst for (r1)+,-(r1)
 ;   C1    Implementation differences
 ;   C1.1    Register used as source and changed in dst flow
 ;   C1.2    PC used as source
-;   C1.3    Registers accessible via 177700-1777717
+;   C1.3    Registers accessible via 177700-177717
 ;
 ; Test C1:  Implementation differences +++++++++++++++++++++++++++++++++++++++
 ;   This sub-section verifies that w11 shows 11/70 behavior in cases
-;   were J11 and other CPU models show different behavior
+;   where J11 and other CPU models show different behavior
 ;
 ; Test C1.1 -- Register used as source and changed in dst flow +++++++
 ;   OPR R,(R)+ : incremented before {J11} or after {70} use as source
@@ -2057,8 +2056,8 @@ tc0102: mov     #1000$,r4
 ;
 9999$:  iot                     ; end of test C1.2
 ;
-; Test C1.3 -- Registers accessible via 177700-1777717 +++++++++++++++
-;   CPU access to 177700-177717 (regs) timesout {70,J11} or not {05,10}
+; Test C1.3 -- Registers accessible via 177700-177717 +++++++++++++++
+;   CPU access to 177700-177717 (regs) times out {70,J11} or not {05,10}
 ;
 tc0103: vecset  v..iit,vhugen   ; set iit handler, pr0 kernel
 ;
@@ -2084,7 +2083,7 @@ tc0103: vecset  v..iit,vhugen   ; set iit handler, pr0 kernel
 ; kernel handlers ============================================================
 ;
 ; vhugen - generic handler for expected traps/abort ++++++++++++++++++++++++++
-;   the continution address must be written to vhustp
+;   the continuation address must be written to vhustp
 ;   execution will reset vhustp to a catcher value
 ;   --> vhustp must be set for each execution
 ;

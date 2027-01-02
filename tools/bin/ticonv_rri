@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: ticonv_rri 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2014-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -39,8 +38,8 @@
 #         followed by n d=g16 data check values
 #  wblk   <addr> n [n=dd] [s=g8]
 #         followed by n g16 data values
-#  stat   [d=g16] [s=d8]
-#  attn   [d=g16] [s=d8]
+#  stat   [d=g16] [s=g8]
+#  attn   [d=g16] [s=g8]
 #  init   <addr> g16 [s=g8]
 #
 
@@ -155,7 +154,7 @@ while (1) {
     print "rlc amap -insert $anam $aval\n";
 
   # .wait n ----------------------------------------------------------
-  # Note: simply send zeros rather true idles. both are discarded anyway
+  # Note: simply send zeros rather than true idles. both are discarded anyway
   } elsif ($cmd =~ /^(\.wait)/) {
     $cmd_rest = $';
     my $delay = cget_gdat(16,10,1,256);
@@ -171,7 +170,7 @@ while (1) {
   # Note: ignore n, use tout here !
   } elsif ($cmd =~ /^(\.wtlam)/) {
     $cmd_rest = $';
-    my $delay = cget_gdat(16,10,1);         # currently ignores
+    my $delay = cget_gdat(16,10,1);         # currently ignored
     cmdlist_do();
     printf "rlc wtlam %d\n", $tout;
 

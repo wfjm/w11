@@ -16,9 +16,9 @@
 - Release [w11a_V0.75](#user-content-w11a_v0.75)
 - Release [w11a_V0.742](#user-content-w11a_v0.742)
 - Release [w11a_V0.741](#user-content-w11a_v0.741)
-- [CHANGELOG for w11a_V.70 to w11a_V0.74](CHANGELOG-w11a_V0.70-w11a_V0.74.md)
-- [CHANGELOG for w11a_V.60 to w11a_V0.70](CHANGELOG-w11a_V0.60-w11a_V0.70.md)
-- [CHANGELOG for w11a_V.50 to w11a_V0.60](CHANGELOG-w11a_V0.50-w11a_V0.60.md)
+- [CHANGELOG for w11a_V0.70 to w11a_V0.74](CHANGELOG-w11a_V0.70-w11a_V0.74.md)
+- [CHANGELOG for w11a_V0.60 to w11a_V0.70](CHANGELOG-w11a_V0.60-w11a_V0.70.md)
+- [CHANGELOG for w11a_V0.50 to w11a_V0.60](CHANGELOG-w11a_V0.50-w11a_V0.60.md)
 
 <!-- --------------------------------------------------------------------- -->
 ---
@@ -119,8 +119,8 @@ The full set of tests is only run for tagged releases.
   - tools/bin/asm-11:
     - BUGFIX: support @(R) modifier with omitted offset
     - BUGFIX: misused # and @ don't cause BUGCHECKs anymore
-    - BUFGIX: expressions: allow unary after binary operator
-    - BUFGIX: proper sign handling for '/','*' operator and .if ge,gt,le,lt
+    - BUGFIX: expressions: allow unary after binary operator
+    - BUGFIX: proper sign handling for '/','*' operator and .if ge,gt,le,lt
 
 <!-- --------------------------------------------------------------------- -->
 ---
@@ -133,7 +133,7 @@ The full set of tests is only run for tagged releases.
 - [w11a differences](w11a_known_differences.md) re-organized and completed
 - [SimH differences](simh_diff_summary.md) re-organized and completed
 - tmu and tmuconv improvements
-- gwstart added, improves working GHDL plus gtkwave
+- gwstart added, improves working with GHDL plus gtkwave
 - xxdp run scripts added for w11a and SimH
 - Doxygen support now for V1.9.5
 
@@ -149,7 +149,7 @@ The full set of tests is only run for tagged releases.
     - tmuconv
       - add -t_ru06, -t_emm, -t_flow, -t_fle, -t_fli, -t_flei
       - em transactions show transaction type
-      - vfetch/vpush heuristics replaced to vstart based detection
+      - vfetch/vpush heuristics replaced by vstart based detection
   - tools/tcode
     - cpu_basics.mac: expanded
     - cpu_details.mac: significantly expanded
@@ -186,7 +186,7 @@ The full set of tests is only run for tagged releases.
         [ECO-035](ECO-035-stklim-tbit-fixes.md)
       - BUGFIX: correct ysv flow implementation, see
         [ECO-035](ECO-035-stklim-tbit-fixes.md)
-      - BUGFIX: correct mmu trap handing in s_idecode, see
+      - BUGFIX: correct mmu trap handling in s_idecode, see
         [ECO-035](ECO-035-stklim-tbit-fixes.md)
       - BUGFIX: correct mmu trap vs interrupt priority, see
         [ECO-035](ECO-035-stklim-tbit-fixes.md)
@@ -208,7 +208,7 @@ The full set of tests is only run for tagged releases.
 
 ### Summary
 - retire ancient and unmaintainable tb_pdp11core_stim.dat verification code
-- add fast mac-only verification codes under tool/tcode, integrated with tbrun
+- add fast mac-only verification codes under tools/tcode, integrated with tbrun
 - cleanup tbrun setup, drop nexys4 and add nexys4d ([see blog](https://wfjm.github.io/blogs/w11/2019-07-27-nexys4-obituary.html))
 - add ostest support for rsx11m-31_rk, rsx11m-40_rk and rsx11mp-30_rp oskits
 - build flow Vivado 2022.1 ready; handle synth 8-3331 -> 8-7129 transition
@@ -225,7 +225,7 @@ The full set of tests is only run for tagged releases.
 
 ### New features
 - new verification codes
-  - tools/sys/mcode: added memclr.mac (writes zero into memory)
+  - tools/mcode/sys: added memclr.mac (writes zero into memory)
   - tools/tcode: fast cpu verification codes
   - tools/tests: test programs
 - tools/bin: added dasm-11, a PDP-11 disassembler
@@ -234,7 +234,7 @@ The full set of tests is only run for tagged releases.
 - tools changes
   - ci.yml: define TBW_GHDL_OPTS and suppress IEEE package warnings at t=0ms
   - \*\*/tbrun.yml:
-    - since nexys4 not longer available switch to nexys4d
+    - since nexys4 no longer available switch to nexys4d
     - remove tb_pdp11core_stim.dat based tests
   - tools/bin
     - asm-11:
@@ -246,7 +246,7 @@ The full set of tests is only run for tagged releases.
     - ti_w11: update --help text, add -ar,-n4d,-bn4d; add -w and -to options
     - tmuconv:
       - add DEUNA defs; add -t_vf,-t_all,-emcancel; fis mnemos; add headers
-      - don't print em 'cancel' lines when -t-ib
+      - don't print em 'cancel' lines when -t_ib
   - tools/src
     - RtclRw11Cpu.cpp: M_show: fix mmr1 display, better mmr0 display
   - tools/tcl
@@ -260,7 +260,7 @@ The full set of tests is only run for tagged releases.
     - w11_(cpp|vhd_all).Doxyfile: for Doxygen V1.9.4
     - w11_tcl.Doxyfile: removed, Tcl support removed in Doxygen V1.8.18
 - firmware changes
-  - vlib/xlib/bufg_unisim: added, encapulate unisim BUFG
+  - vlib/xlib/bufg_unisim: added, encapsulate unisim BUFG
   - removed designs (drop Atlys)
     - rtl/sys_gen/tst_rlink_cuff/atlys/sys_tst_rlink_cuff_atlys
     - rtl/sys_gen/tst_snhumanio/atlys/sys_tst_snhumanio_atlys
@@ -279,7 +279,7 @@ The full set of tests is only run for tagged releases.
   - usage of 11/70 sysid
     - encodes emulator(15),type(14:12),cpu_number(11:09) and serial number(8:0)
     - pdp11_reg70: set sysid to 010123 --> real w11
-    - *.scmd:      set sysid to 110234 --> emu Simh
+    - *.scmd:      set sysid to 110234 --> emu SimH
     - *.ecmd:      set sysid to 120345 --> emu E11
 
 ### Bug Fixes
@@ -322,7 +322,7 @@ The full set of tests is only run for tagged releases.
 
 ### Changes
 - tools changes
-  - RlinkPortCuff,/RtclRusb: drop libusb_set_debug (now deprecated)
+  - RlinkPortCuff,RtclRusb: drop libusb_set_debug (now deprecated)
   - viv_tools_config.tcl: use open_hw_manager
   - vbomconv: ghdl_m: use -Wl,--no-pie (for UB 18.04 gcc)
 - firmware changes
@@ -346,15 +346,15 @@ The full set of tests is only run for tagged releases.
 
 ### New features
 - new tools
-  - ibrtools/Rfd: added, encapsulates a raw file descriptor
-  - ibrtools/RfileFd: add, encapsulates basic file operations
+  - librtools/Rfd: added, encapsulates a raw file descriptor
+  - librtools/RfileFd: added, encapsulates basic file operations
 
 ### Changes
 - tools changes
   - add -reset option to stats subcommand
     - librtools/Rstats: add Reset(); drop operator-=() and operator\*=()
-    - librtcltools/RtclStats: Rename Collect->Exec, not longer const; add -reset
-    - libr\*/\*: Stats() not longer const; use RtclStats::Exec()
+    - librtcltools/RtclStats: Rename Collect->Exec, no longer const; add -reset
+    - libr\*/\*: Stats() no longer const; use RtclStats::Exec()
   - other backend updates
     - RparseUrl: add DirName,FileName,FileStem,FileType
     - derive ReventFd and RtimerFd from Rfd
@@ -423,8 +423,8 @@ The full set of tests is only run for tagged releases.
 - ReventLoop: fixed a design error in the `RemovePollHandler` flow, which
   allowed that `DoPoll` returned while poll list updates were still pending
   and the subsequent execution of `DoCall` called removed handlers. This
-  lead to `SIGSEGV` crashes when a `detach` command was executed for a
-  a `tcp` type virtual terminal or a `tap` type virtual ethernet device, see
+  led to `SIGSEGV` crashes when a `detach` command was executed for a
+  `tcp` type virtual terminal or a `tap` type virtual ethernet device, see
   [issue #14](https://github.com/wfjm/w11/issues/14).
 
 ### Known issues
@@ -479,8 +479,8 @@ The full set of tests is only run for tagged releases.
   - ensure that after aborted rblk only BlockDone words are processed
     - RlinkCommand: Print(): use BlockDone() as length for rblk
     - RlinkConnect: DecodeResponse(): rblk expect check over BlockDone
-    - RtclRlinkConnect: M_exec(): tranfer BlockDone values after rblk
-    - RtclRw11Cpu: M_cp(): tranfer BlockDone values after rblk
+    - RtclRlinkConnect: M_exec(): transfer BlockDone values after rblk
+    - RtclRw11Cpu: M_cp(): transfer BlockDone values after rblk
   - Rw11Cntl: add UnitSetup(), UnitSetupAll()
   - Rw11Cntl{DEUNA,DL11,RHRP,RK11,RL11,TM11}: call UnitSetupAll() in Start()
   - Rw11CntlLP11: remove SetOnline(), use UnitSetup()
@@ -497,8 +497,8 @@ The full set of tests is only run for tagged releases.
   - ibd_ibtst: rename dly[rw]->bsy[rw]; datto for write; add datab
   - ibd_kw11p:
     - add csr.ir (rem; as intreq monitor)
-    - the source of external events (rate=11) is now selectable vai an new rem
-      accessible csr.erate field. options: sysclk, 1 Mhz, extevt, none
+    - the source of external events (rate=11) is now selectable via a new rem
+      accessible csr.erate field. options: sysclk, 1 MHz, extevt, none
   - ibdr_dl11: changes for ibdr_dl11_buf compatibility (val in msb, ib_rlim_slv)
   - ibdr_lp11: move valid bit to msb of buf (for ibdr_lp11_buf compatibility)
   - ibdr_pc11: changes for ibdr_pc11_buf compatibility
@@ -520,7 +520,7 @@ The full set of tests is only run for tagged releases.
   to using bind, now `std::bind`, for method forwarders. This is safer and
   also more compact.
 - RlinkContext: use now proper polarity of status mask. Was wrong since
-  2015-05-12 release w11a_V0.753 which inverted the mask polarity. Had no
+  2015-05-12 release w11a_V0.65 which inverted the mask polarity. Had no
   practical consequences, went therefore undetected for such a long time.
 - RtclRw11Cpu: now proper cpu attn test in the server inactive case
 - pdp11_irq,ib_intmap24: now proper EI_ACK routing, for all detail see
@@ -539,7 +539,7 @@ The full set of tests is only run for tagged releases.
 - add a low level MIG interface test design `sys_tst_mig_\*`
 - update tool support
   - all designs build under Vivado 2017.2 and 2018.3
-  - sys_w11a_as7 must be build under 2018.3 (due to MIG support constraints)
+  - sys_w11a_as7 must be built under 2018.3 (due to MIG support constraints)
   - sys_w11a_arty runs only with 75 MHz under 2018.3
 - 2018.3 is slower and for w11a less efficient, so 2017.2 stays default
 - remove iist from Spartan-3,6 designs (will never be used on small FPGAs)
@@ -549,17 +549,17 @@ The full set of tests is only run for tagged releases.
   - for Digilent Arty (classic and A7)
     - sys_tst_mig_arty: low level MIG interface test
     - sys_tst_sram_arty: memory test
-    - sys_w11a_arty: w11a with full 3840 MB memory
+    - sys_w11a_arty: w11a with full 3840 kB memory
   - for Digilent Nexys4 DDR
     - sys_tst_mig_n4d: low level MIG interface test
     - sys_tst_sram_n4d: memory test
-    - sys_w11a_n4d: w11a with full 3840 MB memory
+    - sys_w11a_n4d: w11a with full 3840 kB memory
   - for Digilent Arty S7
-    - sys_w11a_as7: w11a with full 3840 MB memory
+    - sys_w11a_as7: w11a with full 3840 kB memory
 - new components
   - s7_cmt_sfs_2: dual-channel frequency synthesis MMCM/PLL wrapper
   - s7_cmt_1ce1ce2c: clocking block for 7-Series: 2 clk+CEs + 2 clk
-  - cdc_signal_s1_as: clock domain crossing for a signal, 2 stage, asyn input
+  - cdc_signal_s1_as: clock domain crossing for a signal, 2 stage, async input
   - cdc_pulse: clock domain crossing for a slowly changing value
   - migui_core_gsim: highly simplified MIG UI simulation model
   - sramif2migui_core: w11a SRAM to MIG UI interface core
@@ -576,12 +576,12 @@ The full set of tests is only run for tagged releases.
     - export log and rpt generated in OOC synthesis runs
     - downgrade SSN critical warnings to warnings
   - tbrun: add --list option
-  - ti_w11: add add -ar,-n4d (ddr versions)
+  - ti_w11: add -ar,-n4d (ddr versions)
 - firmware changes
   - cdc_vector_s0: add ENA port (now used in cdc_pulse)
 
 ### Bug Fixes
-- nexys4d_pins.xdc: BUFFIX: Fix faulty IO voltage for I_SWI[8,9]
+- nexys4d_pins.xdc: BUGFIX: Fix faulty IO voltage for I_SWI[8,9]
 
 ### Known issues
 - Nexys4 DDR and Arty S7 designs only simulation tested
@@ -607,12 +607,12 @@ The full set of tests is only run for tagged releases.
   - get backend code `-Wall -Wextra -Wpedantic` clean
   - exploit c++11 language constructs (e.g. emplace,lambda,auto,move,...)
   - completely replace boost with std
-- add KW11-P (programmable clock) to all w11 systems. It is usefull in test
-  benches (fast interrupt source) and enables on the long run to port the
+- add KW11-P (programmable clock) to all w11 systems. It is useful in test
+  benches (fast interrupt source) and enables in the long run to port the
   2.10BSD kernel profiling code to 2.11BSD ([see blog](https://wfjm.github.io/blogs/w11/2018-10-14-kw11-p-added.html))
-- stay with Vivado 2017.2 as default tool, 2017.2 to 2018.2 exhibit much
+- stay with Vivado 2017.2 as default tool, 2017.3 to 2018.2 exhibit much
   longer build times for w11 designs ([see blog](https://wfjm.github.io/blogs/w11/2018-09-01-vivado-2018.2-much-slower.html))
-- the first Artix-7 designs for the nexys4 board where done in 2013 with
+- the first Artix-7 designs for the nexys4 board were done in 2013 with
   ISE 14.5, later with 14.7, simply because the early Vivado versions were
   nice technology demonstrators, but didn't compile the w11 code base. That
   changed with Vivado 2014.3, and since 2015 ISE wasn't used for 7Series. So
@@ -621,7 +621,7 @@ The full set of tests is only run for tagged releases.
 ### New features
 - travis support via `.travis.yml`
   - compiles the C++ backend
-  - download the `GHDL` based test benches (can't be build under Travis)
+  - download the `GHDL` based test benches (can't be built under Travis)
   - execute the test benches with `tbrun`
 - add KW11-P support, enable it in all w11a systems
 - add performance counters
@@ -651,7 +651,7 @@ The full set of tests is only run for tagged releases.
   - viv_tools_build.tcl: increase message limits (all 200, some 5000)
   - rw11/shell.tcl: add workaround for tclreadline and `after` interference
 - firmware changes
-  - sys_w11_n4: reduce cache from 64 to 32 kB to keep timing closure
+  - sys_w11a_n4: reduce cache from 64 to 32 kB to keep timing closure
   - changes for DM_STAT_\* signals (debug and monitoring)
     - DM_STAT_SE: add elements cpbusy,idec,pcload,itimer
     - DM_STAT_CA: added, used for cache monitoring
@@ -718,7 +718,7 @@ The full set of tests is only run for tagged releases.
 
 ### Bug Fixes
 - RtclArgs.hpp: BUGFIX: get \*_min limits correct (gcc -Wpedantic)
-- RtclArgs.cpp: BUGFIX: GetArg(): argument in wrong order (coverity)
+- RtclArgs.cpp: BUGFIX: GetArg(): arguments in wrong order (coverity)
 - Rw11CntlDEUNA.cpp: BUGFIX: SetMacDefault(): resource leak (coverity)
 - Rw11VirtDiskFile.cpp: BUGFIX: Open(): resource leak (coverity)
 - Rw11VirtEthTap.cpp: BUGFIX: buffer not null terminated (coverity)
@@ -779,7 +779,7 @@ The full set of tests is only run for tagged releases.
   - associated changes
     - sn_humanio_rbus: add stat_rbf_emu (=0); single cycle btn pulses
     - rgbdrv_analog(_rbus): add ACTLOW generic to invert output polarity
-    - ti_rri: adopt Digilent autodetect for Cmod A7
+    - ti_rri: adapt Digilent autodetect for Cmod A7
   - add systems
     - tst_rlink: rlink tester
     - tst_sram: SRAM tester
@@ -796,7 +796,7 @@ The full set of tests is only run for tagged releases.
   - xviv_msg_filter: add version-range tag support
   - \*.vmfset:
     - drop the nonsense 'Synth 8-6014' messages
-    - adopt to different path used by 'Synth 8-3332' messages
+    - adapt to different path used by 'Synth 8-3332' messages
 - Rw11VirtDiskOver: more detailed stats
 - add test_w11a_mem70.tcl; retire old tests tb_w11a_mem70\*.dat
 
@@ -812,13 +812,13 @@ The full set of tests is only run for tagged releases.
 ### Summary
 - the only device class missing so far for the w11 was *network interfaces*.
   This release adds a preliminary and functionally restricted `DEUNA` Ethernet
-  interface and thus for the the first time full networking support for 211bsd.
+  interface and thus for the first time full networking support for 211bsd.
   The provisos for the current implementation are
   - no buffer chaining
   - no loopback
   - no memory access error checking
   - works with 211bsd: ping, telnet, and ftp tested
-  - RSX11-M uses buffer chaining, will definitively not work
+  - RSX11-M uses buffer chaining, will definitely not work
 - move to Ubuntu 16.04 as development platform
   - document urjtag build (jtag in Ubuntu 16.04 is broken)
   - add environment sanity wrappers for acroread,awk,firefox to ensure
@@ -835,15 +835,15 @@ The full set of tests is only run for tagged releases.
 - many improvements to the w11 shell in ti_w11: rbmon integrated, usage
   of ibmon and dmcmon streamlined.
 - add *overlay* file system (Rw11VirtDiskOver, scheme over:) which keeps all
-  write in backend memory. Very convenient for development. The changes can
+  writes in backend memory. Very convenient for development. The changes can
   be written to the disk image with a tcl level command (cpu0\* virt flush).
 - add two new 211bsd system images (oskits)
   - 211bsd_rpmin: for small memory systems (512 or 672 kB)
   - 211bsd_rpeth: with DEUNA Ethernet support
 - cleanup 211bsd system images (oskits)
   - 211bsd_rp, the master, see [CHANGELOG](../tools/oskit/211bsd_rp/CHANGELOG.md)
-  - 211bsd_rk, see [CHANGELOG](../tools/oskit/211bsd_rl/CHANGELOG.md)
-  - 211bsd_rl, see [CHANGELOG](../tools/oskit/211bsd_rk/CHANGELOG.md)
+  - 211bsd_rk, see [CHANGELOG](../tools/oskit/211bsd_rk/CHANGELOG.md)
+  - 211bsd_rl, see [CHANGELOG](../tools/oskit/211bsd_rl/CHANGELOG.md)
 - man pages now [available online](http://www.retro11.de/manp/w11/man/cat1/).
 
 ### New features
@@ -864,11 +864,11 @@ The full set of tests is only run for tagged releases.
   - tbench support for DEUNA
   - some new preinit and preboot hooks
 - tools for setting up Ethernet bridge and tap
-  - add ip_create_br: create bride and convert default Ethernet interface
-  - add ip_create_tap: create use-mode tap device
+  - add ip_create_br: create bridge and convert default Ethernet interface
+  - add ip_create_tap: create user-mode tap device
   - add ip_inspect: helper script
 - update USB serial latency handling
-  - 91-retro-usb-latency.rules: udev rule to set low latency for FDTI USB UART
+  - 91-retro-usb-latency.rules: udev rule to set low latency for FTDI USB UART
   - 92-retro-usb-persistent.rules: udev rule for persistent device names
   - 99-retro-usb-permissions.rules renamed to 90-retro-usb-permissions.rules
 - add Rw11VirtDiskOver (simple overlay file container)
@@ -889,14 +889,14 @@ The full set of tests is only run for tagged releases.
   - use start,stop,suspend,resume functions; improved stop on wrap handling
   - add 'repeat collapse' logic (store only first and last of a sequence)
 - refurbish dmcmon
-  - has now the sta,sto,sus,res logic as rbmon and ibmon
+  - has now the same sta,sto,sus,res logic as rbmon and ibmon
   - does not depend on full state number generation anymore
   - missed WAIT instructions so far, has been fixed
 - dmcmon included in sys_w11a_n4 again
   - full snum generation code gives bad synthesis under Vivado (fine in ISE)
-  - the updated dmcmon can life with a simple, category based, snum
-- move hook_\*.tcl files to tools/oskiit/hook directory
-- w11 shell .bs now support ibus register names and ranges
+  - the updated dmcmon can live with a simple, category based, snum
+- move hook_\*.tcl files to tools/oskit/hook directory
+- w11 shell .bs now supports ibus register names and ranges
   - rw11/dmhbpt.tcl: hb_set: use imap_range2addr, allow regnam and range
 - integrate rbus monitor in w11 shell
   - ti_rri: set up rbus monitor if detected
@@ -918,11 +918,11 @@ The full set of tests is only run for tagged releases.
   - RtclRw11Cpu: M_(imap|rmap): -testname optional addr check
   - \*/util.tcl: setup: now idempotent
 - factor out controller class specifics; add useful M_default output
-  - RtclRw11Cntl\*Base: add classes with Rdma,Disk,Stream.Tape,Term specifics
+  - RtclRw11Cntl\*Base: add classes with Rdma,Disk,Stream,Tape,Term specifics
   - RtclRw11Cntl\*: add class in ctor; derive from RtclRw11Cntl\*Base
 - make list cpus,cntls,units command gettable; make controller class gettable
   - RtclRw11: add CpuCommands() and cpus getter
-  - RtclRw11Cntl: add UnitCommands() and uints and class getter
+  - RtclRw11Cntl: add UnitCommands() and units and class getter
   - RtclRw11Cpu: add ControllerCommands() and cntls getter
   - RtclGet: add Tcl_Obj\* getter
 - make attach status and attach url gettable for units
@@ -930,7 +930,7 @@ The full set of tests is only run for tagged releases.
   - Rw11Unit: add IsAttached(), AttachUrl()
   - Rw11UnitVirt: add VirtBase()
   - Rw11Virt: add Url() const getter
-  - RtclRw11UnitBase: add attached,attachutl getters
+  - RtclRw11UnitBase: add attached,attachurl getters
 - ensure that defaulted scheme visible in displayed open urls
   - pass default scheme to RparseUrl in Open()
   - add Open() overloads for Rw11VirtDiskFile and Rw11VirtDiskOver
@@ -948,7 +948,7 @@ The full set of tests is only run for tagged releases.
   - RtclCmdBase: add GetArgsDump()
   - RlinkCommandList: Dump(): add detail arg
   - Rstats: add NameMaxLength(); Print(): add counter name
-  - Rw11Cntl: use Dump(detail) for PrimClist ect
+  - Rw11Cntl: use Dump(detail) for PrimClist etc
   - Rw11(Cntl|Unit|Virt)\*,: Dump(): add detail arg
   - many other classes: Dump(): add detail arg
   - RtclRw11(Cntl|Unit|\*): M_dump: use GetArgsDump and Dump detail

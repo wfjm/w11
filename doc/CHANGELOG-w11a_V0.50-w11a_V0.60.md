@@ -46,17 +46,17 @@
 
 ### New features
 
-    - Tarballs with ready to use bit files and and all logfiles from the tool 
+    - Tarballs with ready to use bit files and all logfiles from the tool 
       chain can be downloaded from
       ```
         http://www.retro11.de/data/oc_w11/bitkits/
       ```
       This area is organized in folders for different releases. The tarball 
-      file names contain information about release, Xlinix tool, and design.
+      file names contain information about release, Xilinx tool, and design.
 
 ### Changes
 - documentation updates
-- URL of oskits changed, they are now unter
+- URL of oskits changed, they are now under
   http://www.retro11.de/data/oc_w11/oskits/
 
 <!-- --------------------------------------------------------------------- -->
@@ -77,7 +77,7 @@
     - new modules
       - rtl/vlib/xlib
         - s6_cmt_sfs_unisim       - Spartan-6 CMT for simple frequency synthesis
-        - s6_cmt_sfs_gsim         - dito, simple GHDL simulation model
+        - s6_cmt_sfs_gsim         - ditto, simple GHDL simulation model
       - tools/src/librutiltpp
         - RtclSignalAction        - Tcl signal handler
         - RtclSystem              - Tcl Unix system interface
@@ -89,12 +89,12 @@
   - Changes
     - rtl/make
       - imp_*.opt                 - use -fastpaths, -u, -tsi for trce
-      - imp_s6_speed.opt          - adopt for ISE 14.x
+      - imp_s6_speed.opt          - adapt for ISE 14.x
       - generic_xflow.mk          - use xtwi; trce tsi file; use -C for cpp
       - generic_isim.mk           - use xtwi
       - generic_xflow_cpld.mk     - use xtwi
     - rtl/sys_gen/*/nexys3
-      - .../sys_*.vhd             - pll support, use clksys_vcodivide ect
+      - .../sys_*.vhd             - pll support, use clksys_vcodivide etc
     - rtl/sys_gen/w11a/nexys3
       - sys_conf.vhd              - use 72 MHz, no closure in ISE 14.x for 80
     - rtl/bplib/nexys(2|3)
@@ -192,10 +192,10 @@
 
 ### Summary
 - V0.53 introduced a new C++ and Tcl based backend server, but only the
-  very basic rlink handling layer. This step release add now many support
+  very basic rlink handling layer. This step release adds now many support
   classes for interfacing to w11 system designs, and the associated Tcl
   bindings.
-- add `asm-11`, a simple, Macro-11 syntax subset combatible, assembler. 
+- add `asm-11`, a simple, Macro-11 syntax subset compatible, assembler. 
   Can be used stand-alone to generate 'absolute loader' format files,
   but also integrates tightly into the Tcl environment and is used as
   building block in the creation of CPU test benches.
@@ -234,7 +234,7 @@
 
 ### Summary
 - Added simple simulation model of Cypress FX2 and test benches for
-  functional verifcation of FX2 controller
+  functional verification of FX2 controller
 - Bugfixes in FX2 firmware and controller, works now also on Nexys3 & Atlys
 - Added test systems for rlink over USB verification for Nexys3 & Atlys
 
@@ -243,8 +243,8 @@
     - new test benches
       - rtl/sys_gen/tst_rlink_cuff/nexys2/ic/tb/tb_tst_rlink_cuff_ic_n2
     - new systems
-      - rtl/sys_gen/tst_rlink_cuff/nexys2/ic/sys_tst_rlink_cuff_ic_n3
-      - rtl/sys_gen/tst_rlink_cuff/nexys2/ic/sys_tst_rlink_cuff_ic_atlys
+      - rtl/sys_gen/tst_rlink_cuff/nexys3/ic/sys_tst_rlink_cuff_ic_n3
+      - rtl/sys_gen/tst_rlink_cuff/atlys/ic/sys_tst_rlink_cuff_ic_atlys
 
 ### Bug fixes
 
@@ -285,7 +285,7 @@ The version of several key tools and libraries changed:
 
     - added firmware for Cypress FX2 controller
       - tools/fx2
-        - bin    - pre-build firmware images in .ihx file format
+        - bin    - pre-built firmware images in .ihx file format
         - src    - C and asm sources
         - sys    - udev rules for usb interfaces on fpga eval boards
     - new modules
@@ -334,7 +334,7 @@ The version of several key tools and libraries changed:
         - rlink_core8 - rlink core8 with 8bit interface
         - rlink_sp1c  - rlink_core8 + serport_1clock combo
     - new unit tests
-      - bplib/s3board/tb/tb_s3_sram_memctl       (for s3board sram controller
+      - bplib/s3board/tb/tb_s3_sram_memctl       (for s3board sram controller)
       - bplib/nxcramlib/tb/tb_nx_cram_memctl_as  (for nexys2,3 cram controller)
     - new systems
       - sys_gen/tst_serloop/nexys2/sys_tst_serloop1_n2
@@ -361,7 +361,7 @@ The version of several key tools and libraries changed:
 
     - new systems
       - sys_gen/w11a/nexys3/sys_w11a_n3
-      - sys_gen/w11a/nexys3/sys_tst_rlink_n3
+      - sys_gen/tst_rlink/nexys3/sys_tst_rlink_n3
 
 ### Changes
 
@@ -511,7 +511,7 @@ The version of several key tools and libraries changed:
           rri/tb/rritb_cpmon_sb         -> rlink/rlink_mon_sb    
           rri/tb/rritb_rbmon            -> rbus/rb_mon    
           rri/tb/rritb_rbmon_sb         -> rbus/rb_mon_sb    
-      - the rri low level test bench were also renamed
+      - the rri low level test benches were also renamed
           rri/tb/tb_rri                 -> rlink/tb/tb_rlink    
           rri/tb/tb_rri_core            -> rlink/tb/tb_rlink_direct    
           rri/tb/tb_rri_serport         -> rlink/tb/tb_rlink_serport    
@@ -568,7 +568,7 @@ The version of several key tools and libraries changed:
 ### New features
 
     - ibus
-      - added ib_sres_or_mon to check for miss-behaving ibus devices
+      - added ib_sres_or_mon to check for misbehaving ibus devices
       - added ib_sel to encapsulate address select logic
     - nexys2 systems
       - now DCM derived system clock supported

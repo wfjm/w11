@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: ostest.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2019-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -22,7 +21,7 @@ ostest \- oskit test driver
 .
 .\" ------------------------------------------------------------------
 .SH DESCRIPTION
-\fBostest\fP organizes the automatized testing of oskits. If no \fIKIT\fP
+\fBostest\fP organizes the automated testing of oskits. If no \fIKIT\fP
 argument is given a default set of oskits is tested. The default set depends
 on the available memory and thus on the board (specified with \fB\-\-sys\fP).
 If  \fIKIT\fP arguments are given only these oskits will be tested.
@@ -100,7 +99,7 @@ Show full session on \fIstdout\fP even when \fI\-\-log\fP is active.
 .IP "\fB\-\-config\fP"
 The connected board is configured with the system defined with the
 \fB\-\-sys\fP option or the \fBEXPTEST_SYS\fP environment variable.
-First is checked with a \fImake -n\fP whether the \fI<sys>.bit\fP file is
+First it is checked with a \fImake -n\fP whether the \fI<sys>.bit\fP file is
 available and up-to-date. The script is aborted if the test fails.
 .
 .\" ----------------------------------------------
@@ -131,7 +130,7 @@ Path for execution environment for oskit \fIkit\fP.
 .\" ------------------------------------------------------------------
 .SH EXAMPLES
 .IP "\fBostest --sys=sys_w11a_n4d -log\fP" 4
-This command expects that a Digilent Nexys4 A7 board is connected and already
+This command expects that a Digilent Nexys A7 board is connected and already
 configured with the \fIsys_w11a_n4d\fP system. It will execute the set of
 default tests for this board and produce output like
 

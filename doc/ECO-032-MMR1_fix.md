@@ -14,7 +14,7 @@ which sets an error bit in `MMR0` and thus freezes `MMR1`.
 w11a has 000047 (00000 000 00100 111) (--,--;+4,r7).
 
 ### Background
-`MMM1` holds the information to roll back changed registers in case of an
+`MMR1` holds the information to roll back changed registers in case of an
 MMU abort. For this purpose, it doesn't matter whether the changes for a
 register are lumped up or stored separately. Both possibilities fulfill
 the requirements.
@@ -22,7 +22,7 @@ the requirements.
 ### Analysis
 The 11/70 Technical manual clearly states that there is an additional state
 that counts the write accesses to `MMR1`. This ensures that each of the two
-logged accesses end up in separate bytes (byte 0 filled first).
+logged accesses ends up in separate bytes (byte 0 filled first).
 
 The w11a added changes and only used byte 1 when the register number
 differed. SimH doesn't use a state bit, it writes to the upper byte

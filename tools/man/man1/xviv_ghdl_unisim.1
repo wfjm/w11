@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: xviv_ghdl_unisim.1 1236 2022-05-14 10:11:35Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2015-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\" 
@@ -30,14 +29,14 @@ Series-7 entities.
 Just use the \fBghdl\fP option
 
 .EX
-    -P${XWTI_PATH}/ghdl/unisim
-    -P${XWTI_PATH}/ghdl/unimacro
+    -P${XTWV_PATH}/ghdl/unisim
+    -P${XTWV_PATH}/ghdl/unimacro
 .EE
 
 to link to the UNISIM or UNIMACRO library.
 \fBghdl\fP can be used without an \fBxtwv\fP wrapper.
 
-The Xilinx source code has since many releases some buggy statements with
+The Xilinx source code has had for many releases some buggy statements with
 self-referential initializations. They seem to be tolerated by the commercial
 tools but not by \fBghdl\fP.
 The \fBxilinx_vhdl_memcolltype_fix\fP
@@ -47,7 +46,7 @@ helper script simply removes them, no further problems seen so far.
 .SH OPTIONS
 Options added after the xviv_ghdl_unisim command are simply forwarded to
 the 'ghdl -a' commands. In general used to specify the optimize level.
-If no options given \fI-O2 -g\fP is used.
+If no options are given \fI-O2 -g\fP is used.
 .
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT

@@ -38,13 +38,13 @@ No `NXM` error is generated when a UNIBUS device DMA transfer reaches the top
 of memory in 18 bit addressing. Seen originally for RK11, but RL11 and DEUNA
 are also affected.
 
-In normal operation is minor non-conformity is not relevant because operating
+In normal operation this minor non-conformity is not relevant because operating
 systems never set up DMA transfers to/from non-existing memory. However, some
 highly space optimized crash dump routines use this to detect end-of-memory
-and might endless loop. Also maindec's might test this border case and fail.
+and might loop endlessly. Also maindec's might test this border case and fail.
 
 ### V0.76-3 {[issue #18](https://github.com/wfjm/w11/issues/18)} -- w11 clock rate limited by CACHE-to-CACHE false path
-So far all Series-7 w11a systems ran with 80 MHz clock. The sys_w11_arty
+So far all Series-7 w11a systems ran with 80 MHz clock. The sys_w11a_arty
 design (with DDR memory support via MIG) also achieves timing closure under
 Vivado 2017.2, but fails (with a small negative slack) under Vivado 2018.3.
 
@@ -54,7 +54,7 @@ The failing data path has
   Destination: SYS70/CACHE/CMEM_DAT3/sv_ram_reg_0/DIADI[1]
   via            VMBOX->SEQ->OUNIT->SEQ->DPATH->SEQ->VMBOX
 ```
-The connectivity of the multiplexers in `pdp_dpath` in principle allows such
+The connectivity of the multiplexers in `pdp11_dpath` in principle allows such
 a data flow, but `pdp11_sequencer` will never configure the multiplexers in
 such a way. So technically this is a false path.
 
@@ -72,7 +72,7 @@ bench. Will be resolved in an upcoming release.
 
 ### V0.65-2 {[issue #7](https://github.com/wfjm/w11/issues/7)} -- Some exotic RH70/RP/RM features not implemented
 some exotic RH70/RP/RM features and conditions not implemented yet
-- last block transfered flag (in DS)
+- last block transferred flag (in DS)
 - `CS2.BAI` currently ignored and not handled
 - read or write 'with header' gives currently `ILF`
 
@@ -87,8 +87,8 @@ a `cuff:` type rlink is active. One gets
 ```
 Doesn't affect normal operation, will be fixed in upcoming release.
 
-### V0.64-6 {[issue #5](https://github.com/wfjm/w11/issues/5)} -- IO delays still unconstraint in Vivado
-IO delays still unconstraint in Vivado. All critical IOs use
+### V0.64-6 {[issue #5](https://github.com/wfjm/w11/issues/5)} -- IO delays still unconstrained in Vivado
+IO delays still unconstrained in Vivado. All critical IOs use
 explicitly IOB flops, thus timing well defined.
 
 ### V0.64-2 {[issue #4](https://github.com/wfjm/w11/issues/4)} -- rlink throughput on basys3/nexys4 limited by serial port stack round trip times

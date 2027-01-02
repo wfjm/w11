@@ -1,4 +1,3 @@
-# $Id: util.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2015 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -82,7 +81,7 @@ namespace eval rutil {
   }
 
   #
-  # dohook: source a hook script if is defined -------------------------------
+  # dohook: source a hook script if it is defined ----------------------------
   #
   proc dohook {name} {
     set fname "${name}.tcl"

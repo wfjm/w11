@@ -1,4 +1,3 @@
-# $Id: test_pc11_pp.tcl 1364 2023-02-02 11:18:54Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -12,7 +11,7 @@
 # Test PC11 puncher response 
 
 # ----------------------------------------------------------------------------
-rlc log "test_pc11_pp: test pc11 paper puncher resonse -----------------------"
+rlc log "test_pc11_pp: test pc11 paper puncher response ----------------------"
 package require ibd_pc11
 if {![ibd_pc11::setup]} {
   rlc log "  test_pc11_pp-W: device not found, test aborted"
@@ -95,7 +94,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc log "    A2.1: loc write, rem read ------------------------"
   #               --> test        PFUSE=0
   #    loc wr buf --> test RDY=0  PFUSE=1
-  #    loc rd buf --> test RDY=0  (loc read is noop); test attn send
+  #    loc rd buf --> test RDY=0  (loc read is noop); test attn sent
   #    rem wr buf --> test RDY=1  PFUSE=0
   $cpu cp \
     -ribr pca.rbuf -edata [regbld ibd_pc11::RRBUF {pfuse 0}] \
@@ -120,7 +119,7 @@ if {$type == 0} {                # unbuffered --------------------------
     -wibr pca.pcsr 0x0 \
     -rma  pca.pcsr -edata [regbld ibd_pc11::PCSR rdy] \
     -ribr pca.pbuf -edata [regbld ibd_pc11::RPBUF {fuse 0} {data 0107} ]
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
 
   rlc log "    A2.3: 8 bit data; rdy set on breset --------------"
@@ -153,7 +152,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc log "  A2: test data response (basic fifo; AWIDTH=$type) --"
   rlc log "    A2.1: loc write, rem read; rbuf.pfuse check -------"
   #    loc wr buf --> test RDY=1  rbuf.pfuse=1
-  #    loc rd buf --> test RDY=1  (loc read is noop); test attn send
+  #    loc rd buf --> test RDY=1  (loc read is noop); test attn sent
   #    loc wr buf --> test RDY=1  rbuf.pfuse=2
   #    loc wr buf --> test RDY=1  rbuf.pfuse=3
   #    rem wr buf --> test VAL=1,FUSE=3  rbuf.pfuse=2
@@ -188,12 +187,12 @@ if {$type == 0} {                # unbuffered --------------------------
     -wma  pca.pbuf 034 \
     -wibr pca.pcsr 0x0 \
     -ribr pca.pbuf -estaterr
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
   
   rlc log "    A2.3: loc write, rem blk read abort; 8 bit data --"
   #   loc wr two char; rem blk rd three char --> expect 2 and error
-  #   test 7 bit data path trunctation
+  #   test 7 bit data path truncation
   $cpu cp \
     -wma   pca.pbuf 0340 \
     -wma   pca.pbuf 0037 \
@@ -512,7 +511,7 @@ if {$type == 0} {                # unbuffered --------------------------
 }
 
 $cpu cp -rpc -edata $sym(stop);           # check proper stop pc
-if {$haltseen == 0} {  $cpu cp -creset }; # kill rouge code
+if {$haltseen == 0} {  $cpu cp -creset }; # kill rogue code
 
 # harvest any dangling attn
 rlc exec -attn 

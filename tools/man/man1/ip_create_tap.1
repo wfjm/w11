@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: ip_create_tap.1 1373 2023-02-16 11:21:26Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2017-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -25,7 +24,7 @@ This script adds a tap device, named \fITAPNAME\fP or 'tap0' by default,
 to a bridge, named \fIBRIDGENAME\fP or 'br0' by default.
 
 The script first checks whether the tap device already exists and exits
-if it does. Next, the script first checks whether the bridge exists and
+if it does. Next, the script checks whether the bridge exists and
 exits with an error if not. Then, a tap device is created.
 The tap device will be accessible to the user which executes the script.
 Finally, the created tap device is connected to the bridge.

@@ -13,5 +13,5 @@ and is organized in
 | [nexys3](nexys3)       | design for Digilent Nexys3 |
 | [nexys4](nexys4)       | design for Digilent Nexys4 (old CRAM version) |
 | [nexys4d](nexys4d)     | design for Digilent Nexys A7-100 (use DDR via MIG) |
-| [nexys4d_bram](nexys4d_bram) | design for Digilent Nexys A7-100 (use BRAM only  |
+| [nexys4d_bram](nexys4d_bram) | design for Digilent Nexys A7-100 (use BRAM only) |
 | [s3board](s3board)     | design for Digilent S3BOARD |

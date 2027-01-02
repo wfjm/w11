@@ -227,7 +227,7 @@ if { $opts(run_) ne "" } {
   }
 }
 
-# than open the rlink connection
+# then open the rlink connection
 # handle --fifo
 if { $opts(fifo) } {
   set nlist [split $opts(fifo_) ","]
@@ -251,7 +251,7 @@ if { $opts(term) } {
   if {$dev  eq ""} {set dev  "USB0"}
   if {$baud eq ""} {set baud "115k"}
 
-  # autodetect Digilent usb device look to udev signature
+  # autodetect Digilent usb device via udev signature
   #  E: ID_SERIAL=Digilent_Digilent_USB_Device_<serial_number>
   #  E: ID_USB_INTERFACE_NUM=01       
   #  Note on INTERFACE_NUM: '00' is configuration, '01' is communication EP
@@ -344,7 +344,7 @@ foreach cmd $clist {
         puts "-E: aborting..."
         break
       }
-    # handle @file.dat ect --> not yet supported
+    # handle @file.dat etc --> not yet supported
     } else {
       puts "-E: only tcl supported but $filename found"
       puts "-E: aborting..."
@@ -364,7 +364,7 @@ foreach cmd $clist {
 
 # setup rbus monitor if detected
 # must be done after all command line commands are processed to allow
-# defered initialization and 'rlc init' hacks.
+# deferred initialization and 'rlc init' hacks.
 if {[rlc get hasrbmon]} {
   package require rbmoni
   rbmoni::setup

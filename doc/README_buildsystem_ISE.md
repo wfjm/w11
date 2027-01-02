@@ -1,6 +1,6 @@
 ## Guide to the Build System (Xilinx ISE Version)
 
-### Table of content
+### Table of contents
 
 - [Concept](#user-content-concept)
 - [Set up system environment](#user-content-sysenv)
@@ -82,7 +82,7 @@ Notes:
 
 A few entities use `UNISIM` or `UNIMACRO` primitives, and models derived after
 the par step require also `SIMPRIM` primitives. In these cases, GHDL has to
-link against a compiled `UNISIM`, `UNIMACRO` or `SIMPRIM` libraries.
+link against compiled `UNISIM`, `UNIMACRO` or `SIMPRIM` libraries.
 
 To make handling of the parallel installation of several ISE versions
 easy the compiled libraries are stored in sub-directories under `$XILINX`:
@@ -107,7 +107,7 @@ The build flows support two simulators
 
 #### <a id="buildtb-ghdl">With GHDL</a>
 
-To compile a GHDL based test bench named `<tbench>` all is needed is
+To compile a GHDL based test bench named `<tbench>` all that is needed is
 
     make <tbench>
 
@@ -123,7 +123,7 @@ level models derived after the `xst`, `map` or `par` step. To compile them
 
 Individual working directories are used for the different models
 
-    ghdl.bsim        for bahavioral model
+    ghdl.bsim        for behavioral model
     ghdl.ssim        for post-xst
     ghdl.fsim        for post-map
     ghdl.tsim        for post-par
@@ -140,7 +140,7 @@ Notes:
 
 #### <a id="buildtb-isim">With ISE ISim</a>
 
-To compile a ISE ISim based test bench named `<tbench>` all is needed is
+To compile an ISE ISim based test bench named `<tbench>` all that is needed is
 
     make <tbench>_ISim
 
@@ -160,14 +160,14 @@ Notes:
   enough for many functional simulations, a w11a system has about 27k lines,
   the test bench adds another 3k lines. But the limit gets quickly exceeded 
   with post-xst and especially post-par models. If the limit is exceeded, the
-  simulation engine throttles to snails speed.
+  simulation engine throttles to snail's speed.
 - ISim does not support VHPI (interfacing of external C routines to VHDL).
   Since VHPI is used in the rlink simulation all system test benches with
   an rlink interface, thus most, will only run with GHDL and not with ISim.
  
 ### <a id="buildfpga">Building FPGA bit files</a>
 
-To generate a bit file for a system named `<sys>` all is needed is
+To generate a bit file for a system named `<sys>` all that is needed is
 
     make <sys>.bit
 
@@ -194,9 +194,9 @@ Some tools require a `.svf` rather than a `.bit` file. It can be created with
     make <sys>.svf
 
 A simple _message filter_ system is also integrated into the make build flow.
-For many (though not all) systems a `.mfset` file has been provided which
+For many (though not all) systems a `.imfset` file has been provided which
 defines the `xst`, `par`, and `bitgen` messages which are considered ok. To see
-only the remaining message extracted from the various `.log` files simply
+only the remaining messages extracted from the various `.log` files simply
 use the make target
 
     make <sys>.mfsum
@@ -206,9 +206,9 @@ after a re-build.
 ### <a id="config-make">Configuring FPGAs (via make flow)</a>
 
 The make flow supports also loading the bitstream into FPGAs, either
-via Xilinx Impact, or via the Cypress FX2 USB controller is available.
+via Xilinx Impact, or via the Cypress FX2 USB controller.
 
-For Xilinx Impact a Xilinx USB Cable II has to be set up properly, than
+For Xilinx Impact a Xilinx USB Cable II has to be set up properly, then
 simply use
 
     make <sys>.iconfig
@@ -236,9 +236,9 @@ the FPGA. For detailed documentation see the respective man pages.
 ### <a id="artix">Note on Artix-7 based designs</a>
 
 The development for Nexys4 started in 2013 with ISE but moved to Vivado when
-it matured 2014 (see
+it matured in 2014 (see
 [blog](https://wfjm.github.io/blogs/w11/2015-02-01-vivado-and-nexys4.html)).
-The make files for the ISE build flows have been kept for comparison are have
+The make files for the ISE build flows have been kept for comparison and have
 the name `Makefile.ise`.
 So for some Nexys4 designs one can still start with a 
 

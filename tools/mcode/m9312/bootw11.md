@@ -13,7 +13,7 @@ See general notes on
 - [FPGA Board setup](../../../doc/w11a_board_connection.md)
 - [Rlink and Backend Server setup](../../../doc/w11a_backend_setup.md)
 
-First, connect to an FPGA board or in a GHDL simulation with
+First, connect to an FPGA board or to a GHDL simulation with
 ```bash
 ti_w11 <opt>
 ```
@@ -35,7 +35,7 @@ boot device name, with optional unit number and a `CR`. Like
   cpu0rka0 att "ram:dk0?noboot;pat=dead"
   < DK0
 ```
-This uses the `<` command that injects tests into the console directly.
+This uses the `<` command that injects text into the console directly.
 The dummy boot block will write a message to console and halt the CPU.
 The code can be restarted, it's in an emulated PROM after all, for additional
 tests.

@@ -1,7 +1,7 @@
 ## divtst: RSX version
 
-Copy all files from this directory and the files `testall.dat` and `veri.dat`
-from the parent directorty to the target system. To build the task simply use
+Copy all files from this directory and the files `tstall.dat` and `veri.dat`
+from the parent directory to the target system. To build the task simply use
 ```
   @divtstbld
 ```

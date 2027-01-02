@@ -1,4 +1,3 @@
-# $Id: shell.tcl 1387 2023-03-27 07:29:02Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -104,8 +103,8 @@ namespace eval rw11 {
   # 
   proc shell_forward args {
     # in tcl 8.6 tclreadline and after interferes in some strange manner
-    # commands are sometime prefixed with 'after#nnn'. This BLOODY HACK
-    # looks for commands starting with 'after#\d+', scrubs of prefix, and
+    # commands are sometimes prefixed with 'after#nnn'. This BLOODY HACK
+    # looks for commands starting with 'after#\d+', scrubs off the prefix, and
     # executes them via uplevel.
     set cmd  [lindex $args 0]
     set cmdo $cmd
@@ -373,7 +372,7 @@ namespace eval rw11 {
   }
 
   #
-  # shell_imd: ibmon diasable -------------------------------------------------
+  # shell_imd: ibmon disable --------------------------------------------------
   # 
   proc shell_imd {} {
     variable shell_cpu
@@ -415,7 +414,7 @@ namespace eval rw11 {
   }
 
   #
-  # shell_rmd: rbmon diasable -------------------------------------------------
+  # shell_rmd: rbmon disable --------------------------------------------------
   # 
   proc shell_rmd {} {
     if {![shell_test_rlcamap "rmd" "rm.cntl" "rbmon"]} {return}

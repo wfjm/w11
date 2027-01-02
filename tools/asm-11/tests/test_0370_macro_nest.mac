@@ -1,8 +1,7 @@
-; $Id: test_0370_macro_nest.mac 1356 2023-01-26 15:10:23Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
-; test macro redifinitions and nested .macro definitions
+; test macro redefinitions and nested .macro definitions
 ;
         .asect
         . = 1000

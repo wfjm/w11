@@ -1,4 +1,3 @@
-; $Id: cpu_eis.mac 1358 2023-01-27 10:37:36Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2022-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -32,8 +31,8 @@ topdiv: mov     (r5),r4         ; setup data pointer
         mov     2(r5),r5        ; setup end pointer
         mov     #cp.psw,r3      ; setup psw pointer
 ;
-100$:   mov     (r4)+,r0        ; load divident high
-        mov     (r4)+,r1        ; load divident low
+100$:   mov     (r4)+,r0        ; load dividend high
+        mov     (r4)+,r1        ; load dividend low
         div     (r4)+,r0        ; divide by divisor
         mov     (r3),r2         ; get psw
         bit     #cp00v0,r2      ; V set ?
@@ -46,7 +45,7 @@ topdiv: mov     (r5),r4         ; setup data pointer
         br      300$
 ;
 200$:   hcmpeq  (r4)+,r0        ; check quotient
-        hcmpeq  (r4)+,r1        ; check reminder
+        hcmpeq  (r4)+,r1        ; check remainder
 ;
 300$:   cmp     r4,r5           ; more to do ?
         blo     100$
@@ -103,7 +102,7 @@ ta0101: mov     #1000$,r5
         .word        0,    34.,    -5., cpn000,    -6.,     4.
         .word       -1,   -34.,     5., cpn000,    -6.,    -4.
         .word       -1,   -34.,    -5., cp0000,     6.,    -4.
-; --- late div quite cases in 2 quadrant algorithm
+; --- late div quit cases in 2 quadrant algorithm
         .word       -1,-32767.,    -1., cp0000, 32767.,     0. ;-32767/-1
         .word       -1, 100000,    -1., cp00v0,      0,      0 ;-32768/-1     !v
         .word       -1, 077777,    -1., cp00v0,      0,      0 ;-32769/-1     !v
@@ -112,7 +111,7 @@ ta0101: mov     #1000$,r5
         .word       -1, 000001,    -2., cp0000, 32767.,    -1. ;-65535/-2
         .word       -1, 000000,    -2., cp00v0,      0,      0 ;-65536/-2     !v
         .word       -2, 177777,    -2., cp00v0,      0,      0 ;-65537/-2     !v
-; --- big divident overflow cases
+; --- big dividend overflow cases
         .word    77777, 177777,     1., cp00v0,      0,      0 ;0x7fffffff/ 1 !v
         .word    77777, 177777,     2., cp00v0,      0,      0 ;0x7fffffff/ 2 !v
         .word    77777, 177777,    -1., cp00v0,      0,      0 ;0x7fffffff/-1 !v
@@ -303,9 +302,9 @@ ta0102: mov     #1000$,r5
 ; Test A1.3 -- div odd register +++++++++++++++++++++++++++++++++++++++
 ;   check div odd register behavior
 ;   Note: The div instruction has, in contrast to ashc, no useful semantics when
-;         called with an odd register. DEC documentation doesnt specify the
+;         called with an odd register. DEC documentation doesn't specify the
 ;         behavior. SimH assumes, that register handling is done like for ashc,
-;         so effective dd is 'R<<16 | R' and reminder is stored. w11 implements
+;         so effective dd is 'R<<16 | R' and remainder is stored. w11 implements
 ;         div like this. This test briefly verifies this behavior.
 
 ta0103: mov     #1000$,r4       ; setup data pointer
@@ -315,7 +314,7 @@ ta0103: mov     #1000$,r4       ; setup data pointer
 100$:   mov     (r4)+,r1        ; load dd
         div     (r4)+,r1        ; div
         hcmpeq  (r4)+,(r3)      ; check psw
-        hcmpeq  (r4)+,r1        ; check res (reminder)
+        hcmpeq  (r4)+,r1        ; check res (remainder)
         cmp     r4,r5
         blo     100$
         jmp     9999$
@@ -404,18 +403,18 @@ tb0101: mov     #1000$,r4       ; setup data pointer
 tb0102: mov     #1000$,r4       ; setup data pointer
         mov     #1010$,r5       ; setup end pointer
 ;
-100$:   mov     (r4)+,r0        ; load divident high
-        mov     (r4)+,r1        ; load divident low
+100$:   mov     (r4)+,r0        ; load dividend high
+        mov     (r4)+,r1        ; load dividend low
         div     (r4)+,r0        ; divide by divisor
         mov     r0,r2           ; get quotient
         mul     -2(r4),r2       ; multiply with divisor
-        add     r1,r3           ; add reminder on p_low
+        add     r1,r3           ; add remainder on p_low
         adc     r2              ; propagate carry to p_high
-        tst     r1              ; sign extend reminder
+        tst     r1              ; sign extend remainder
         sxt     r1
         add     r1,r2           ; and add to p_high
-        hcmpeq  -4(r4),r3       ; check p_low against divident low
-        hcmpeq  -6(r4),r2       ; check p_high against divident high
+        hcmpeq  -4(r4),r3       ; check p_low against dividend low
+        hcmpeq  -6(r4),r2       ; check p_high against dividend high
         cmp     r4,r5
         blo     100$
         jmp     9999$
@@ -538,7 +537,7 @@ td0101: mov     #1000$,r4       ; setup data pointer
         blo     100$
         jmp     9999$
 ;
-;                src_h,  src_h,  shift,    psw,  res_h,  res_l ;
+;                src_h,  src_l,  shift,    psw,  res_h,  res_l ;
 1000$:  .word   000000, 000000,     0., cp0z00, 000000, 000000
         .word   000020, 000200,     0., cp0000, 000020, 000200
         .word   000020, 000200,     1., cp0000, 000040, 000400
@@ -671,10 +670,10 @@ td0102: mov     #1000$,r4       ; setup data pointer
 ;     x xxx xxx xxx xxx xxx NZVC Instruction / Remark
 ;     0 111 100 rrr ddd ddd NZ0- XOR
 ;
-;    E1.1    xor znvc=0
-;    E1.2    xor znvc=1
+;    E1.1    xor nzvc=0
+;    E1.2    xor nzvc=1
 ;
-; Test E1.1 -- xor znvc=0 ++++++++++++++++++++++++++++++++++++++++++++
+; Test E1.1 -- xor nzvc=0 ++++++++++++++++++++++++++++++++++++++++++++
 ;   check xor with all ccs cleared; memory destination
 ;
 te0101: mov     #1000$,r4       ; setup data pointer
@@ -704,7 +703,7 @@ te0101: mov     #1000$,r4       ; setup data pointer
 ;
 9999$:  iot                     ; end of test E1.1
 ;
-; Test E1.2 -- xor znvc=1 ++++++++++++++++++++++++++++++++++++++++++++
+; Test E1.2 -- xor nzvc=1 ++++++++++++++++++++++++++++++++++++++++++++
 ;   check xor with all ccs set; register destination
 ;
 te0102: mov     #1000$,r4       ; setup data pointer

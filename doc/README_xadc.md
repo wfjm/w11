@@ -36,7 +36,7 @@ Two procedures allow to read and nicely print the XADC data
       sm.conf2    conf 2              : 0400  0000010000000000
       ....
 
-For simulation proper setup files are included and activated by tbw to that
+For simulation proper setup files are included and activated by tbw so that
 one sees in simulation nominal readings for the power monitor values. To
 test this do for example
 

@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: tbw 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2007-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -29,7 +28,7 @@
 # 2007-08-03    71   1.0.1  handle redefinition of existing symlink correctly
 # 2007-06-30    62   1.0    Initial version
 #
-# 'test bench wrapper' to setup symlink refering to stimulus file(s)
+# 'test bench wrapper' to setup symlink referring to stimulus file(s)
 #
 #  usage: tbw <tb_code> [file] [args]
 #
@@ -235,10 +234,10 @@ foreach my $dsc (@file_dsc) {
     }
 
     # handle file names
-    # - if absolute path keep then
+    # - if absolute path keep them
     # - if relative path seen note that it is relative to test bench code path
-    #   --> prepent test bench path, canonize, and convert to a relative path
-    #       name relavive to cwd !
+    #   --> prepend test bench path, canonize, and convert to a relative path
+    #       name relative to cwd !
     unless ($val =~ m|^/|) {
       $val = $tb_code_path . '/' . $val;
       $val = File::Spec->abs2rel(abs_path($val));

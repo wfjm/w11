@@ -13,7 +13,7 @@ configure SimH to reflect the w11a setup as closely as possible:
 - [setup_w11a_max.scmd](../tools/simh/setup_w11a_max.scmd)  
   Full configuration for the w11a, in addition
   - processor: 4 Mbyte memory (as on Nexys and Arty type boards)
-  - periphery: in addition DZ11, RL11/RL02, RM70/RP06, TM11/TU10, DEUNA
+  - periphery: in addition DZ11, RL11/RL02, RH70/RP06, TM11/TU10, DEUNA
 
 Startup scripts are provided with each oskit. They usually call the `w11a_max`
 configuration and are used with

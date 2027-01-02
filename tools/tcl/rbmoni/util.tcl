@@ -1,4 +1,3 @@
-# $Id: util.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -59,7 +58,7 @@ namespace eval rbmoni {
       -wreg rm.addr 0x0000
   }
   #
-  # start: setup filter window -----------------------------------------------
+  # filter: setup filter window ----------------------------------------------
   #
   proc filter {{lolim 0160000} {hilim 0177776}} {
     rlc exec \

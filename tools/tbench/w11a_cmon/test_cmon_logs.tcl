@@ -1,6 +1,5 @@
-# $Id: test_cmon_logs.tcl 1280 2022-08-15 09:12:03Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright 2015-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
+# Copyright 2015-2027 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 # Revision History:
 # Date         Rev Version  Comment
@@ -258,9 +257,9 @@ start:  mov     #1234,r0
         add     #345,r1         ; add 345   to lsb
         adc     r0              ; and carry to msb
         mov     r1,r5
-        div     #1234,r0        ; 314 3161 / 1234 -> 2345 reminder 345
+        div     #1234,r0        ; 314 3161 / 1234 -> 2345 remainder 345
         mov     r0,r4           ; quotient  2345
-        mov     r1,r5           ; reminder   345
+        mov     r1,r5           ; remainder  345
 ;
         mov     #1,r0
         ash     #10,r0
@@ -574,7 +573,7 @@ v..mmu: .word   vh.mmu          ; vec 250 (MMU)
         . = 1000
 start:  mov     #<77400+md.arw>,@#<kipdr+00> ; s0: plf=127; ed=0; acf=rw
         mov     #000000,@#<kipar+00>         ;     1-to-1 
-        mov     #<77400+md.atw>,@#<kipdr+02> ; s1: plf=127; ed=0; acf=rw,trap-w
+        mov     #<77400+md.art>,@#<kipdr+02> ; s1: plf=127; ed=0; acf=rw,trap-w
         mov     #000200,@#<kipar+02>         ;     1-to-1 
         mov     #<77400+md.arw>,@#<kipdr+16> ; s7: plf=127; ed=0; acf=rw
         mov     #177600,@#<kipar+16>         ;     to io page (22 bit)
@@ -653,7 +652,7 @@ tmpproc_dotest $cpu $code flt_trap10
 
 # -- ------- E2 -----------------------------------------------------------
 rlc log "    E2: test odd addr, io timeout faults ---------------"
-# Note: E1/E2 splitt in two tests to ensure they stay < 256 cycles
+# Note: E1/E2 split in two tests to ensure they stay < 256 cycles
         
 set code {
         .include        |lib/defs_cpu.mac|

@@ -13,7 +13,7 @@ divisor or quotient were the largest negative integer (100000 or -32768):
 ### Background
 The PDP-11/70 (KB11-C) and the w11a use very different division algorithms.
 Both use a non-restoring divide. 
-- The KB11-C uses a straight forward 2 quadrant core algorithm for positive 
+- The KB11-C uses a straightforward 2 quadrant core algorithm for positive 
   dividends and positive or negative divisors. Negative dividends are first 
   converted to positive, the results later corrected. This leads to quite
   complex implementation with 35 micro states.
@@ -85,7 +85,7 @@ algorithms need special rules and checks for this.
   in case of overflow, but also has a late check after one register has 
   been modified.
 - the J11 never updates registers in case of overflow. A case like 
-  0,177777 / 177777 were w11a now updates regs is known from J11
+  0,177777 / 177777 where w11a now updates regs is known from J11
   diagnostics to not update in J11.
 - SimH always preserves the destination registers in case of overflow.
 
@@ -105,10 +105,10 @@ algorithms need special rules and checks for this.
    ```
    - that can lead to spurious failures in original DEC diagnostics when
      they test the complete response
-   - even though the current w11a behavious is full within specs it is unclear
+   - even though the current w11a behavior is fully within specs it is unclear
      whether all software tolerates this, especially non-DEC OS. Unix V7 is 
      known to have an issue with ldiv and CPUs not preserving regs, see  
           http://minnie.tuhs.org/PUPS/v7_longdivide_bug.txt
-   - Only further studes can show whether it is worth the effort and the
+   - Only further studies can show whether it is worth the effort and the
      slow down of 1-2 cycles to guarantee preserved registers.
 

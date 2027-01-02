@@ -26,7 +26,7 @@ as a result, some J11 behaviors crept into the w11.
   - issue: stack limit checks were only done in the `dstw` flow used for `MOV`
     and `CLR` instructions, but not in the `dstr` flow used for all instructions
     that perform destination read-modify-write, like `ADD` or `BIS`.
-  - fix: stack limits checks are now done in both `dstw` and `dstr` flows for
+  - fix: stack limit checks are now done in both `dstw` and `dstr` flows for
     all instructions that write to memory.
 - correct red/yellow zone boundary
   - issues: detection logic for the yellow and red zone was faulty and produced
@@ -40,7 +40,7 @@ as a result, some J11 behaviors crept into the w11.
       yellow stack traps only if the respective bit in `CPUERR` was zero.
       That caused several xxdp diagnostics for missing traps.
   - fix: the hack is removed and replaced by proper protection logic.
-- correct mmu trap handing in `s_idecode`
+- correct mmu trap handling in `s_idecode`
   - issues: in case of register-register operate instructions, like `INC R0`
       or `ADD R1,R2`, that execute in two cycles, the w11 starts in `s_idecode`
       the fetch of the next instruction. That logic checked for interrupts but
@@ -56,8 +56,8 @@ as a result, some J11 behaviors crept into the w11.
 - trace trap logic overhaul
   - issues: the w11 decided at the end of an instruction whether tbit trap
       must be taken and the deferral of tbit trap of the `RTT` instruction
-      was implanted by ignoring any break condition. This gives the expected
-      behavior in all most all cases but deviates in a few corner cases like
+      was implemented by ignoring any break condition. This gives the expected
+      behavior in almost all cases but deviates in a few corner cases like
       single stepping code.
   - fix 1: implement the approach used by 11/70, but also J11, to set a request
       flag at the beginning of instruction processing, in state `s_idecode`,

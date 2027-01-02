@@ -38,32 +38,32 @@ the number of round trips became the sole performance limiting factor.
 
           10<!nakcode><nakcode>
 
-- the abort sequence sequence is not protected by a crc, but has enough
+- the abort sequence is not protected by a crc, but has enough
   redundancy that transmission errors can be detected.
 - all unexpected commas after `SOP` will cause an abort. This adds robustness
   in case transmission error converts a data byte into a comma.
 
 #### Commands
 - 16 bit addresses
-- 16 bit `rblk`/`wblk` transfer size counts. Now cnt rather cnt-1 used.
-- `rblk`/`wblk` now return 'done count', number of successfully transfered
-  words Note: rblk always transfers cnt words, rest is padded.
+- 16 bit `rblk`/`wblk` transfer size counts. Now cnt rather than cnt-1 used.
+- `rblk`/`wblk` now return 'done count', number of successfully transferred
+  words. Note: rblk always transfers cnt words, rest is padded.
 - `babo` state flag added
   - `babo` is cleared when `rblk`/`wblk` is started, and set when they 
     are aborted
-  - `babo` is not changed by commands other then rblk and wblk
+  - `babo` is not changed by commands other than rblk and wblk
 - `stat` command removed (functionality not needed anymore)
 - `labo` command added
   - returns the babo flag
   - if babo set, all remaining commands in the list will be ignored
 - `stat` byte layout changed
   - `cerr` and `derr` flags removed (not needed anymore)
-  - now 4 (instead of 3) external `RB_STAT` bit
+  - now 4 (instead of 3) external `RB_STAT` bits
 - 16 bit crc used (instead of 8 bit)
 
 #### attn handling
-- a message with the current attn pattern is send, not only an attn comma.
-  This give the attn handler a priori knowledge of `LAM` sources.
+- a message with the current attn pattern is sent, not only an attn comma.
+  This gives the attn handler a priori knowledge of `LAM` sources.
   An `attn` command must still be used to harvest the attn pattern.
 - attn poll always returns attn notify, usage of idle comma removed
 

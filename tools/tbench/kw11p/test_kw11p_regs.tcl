@@ -1,4 +1,3 @@
-# $Id: test_kw11p_regs.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -55,7 +54,7 @@ $cpu cp \
   -rma  kwp.ctr -edata 0xbeaf
 
 rlc log "    A4: test breset ------------------------------------"
-# all csr fields a cleared, only erate (hidden and rem only) stays
+# all csr fields are cleared, only erate (hidden and rem only) stays
 $cpu cp \
   -wma  kwp.csr        [regbld rw11::KW11P_CSR ie updn mode {rate "r10k"}] \
   -rma  kwp.csr -edata [regbld rw11::KW11P_CSR ie updn mode {rate "r10k"}] \

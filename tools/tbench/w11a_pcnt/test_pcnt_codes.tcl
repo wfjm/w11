@@ -1,4 +1,3 @@
-# $Id: test_pcnt_codes.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -19,7 +18,7 @@ if {[$cpu get haspcnt] == 0} {
   return
 }
 
-# define tmpproc to veriy test result
+# define tmpproc to verify test result
 proc tmpproc_check {cpu args} {
   # determine pcnt index range to read
   set imin 31
@@ -202,7 +201,7 @@ start:  mov     #32.,r0
 stop:   
 }
 
-# cpu_idec:  67 = 64(inc+sob) + 2(mov+clr+halt)
+# cpu_idec:  67 = 64(inc+sob) + 3(mov+clr+halt)
 # ca_rd:     68 = 3(mov+clr) + 64(inc+sob) + 1(halt)
 tmpproc_dotest $cpu $code \
   cpu_km_prix   0 \
@@ -234,7 +233,7 @@ stop:
 cnt:    .word   0
 }
 
-# cpu_idec:  67 = 64(inc+sob) + 2(mov+clr+halt)
+# cpu_idec:  67 = 64(inc+sob) + 3(mov+clr+halt)
 # ca_rd:    133 = 4(mov+clr) + 128(inc+sob) + 1(halt)
 tmpproc_dotest $cpu $code \
   cpu_km_prix   0 \
@@ -270,7 +269,7 @@ cnt:    .word   0
 }
 
 # cpu_idec:  99 = 96(inc+dec+bne) + 3(mov+clr+halt)
-# ca_rd:    101 = 4(mov+clr) + 128(inc+dec+bne) + 1(halt)
+# ca_rd:    101 = 4(mov+clr) + 96(inc+dec+bne) + 1(halt)
 tmpproc_dotest $cpu $code \
   cpu_km_prix   0 \
   cpu_km_pri0  -1 \
@@ -415,7 +414,7 @@ vh.emt: inc     r0
 
 # cpu_idec:  14 = 8(main) +2*1(trap) + 2*2(emt)
 # ca_rd:     34 = 14+4(code) + 4*2(trap+emt) + 4*2(rti)
-# ca_wr:     34 = 2(code) + 4*2(trap+emt)
+# ca_wr:     10 = 2(code) + 4*2(trap+emt)
 # ca_pcload:  8 = 4(trap+emt) + 4(rti)
 tmpproc_dotest $cpu $code \
   cpu_km_prix   0 \
@@ -435,7 +434,7 @@ tmpproc_dotest $cpu $code \
   ca_wrmem     10
 
 # -- Section E ---------------------------------------------------------------
-rlc log "  E: test interrupts (via kw11p if avaialable) --------------"
+rlc log "  E: test interrupts (via kw11p if available) ---------------"
 if {[$cpu get haskw11p] == 0} {
   rlc log "  test_pcnt_codes-W: no kw11p unit found, test skipped"
   return

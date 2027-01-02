@@ -1,4 +1,3 @@
-; $Id: cpu_basics.mac 1388 2023-05-19 15:18:42Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -25,7 +24,7 @@
         .mcall  vecset,vecclr
 ;
 ; Section A: ccops + flow control bxx, sob, jmp, jsr, rts, mark ==============
-;   A1    ccop + bbx
+;   A1    ccop + bxx
 ;   A1.1    ccop + psw
 ;   A1.2    ccop + bxx
 ;   A2    sob
@@ -131,7 +130,7 @@ ta0101: mov     #cp.psw,r0
 ;   This test sets all possible combinations of condition code bits
 ;   (with cc ops) and verifies the branch instruction response
 ;   Note: after normal compares N will never be 1 if Z=1 (a number can not
-;         zero and negative simultaneously). Thus not all combinations are
+;         be zero and negative simultaneously). Thus not all combinations are
 ;         used in normal code execution. 
 ;
 ta0102: clr     @#cp.psw
@@ -823,7 +822,7 @@ ta0301: mov     #10$,r2
 9999$:  iot                     ; end of test A3.1
 ;
 ; Test A3.2 -- jmp + cc +++++++++++++++++++++++++++++++++++++++++++++++
-;   check that JMP doesnt change cc
+;   check that JMP doesn't change cc
 ;
 ta0302: mov     #cp.psw,r5
         clr     (r5)
@@ -891,7 +890,7 @@ ta0401: mov     #1006$,r2
 9999$:  iot                     ; end of test A4.1
 ;
 ; Test A4.2 -- jsr + cc +++++++++++++++++++++++++++++++++++++++++++++++
-;   check that JSR and RTS doesnt change cc
+;   check that JSR and RTS don't change cc
 ;
 ta0402: mov     #cp.psw,r5
         clr     (r5)
@@ -915,7 +914,7 @@ ta0402: mov     #cp.psw,r5
 9999$:  iot                     ; end of test A4.2
 ;
 ; Test A4.3 -- jsr r0-r5 ++++++++++++++++++++++++++++++++++++++++++++++
-;   check that JSR and RTS for R0...R5 linkage
+;   check JSR and RTS for R0...R5 linkage
 ;   Note: use reserved opcodes as arguments to detect fall through
 ;
 ta0403: clr     900$            ; reset call counter
@@ -974,7 +973,7 @@ ta0403: clr     900$            ; reset call counter
 ;     - jump to <dst>
 ;   - rts sp will
 ;     - set PC to current SP
-;     - pop SP of the current stack
+;     - pop SP off the current stack
 ;       that will set SP to the opcode of instruction being returned to !
 ;
 ta0404: hcmpeq  sp,#stack       ; check stack is default
@@ -1027,7 +1026,7 @@ ta0405: mov     #200$,r1
 ; Even using the 'linkage register' as list pointer in the caller and as
 ; argument pointer in the callee works as expected.
 ;
-1000$:  mov     #1100$,r2               ; r2 prt to list of subroutines
+1000$:  mov     #1100$,r2               ; r2 ptr to list of subroutines
         jsr     r2,@(r2)+               ; call 1st in list
         .word   000401
         jsr     r2,@(r2)+               ; call 2nd in list
@@ -1055,7 +1054,7 @@ ta0405: mov     #200$,r1
 ; Test A5.1 -- mark +++++++++++++++++++++++++++++++++++++++++++++++++++
 ;   check that MARK works
 ;   Note: this instruction is a bastard, the only PDP-11 instruction which
-;         is outright ugly and should have neven been invented.
+;         is outright ugly and should have never been invented.
 ;         Not used in all surviving OS so this test is most likely the only
 ;         occasion where MARK is executed on a target system.
 ;
@@ -2592,7 +2591,7 @@ td0801: clr     cp.psw
 ;     x xxx xxx xxx xxx xxx NZVC Instruction / Remark
 ;     1 000 110 001 ddd ddd NZVC ROLB
 ;
-; Test D9.1 -- rorb instruction ++++++++++++++++++++++++++++++++++++++++
+; Test D9.1 -- rolb instruction ++++++++++++++++++++++++++++++++++++++++
 ;
 td0901: clr     cp.psw
         mov     #1000$,r5       ; reg mode tests
@@ -2677,7 +2676,7 @@ td1001: clr     cp.psw
 ;     x xxx xxx xxx xxx xxx NZVC Instruction / Remark
 ;     1 000 110 011 ddd ddd NZVC ASLB
 ;
-; Test D11.1 -- asrb instruction +++++++++++++++++++++++++++++++++++++++
+; Test D11.1 -- aslb instruction +++++++++++++++++++++++++++++++++++++++
 ;
 td1101: clr     cp.psw
         mov     #1000$,r5       ; reg mode tests
@@ -2714,7 +2713,7 @@ td1101: clr     cp.psw
 ;     x xxx xxx xxx xxx xxx NZVC Instruction / Remark
 ;     1 000 101 000 ddd ddd 0100 CLRB
 ;
-; Test D12.1 -- asrb instruction +++++++++++++++++++++++++++++++++++++++
+; Test D12.1 -- clrb instruction +++++++++++++++++++++++++++++++++++++++
 ;
 td1201: clr     cp.psw
         mov     #1000$,r5       ; reg mode tests
@@ -3020,7 +3019,7 @@ te0501: clr     cp.psw
 ;   F2.3    reset settling time
 ;   F3      trap instructions: bpt,iot,emt,trap
 ;   F4    MTP* and MFP* basics
-;   F4.1    MTP* with all address mode
+;   F4.1    MTP* with all address modes
 ;   F4.2    MTP* and cc for reg dst
 ;   F4.3    MTP* and cc for mem dst
 ;   F4.4    MFP* with all address modes
@@ -3154,7 +3153,7 @@ tf0202: mov     #cp.psw,r0
 ;
 ; Test F2.3 -- reset settling time +++++++++++++++++++++++++++++++++++
 ;   This test checks whether interrupt requests are canceled when the
-;   reset instruction completes. Done with PIRQ, checks that not
+;   reset instruction completes. Done with PIRQ, checks that no
 ;   interrupt taken after reset.
 ;
 tf0203: cmpb    systyp,#sy.sih          ; skip on SimH (no SPL 11/70 semantics)
@@ -3198,7 +3197,7 @@ tf0301: vecclr  v..iot          ; IOT handler to catcher
 ;
 ; test iot
 ;
-        vecset  v..iot,2000$,cp.pr7!cp0z00  ; setup bpt handler: nzvc = 0100
+        vecset  v..iot,2000$,cp.pr7!cp0z00  ; setup iot handler: nzvc = 0100
         spl     2
         ccc
         sev
@@ -3241,7 +3240,7 @@ tf0301: vecclr  v..iot          ; IOT handler to catcher
 ;
 ; vector handler (used for all trap type instructions)
 2000$:  hcmpeq  cp.psw,(r5)+    ; check new psw
-        hcmpeq  2(sp),(r5)+     ; check saved saved psw
+        hcmpeq  2(sp),(r5)+     ; check saved psw
         mov     (sp),r0         ; get return address
         hcmpeq  -2(r0),(r5)+    ; check instruction
         rti
@@ -3266,7 +3265,7 @@ tf0301: vecclr  v..iot          ; IOT handler to catcher
 ;     1 000 110 110 ddd ddd NZ0- MTPD
 ;
 ;   Only basic read-write functionality tested with cm=pm=kernel with MMU off.
-;   Only M*PI is tested, with MMU off there is not difference between I and D.
+;   Only M*PI is tested, with MMU off there is no difference between I and D.
 ;   All destination address modes are verified.
 ;   This also verifies the dsta flow.
 ;

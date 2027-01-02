@@ -1,8 +1,7 @@
-// $Id: w11a_seq_flow.DOT 1194 2019-07-20 07:43:21Z mueller $
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2010-2014 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 //
-// The create pdf use
+// To create pdf use
 //
 //  cpp w11a_seq_flow.DOT w11a_seq_flow.dot
 //  dot -Tpdf w11a_seq_flow.dot > w11a_seq_flow.pdf

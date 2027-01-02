@@ -1,4 +1,3 @@
-# $Id: test_rhrp_func_reg.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -23,7 +22,7 @@ if {![ibd_rhrp::setup]} {
 rlc set statmask  $rw11::STAT_DEFMASK
 rlc set statvalue 0
 
-# de-configure all drives (and clear errros and reset vv)
+# de-configure all drives (and clear errors and reset vv)
 $cpu cp -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 0] \
         -wibr rpa.ds  [regbld ibd_rhrp::DS erp vv] \
         -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 1] \
@@ -95,7 +94,7 @@ rlc log "  D -- transfer functions -------------------------------------------"
 rlc log "  D1: test func read sequence -------------------------------"
 rlc log "  D1.1: issue func with ie=0 ---------------------------"
 
-# discard pending attn to be on save side
+# discard pending attn to be on the safe side
 rlc wtlam 0.
 rlc exec -attn
 

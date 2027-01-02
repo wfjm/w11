@@ -2,7 +2,7 @@
 
 The `stktst` program exercises the 2.11BSD stack extension logic.
 In a first step, the `sp` can be aligned to a click (64 byte) or a
-page (8129 byte) boundary.
+page (8192 byte) boundary.
 An offset can also be applied after this alignment.
 In a second step, a sequence of integer and floating point instructions with
 a `-(sp)` destination is executed.
@@ -29,8 +29,8 @@ The options control the initial stack alignment:
   The option is ignored if np<=0.
 - **`-c nc`**: aligns to 64 byte click boundaries. nc=1 to the next one,
   nc=2 to the second next one, etc.
-  The first alignment step will not change the stack if it was alreay on a
-  click bounday, it will therefore add 0 to 62 bytes to the stack.
+  The first alignment step will not change the stack if it was already on a
+  click boundary, it will therefore add 0 to 62 bytes to the stack.
   The option is ignored if nc<=0.
   Click alignment is done after page alignment.
 - **`-o no`**: adds `no` to `sp`. `no` must be even and can be positive or
@@ -53,12 +53,12 @@ The options control the initial stack alignment:
   That allows changing the counts without changing the length of the
   argument list.
 - the code was called _horrible_ and is indeed _awkward_ to use. That's
-  mostly because the stack is moving target. A change from `sh` to `tcsh`,
+  mostly because the stack is a moving target. A change from `sh` to `tcsh`,
   which gives a different environment, changes already the stack base and
   alignment. Library calls, like `printf`, may temporarily use significant
   stack space and trigger a stack extension, and change the environment.
   So chasing issues in the stack extension logic, especially when it is
-  FPP specific, is subtle. `stktst` tries the best and should be forgotten
+  FPP specific, is subtle. `stktst` tries its best and should be forgotten
   when all issues have been resolved.
 
 The `cmd` argument selects the instruction that does the stack push and

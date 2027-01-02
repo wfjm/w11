@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: tbw.1 1250 2022-07-10 10:21:03Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2013-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -32,7 +31,7 @@ bench executable.
 .SS Background
 The VHDL implementation in \fBghdl\fP has no direct support for passing
 command-line arguments to the VHDL code. All test benches in the Retro
-project use, therefore, fixed build-in generic file names. By convention,
+project use, therefore, fixed built-in generic file names. By convention,
 they refer to symlinks (see \fBsymlink\fP(7)) which are set up by
 \fBtbw\fP to point to a specific file prior to the execution of the
 test bench.
@@ -42,7 +41,7 @@ In the simplest case, \fBtbw\fP assumes a test bench with a single stimulus
 file which is opened by convention as \'<TBPROG>_stim\'. The default
 stimulus file is named \'<TBPROG>_stim.dat\'. \fBtbw\fP will simply
 define \'<TBPROG>_stim\' as a symlink referring to \'<TBPROG>_stim.dat\',
-or if defined to \fIFILEDEF\fP, and execute \fITBPROG\fP. In essence
+or to \fIFILEDEF\fP if defined, and execute \fITBPROG\fP. In essence
 
 .EX
     ln -s -f <TBPROG>_stim.dat <TBPROG>_stim
@@ -141,7 +140,7 @@ suppresses assertion warnings from the ieee libraries at startup time (t=0ns).
 sets output at all files (\fIstdout\fP, \fIstderr\fP, and files opened for
 write) to unbuffered mode.
 This is very helpful to keep output from the \fBghdl\fP
-simulation and other programs in a co-simulation environment in synch.
+simulation and other programs in a co-simulation environment in sync.
 Note: only available for GHDL 0.34dev after merge of Jonsba/master #100 on
 2016-06-26.
 .RE
@@ -158,7 +157,7 @@ sections of the format
     [\fITBPROG\fP]
     <generic name 1> = <concrete file name 1>
     <generic name 2> = <concrete file name 2>
-...
+    \&...
 .EE
 
 .RS

@@ -1,4 +1,3 @@
-# $Id: test_ibmon_ibtst.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -118,8 +117,8 @@ rlc log "    A3: nak on data (bsy,bsy+datab,datto,datto+datab) --"
 #   bsy             --> delayed nak on read
 #   bsy+datab       --> delayed nak with ack while busy
 #   datto           --> timeout
-#   datto+bsy       --> timeout (should look plain timeout)
-#   datto+bsy+datab --> timeout with inital ack
+#   datto+bsy       --> timeout (should look like plain timeout)
+#   datto+bsy+datab --> timeout with initial ack
 
 set ibtout 63;                  # ibus timeout
 
@@ -251,7 +250,7 @@ if {$print} {puts [ibd_ibmon::print $cpu]}
 ibd_ibmon::raw_check $cpu $edat $emsk
 
 # -- Section C ---------------------------------------------------------------
-rlc log "  C test repeat collapes ------------------------------------"
+rlc log "  C test repeat collapse ------------------------------------"
 rlc log "    C1: dry run, no collapse active --------------------"
 # use remw remr (for simplicity)
 ibd_ibmon::raw_edata edat emsk \

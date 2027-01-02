@@ -1,4 +1,3 @@
-; $Id: tm11test.mac 1367 2023-02-06 14:11:34Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -50,7 +49,7 @@ stack:
 ; start/stop area ---------------------------------
 ;
 start:  br      start1
-stop1:  halt                            ; sucessfull stop
+stop1:  halt                            ; successful stop
 stop:   br      stop                    ; no restart (yet)
 ;
 ; main program ------------------------------------
@@ -181,7 +180,7 @@ docmd:  mov     pcstp,r0                ; load step ptr
         call    @cmdact(r1)             ; and issue command
         bis     #<tm.d98!tm.ie!tm.go>,r0  ; finish command
         mov     r0,@#tm.cr              ; and execute tm11 command
-        mov     #tout,timer             ; and setup timout
+        mov     #tout,timer             ; and setup timeout
         return
 ;
 ; command action handlers ------------------------

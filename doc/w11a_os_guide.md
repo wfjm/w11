@@ -28,7 +28,7 @@ with the options `<opt>` as described in
 #### Legal and license issues
 
 Ancient UNIX systems for the PDP-11 can now be freely used under the
-'Caldera license'. 2.11BSD was released 1992 under the 4 clause BSD 
+'Caldera license'. 2.11BSD was released in 1992 under the 4 clause BSD 
 license. Taken together
 
 - Unix V1 to V7
@@ -75,10 +75,10 @@ Some oskits are provided with systems sysgen'ed to run on a configuration
 like the w11a.
 
 - Feel free to explore them with the SimH simulator.
-  The boot scripts for SimH are included ( `<kit>.simh` )
+  The boot scripts for SimH are included ( `<kit>.scmd` )
    
 - In case you happen to have a valid license feel free to try them
-  out the w11a and let the author know whether is works as it should.
+  out on the w11a and let the author know whether it works as it should.
   For convenience the boot scripts are also included ( `<kit>.tcl` ).
 
 Several oskits are provided:

@@ -1,4 +1,3 @@
-; $Id: kproct.mac 1184 2019-07-10 20:39:44Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2013- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -17,7 +16,7 @@ kproct: mov     r1,-(sp)        ; save r1,..,r3
         mov     #101$,r1        ; r1 points behind end of buffer
         clrb    -(r1)           ; ensure 0-termination
         mov     #6,r2           ; loop over 6 digits
-1$:     mov     r0,r3           ; get reminder
+1$:     mov     r0,r3           ; get remainder
         bic     #177770,r3      ; mask 3 lsb
         add     #'0,r3          ; add ascii 0 code
         movb    r3,-(r1)        ; write (backwards) to buffer
@@ -26,7 +25,7 @@ kproct: mov     r1,-(sp)        ; save r1,..,r3
         asr     r0
         asr     r0
         sob     r2,1$           ; go for next digit
-        mov     r1,r0           ; r1 now points to convered string
+        mov     r1,r0           ; r1 now points to converted string
         jsr     pc,kprstr       ; print it
         mov     (sp)+,r3        ; restore r1,..,r3
         mov     (sp)+,r2

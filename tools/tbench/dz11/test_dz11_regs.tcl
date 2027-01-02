@@ -1,4 +1,3 @@
-# $Id: test_dz11_regs.tcl 1179 2019-06-30 14:11:11Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -101,7 +100,7 @@ set cntlmask [regbld ibd_dz11::RCNTLR sam mse maint]
 # rem wr  clear sam
 # rem rd  check sam=0
 # loc wr  sae=1
-# loc rd  check sae=0
+# loc rd  check sae=1
 # loc wr  sae=0
 # rem rd  check sam=1
 # rem wr  clear sam
@@ -176,7 +175,7 @@ rlc log "    A3.3: test lpr(rxon) -> stat response --------------"
 # loc wr LPR  line 6  txon=1
 # rem rd      rxon= 0100 0110 = 0x46
 # loc wr LPR  line 1  txon=0
-# rem rd      rxon= 1000 0000 = 0x44
+# rem rd      rxon= 0100 0100 = 0x44
 # loc wr LPR  line 2  txon=0
 # loc wr LPR  line 6  txon=0
 # rem rd      rxon= 0000 0000 = 0x00

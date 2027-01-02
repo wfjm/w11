@@ -27,7 +27,7 @@ The most important features are:
 The board has no LEDs and thus no console light emulation.
 The memory size of 672 kB allows starting only a subset of the available
 [oskits](../../../../tools/oskit).
-u5ed, u7ed, XXDP, RT11, RSX-11M and most most RSX-11M+ systems should work.
+u5ed, u7ed, XXDP, RT11, RSX-11M and most RSX-11M+ systems should work.
 211bsd works only in the 'non-networking' configuration
 [211bsd_rpmin](../../../../tools/oskit/211bsd_rpmin).
 

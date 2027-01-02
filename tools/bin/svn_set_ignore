@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: svn_set_ignore 1189 2019-07-13 16:41:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2007-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -47,7 +46,7 @@ sub do_dir {
   my @new_ipat;
   my %ipat;
 
-  # skip ise directories (they have sometimes strange chars in dir names
+  # skip ise directories (they have sometimes strange chars in dir names)
   return if $dirname =~ m|/ise/|;
   # check for svn working directory
   my $svn_info = `svn info $dirname 2>&1`;

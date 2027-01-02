@@ -1,6 +1,6 @@
 # Memory clear
 
-The `memclr` code zero's all system memory, only locations 0 and 2 have
+The `memclr` code zeroes all system memory, only locations 0 and 2 have
 a non-zero content when the program halts. Can be used to set the memory
 to a well-defined state.
 

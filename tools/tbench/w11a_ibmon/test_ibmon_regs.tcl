@@ -1,4 +1,3 @@
-# $Id: test_ibmon_regs.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -22,7 +21,7 @@ package require ibd_ibmon
 rlc log "  A basic register access tests -----------------------------"
 
 rlc log "    A1: write/read cntl---------------------------------"
-# test that starting captures option flags, and that stoping keeps them
+# test that starting captures option flags, and that stopping keeps them
 # test that NOOP is a noop and doesn't change flags
 $cpu cp \
   -wreg im.cntl [regbld ibd_ibmon::CNTL {func "STA"}] \

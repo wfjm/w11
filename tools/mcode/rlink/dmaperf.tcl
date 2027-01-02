@@ -1,4 +1,3 @@
-# $Id: dmaperf.tcl 1363 2023-02-01 11:45:13Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2014-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -144,7 +143,7 @@ code2:  ashc    @pscnt,r2
         br      code2
 ;
 ; code 3 - buffer copy endless loop ------------------------
-; constanty copies the first 4kbyte from bufdma to bufcpy
+; constantly copies the first 4kbyte from bufdma to bufcpy
 code3:  mov     #bufdma,r2
         mov     #bufcpy,r3
         mov     #2048.,r4
@@ -160,7 +159,7 @@ code3:  mov     #bufdma,r2
 ; Notes on buffer placement
 ; - w11a cache size is 8k bytes (020000)
 ; - the buffers are 16k bytes (040000) --> allow up to 32 block transfers
-; - the dma buffer start on 044000 to avoid cache conflicts with code which
+; - the dma buffer starts at 044000 to avoid cache conflicts with code which
 ;   resides in first 004000 bytes
 ; - the dma and cpy buffer are separated by 16k to cause maximal cache conflict
 ;

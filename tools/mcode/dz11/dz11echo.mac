@@ -1,4 +1,3 @@
-; $Id: dz11echo.mac 1367 2023-02-06 14:11:34Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -11,7 +10,7 @@
 ;
 ; DZ11 echo
 ;   Default is direct echo, only modification is to add a LF after CR.
-;   Other mode can be selected by two ESC plus a character:
+;   Other modes can be selected by two ESC plus a character:
 ;     ESC + ESC + u -> uppercase
 ;     ESC + ESC + l -> lowercase
 ;     ESC + ESC + o -> octal echo (16 per line)
@@ -26,8 +25,8 @@
 ;    0-7  define current line
 ;     h   hangup: set dtr=0
 ;     r   ready: set dtr=1
-;     b   break: set brk=0 and send one char
-;     u   unbreak: set brk=1
+;     b   break: set brk=1 and send one char
+;     u   unbreak: set brk=0
 ;     g   generate test output on line
 ;     q   quit generating test output
 ;
@@ -106,7 +105,7 @@ start:  mov     #stack,sp               ; setup stack
         tstb    curgen                  ; traffic to generate ?
         beq     100$
 ;
-; traffic generator, writes output line at a time of enough space in buffer
+; traffic generator, writes output line at a time if enough space in buffer
 ; this simple strategy works because wait falls through after each transmit
 ; interrupt.
 ;
@@ -268,7 +267,7 @@ conbrk: call    getcli
         clr     r0                      ; null char
         jmp     dzwchr                  ; and write char to dz line
 ;
-; handler for 'a': unbreak line (brk=0) -----
+; handler for 'u': unbreak line (brk=0) -----
 ;
 conubr: call    getcli
         bicb    bitmsk(r2),curbrk       ; clear brk bit
@@ -300,7 +299,7 @@ prtinf: mov     #msg3b,r1
         incb    r0                      ; if set use 1
 1$:     jmp     dlwchr                  ; and continue with print
 ;
-; helper for conhup,rdy.brk,ubr --------
+; helper for conhup,rdy,brk,ubr --------
 ;
 getcli: movb    clnum,r2                ; load line number
         blt     1$                      ; if lt not valid
@@ -328,7 +327,7 @@ vh.kwl:
         bge     20$
         bic     #dz.sae,@#dz.csr        ; sae=0 if low activity
         br      30$
-20$:    bis     #dz.sae,@#dz.csr        ; sae=0 if high activity
+20$:    bis     #dz.sae,@#dz.csr        ; sae=1 if high activity
 30$:    clr     nchar                   ; clear counter
 ;
 ; clnum time out
@@ -377,7 +376,7 @@ vh.kwl:
         movb    #^b11111111,dsppat+1    ; load msb pattern
         bit     #1,timrin               ; blink ?
         beq     402$                    ; if eq not
-        movb    currin,dsppat           ; else show curent
+        movb    currin,dsppat           ; else show current
         br      401$                    ; and invert msb
 ;
 ; co alarm handling
@@ -422,7 +421,7 @@ vh.dzr: call    dzread
         rti
 ;
 dzread: mov     @#dz.rbu,r0             ; read rbuf
-        bpl     999$                    ; done of not valid
+        bpl     999$                    ; done if not valid
         inc     nchar                   ; count char
         bit     #dz.fer,r0              ; ferr set ?
         bne     dzread                  ; if ne yes, discard
@@ -708,8 +707,8 @@ msghlp: .ascii  /dz11echo console commands:/<CR><LF>
         .ascii  /  0-7  define current line/<CR><LF>
         .ascii  /   h   hangup: set dtr=0/<CR><LF>
         .ascii  /   r   ready: set dtr=1/<CR><LF>
-        .ascii  /   b   break: set brk=0 and send one char/<CR><LF>
-        .ascii  /   u   unbreak: set brk=1/<CR><LF>
+        .ascii  /   b   break: set brk=1 and send one char/<CR><LF>
+        .ascii  /   u   unbreak: set brk=0/<CR><LF>
         .ascii  /   g   generate test output on line/<CR><LF>
         .ascii  /   q   quit generating test output/<CR><LF>
         .ascii  /DZ line commands:/<CR><LF>

@@ -1,4 +1,3 @@
-# $Id: viv_tools_model.tcl 1194 2019-07-20 07:43:21Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2016 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -39,7 +38,7 @@ proc rvtb_default_model {stem mode} {
         # use full absolute path name for sdf annotate
         # reason: the _tsim.v is sometimes generated in system path and
         #   used from the tb path. xelab doesn't find the sdf in that case
-        #   Solution are absolute path (ugly) or symlink (ugly, who does setup..)
+        #   Solutions are absolute path (ugly) or symlink (ugly, who does setup..)
         write_verilog -mode timesim -force \
            -sdf_anno true \
            -sdf_file "[pwd]/${stem}_${type}sim.sdf" \

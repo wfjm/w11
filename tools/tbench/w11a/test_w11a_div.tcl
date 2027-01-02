@@ -1,4 +1,3 @@
-# $Id: test_w11a_div.tcl 1250 2022-07-10 10:21:03Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2014-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -28,7 +27,7 @@ namespace eval rw11 {
     set n    [expr {($ddi<0) ^ ($dri<0)}];   # "
     set z    0;                              # "
 
-    # quit if divident larger than possible 16 bit signed products
+    # quit if dividend larger than possible 16 bit signed products
     if {$src > 1073774591 || $src < -1073741823} {
       return [list $qd $rd $n $z 1 0]
     }
@@ -44,20 +43,20 @@ namespace eval rw11 {
       set src  [expr $src  | ~ 017777777777]
     }
 
-    # Tcl "/" uses 'round down' sematics, while C (and PDP11) 'round to 0'
+    # Tcl "/" uses 'round down' semantics, while C (and PDP11) 'round to 0'
     #   ddi dri   Tcl         C/C++ 
     #    34   5   q= 6 r= 4   q= 6 r= 4
     #    34  -5   q= 7 r=-1   q=-6 r= 4
     #   -34   5   q=-7 r= 1   q=-6 r=-4
     #   -34  -5   q= 6 r=-4   q= 6 r=-4
     #   Tcl --> r same sign as divisor
-    #   C   --> r same sign as divident
+    #   C   --> r same sign as dividend
     #   so add correction step to always get C/C++/PDP11 divide semantics
     #
     set q  [expr $src / $src2]
     set r  [expr ($src - ($src2 * $q))]
 
-    if {$r!=0 && (($src<0) ^ ($r<0))} {    # divident and remainder diff sign 
+    if {$r!=0 && (($src<0) ^ ($r<0))} {    # dividend and remainder diff sign 
       set r [expr $r - $src2]
       set q [expr $q + (($q<0)?1:-1)]
     }
@@ -393,7 +392,7 @@ rw11::div_testd2 $cpu sym    -65536    -2      0      0   0 0 1 0;     #
 rw11::div_testd2 $cpu sym    -65537    -2      0      0   0 0 1 0;     #
 #
 #
-rlc log "  test big divident overflow cases"
+rlc log "  test big dividend overflow cases"
 #                                 dd   dr      q      r   n z v c     
 rw11::div_testd2 $cpu sym 0x7fffffff    1      0      0   0 0 1 0;     #
 rw11::div_testd2 $cpu sym 0x7fffffff    2      0      0   0 0 1 0;     #

@@ -1,7 +1,7 @@
 This directory holds asm-11 error response test bench files.
 
 This fileset tests the error response of asm-11.
-All test cases expected to compile with errors.
+All test cases are expected to compile with errors.
 The test bench files are self-checking and annotated with the expected
 compilation result for checking with [asm-11_expect](../../bin/asm-11_expect).
 The listing files have the file type `.lsterr`, the make rule for that file type

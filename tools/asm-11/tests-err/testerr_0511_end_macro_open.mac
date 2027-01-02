@@ -1,9 +1,8 @@
-; $Id: testerr_0511_end_macro_open.mac 1354 2023-01-24 16:29:10Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; test .end
-; case: missing .endm causes to E error
+; case: missing .endm causes an E error
 ;
         .asect
         . = 1000

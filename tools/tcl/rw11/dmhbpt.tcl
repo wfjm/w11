@@ -1,4 +1,3 @@
-# $Id: dmhbpt.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2017 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -139,7 +138,7 @@ namespace eval rw11 {
   }
 
   #
-  # hb_check: check for valid unit number
+  # hb_ucheck: check for valid unit number
   #
   proc hb_ucheck {cpu unit} {
     if {$unit < 0 || $unit >= [$cpu get hashbpt]} {

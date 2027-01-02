@@ -26,7 +26,7 @@ The available OS kits are summarized in the table below with
 | [rsx11m-40_rk](rsx11m-40_rk)   |   2 |   8 | y | n | 176k | RSX-11M V4.0 system on RK05 volumes |
 | [rsx11mp-30_rp](rsx11mp-30_rp) |   2 |   8 | y | n | 672k | RSX-11Mplus V3.0 system on RP06 volume |
 | [rt11-40_rk](rt11-40_rk)       |   1 |   - | y | n | 64k | RT-11 V4.0 system on RK05 volumes |
-| [rt11-53_rl](rt11-53_rl)       |   1 |   - | y | n | 64k | RT-11 V5.3 system on a RL02 volume |
+| [rt11-53_rl](rt11-53_rl)       |   1 |   - | y | n | 64k | RT-11 V5.3 system on an RL02 volume |
 | [u5ed_rk](u5ed_rk)             |   1 |   - | n | n | 672k | Unix 5th Edition system on RK05 volumes |
 | [u7ed_rp](u7ed_rp)             |   1 |   - | n | n | 672k | Unix 7th Edition system on RP04 volume |
 | [xxdp_rl](xxdp_rl)             |   1 |   - | y | n | 64k | XXDP V2.2 and V2.5 system on RL02 volumes |

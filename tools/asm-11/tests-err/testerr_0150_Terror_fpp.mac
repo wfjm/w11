@@ -1,8 +1,7 @@
-; $Id: testerr_0150_Terror_fpp.mac 1353 2023-01-23 18:13:53Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
-; test T error code (trunction)
+; test T error code (truncation)
 ; fpp cases:  fpp ac reg>3
 ;
         .asect

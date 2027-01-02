@@ -1,4 +1,3 @@
-# $Id: test_cp_membasics.tcl 1346 2023-01-06 12:56:08Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2014-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -83,7 +82,7 @@ $cpu cp -wal           002300 \
         -wal           002300 \
         -brm 4 -edata  {0xaaaa 0xbbbb 0xcccc 0xdddd}
 # overwrite with membe '00' '01' '10' '11'
-# verify that membe state not persistent (re-init to 11 after write
+# verify that membe state not persistent (re-init to 11 after write)
 $cpu cp -wal           002300 \
         -wmembe        [bvi b2 "00"] \
         -rmembe -edata [bvi b3 "000"] \
@@ -103,7 +102,7 @@ $cpu cp -wal           002300 \
         -rmembe -edata [bvi b3 "011"] \
         -wal           002300 \
         -brm 4 -edata  {0xaaaa 0xbb11 0x22cc 0x3333}
-# verify thay wmembe without -sticky acts on single write only
+# verify that wmembe without -sticky acts on single write only
 $cpu cp -wal           002300 \
         -wmembe        [bvi b2 "01"] \
         -rmembe -edata [bvi b3 "001"] \
@@ -113,7 +112,7 @@ $cpu cp -wal           002300 \
         -rmembe -edata [bvi b3 "011"] \
         -wal           002300 \
         -brm 4 -edata  {0xaa00 0x9999 0x22cc 0x3333}
-# verify thay wmembe with -sticky is persistent
+# verify that wmembe with -sticky is persistent
 $cpu cp -wal           002300 \
         -wmembe        [bvi b2 "10"] -stick  \
         -rmembe -edata [bvi b3 "110"] \

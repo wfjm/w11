@@ -1,4 +1,3 @@
-# $Id: test_dz11_loop.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -26,7 +25,7 @@ set attncpu [expr {1<<$rw11::ANUM}]
 # -- Section A ---------------------------------------------------------------
 rlc log "  A1: init dz11 ---------------------------------------------"
 # - issue csr.clr
-# - remember 'awdth' retrieved from rcsr for later tests
+# - remember 'awdth' retrieved from cntl for later tests
 # - set rlim's to 0, clear fifos
 # - harvest any dangling attn
 $cpu cp \
@@ -212,7 +211,7 @@ rlc wtlam 0.
 #   send A,B,C,D,E,F --> to line 5
 #   send 1,2,3       --> to line 3
 #   send 7,8         --> to line 1
-#   check received agains send chars
+#   check received against sent chars
 
 $cpu ldasm -lst lst -sym sym {
         .include  |lib/defs_cpu.mac|

@@ -1,4 +1,3 @@
-# $Id: test_kw11p_int.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -18,11 +17,11 @@ if {[$cpu get haskw11p] == 0} {
 }
 
 # -- Section A ---------------------------------------------------------------
-rlc log "  A test interrupts via 100 Khz clock -----------------------"
+rlc log "  A test interrupts via 100 kHz clock -----------------------"
 
 rlc log "    A1: single interrupt (mode=0) ----------------------"
 # setup single interrupt after 2 ticks of 100 kHz clock
-#   --> max 20 usec --> for 100 MHz CPU: 2000 cycles, at most 1000 instuctions
+#   --> max 20 usec --> for 100 MHz CPU: 2000 cycles, at most 1000 instructions
 # load test code
 $cpu ldasm -lst lst -sym sym {
         .include  |lib/defs_cpu.mac|
@@ -60,7 +59,7 @@ rlc log [format "      2 x 100 kHz ticks took %4d sob" [expr {1000-$reg0}]]
 rlc log "    A2: repeat interrupt (mode=1) ----------------------"
 
 # setup three interrupts after 1 tick of 100 kHz clock
-#   --> max 30 usec --> for 100 MHz CPU: 3000 cycles, at most 1500 instuctions
+#   --> max 30 usec --> for 100 MHz CPU: 3000 cycles, at most 1500 instructions
 # load test code
 $cpu ldasm -lst lst -sym sym {
         .include  |lib/defs_cpu.mac|

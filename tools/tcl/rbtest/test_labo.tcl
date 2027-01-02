@@ -1,4 +1,3 @@
-# $Id: test_labo.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -27,7 +26,7 @@ namespace eval rbtest {
     rlc exec -init te.cntl [regbld rbtest::INIT fifo data cntl]
     #
     #-------------------------------------------------------------------------
-    rlc log "  test 1: check that sucessfull blk's do not abort chain"
+    rlc log "  test 1: check that successful blk's do not abort chain"
 
     # use data reg to monitor labo aborts
     rlc exec \
@@ -98,7 +97,7 @@ namespace eval rbtest {
       -labo -edata 1 \
       -wreg te.data 0x0031 
 
-    # no blk done, so labo state sicks, so 0x30 written, but not 0x31
+    # no blk done, so labo state sticks, so 0x30 written, but not 0x31
     rlc exec \
       -rreg te.data -edata 0x0030
 

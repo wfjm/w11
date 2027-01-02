@@ -1,4 +1,3 @@
-# $Id: test_pcnt_basics.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -57,7 +56,7 @@ $cpu cp \
 #     8      =0    cpu_vstart
 #     9      =0    cpu_irupt
 rlc log "    A2: test random access (ainc=0) --------------------"
-# read pc(6) twice, (9) once, (7) one, check status
+# read pc(6) twice, (9) once, (7) once, check status
 $cpu cp \
   -wreg pc.cntl [regbldkv rw11::PC_CNTL func "LOA" caddr 6 ainc 0] \
   -rreg pc.stat -edata [regbldkv rw11::PC_STAT caddr  6 ainc 0] \

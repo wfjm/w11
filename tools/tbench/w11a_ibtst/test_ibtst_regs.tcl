@@ -1,4 +1,3 @@
-# $Id: test_ibtst_regs.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -50,7 +49,7 @@ $cpu cp \
   -rreg it.cntl -edata -0x0000
 
 rlc log "    A2: reset cntl -------------------------------------"
-# check that only data/fifo rem access enable after reset
+# check that only data/fifo rem access enabled after reset
 $cpu cp \
   -wreg it.cntl 0xffff \
   -breset \

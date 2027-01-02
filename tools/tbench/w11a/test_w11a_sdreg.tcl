@@ -1,4 +1,3 @@
-# $Id: test_w11a_sdreg.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -9,7 +8,7 @@
 #
 # Test cntl register response
 #
-# Note: display/swich register is a processor register
+# Note: display/switch register is a processor register
 #       --> use ribr/wibr for rem accesses
 #       --> use rm  /wm   for loc accesses
 

@@ -1,4 +1,3 @@
-# $Id: test_pc11_pr.tcl 1364 2023-02-02 11:18:54Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -12,7 +11,7 @@
 # Test PC11 reader response 
 
 # ----------------------------------------------------------------------------
-rlc log "test_pc11_pr: test pc11 paper reader resonse ------------------------"
+rlc log "test_pc11_pr: test pc11 paper reader response -----------------------"
 package require ibd_pc11
 if {![ibd_pc11::setup]} {
   rlc log "  test_pc11_pr-W: device not found, test aborted"
@@ -93,7 +92,7 @@ if {$type > 0} {                # if buffered test rlim
 if {$type == 0} {                # unbuffered --------------------------
   rlc log "  A2: test data response (unbuffered) -----------------------"
   rlc log "    A2.1: rem write, loc read ------------------------"
-  #    loc wr csr.ena --> test BUSY=1; test rem rbuf.busy; test attn send
+  #    loc wr csr.ena --> test BUSY=1; test rem rbuf.busy; test attn sent
   $cpu cp \
     -ribr pca.rbuf -edata [regbld ibd_pc11::RRBUF {rfuse 0}] \
     -wma  pca.rcsr        [regbld ibd_pc11::RCSR ena] \
@@ -103,7 +102,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc wtlam 1.
   rlc exec -attn -edata $attnpc $attnpc
   #    rem wr buf --> test DONE=1 RFUSE=1 (1 cmd delay)
-  #    loc rd buf --> test DONE=0 RRIZE=0  test rem rbuf.busy=0
+  #    loc rd buf --> test DONE=0 RFUSE=0  test rem rbuf.busy=0
   #    loc rd buf --> test that buf cleared
   $cpu cp \
     -wibr pca.rbuf 0107 \
@@ -116,7 +115,7 @@ if {$type == 0} {                # unbuffered --------------------------
     -rma  pca.rbuf -edata 0x0
 
   rlc log "    A2.2: rem write, loc write (discards data) -------"
-  #    loc wr csr.ena --> test BUSY=1; test rem rbuf.busy; test attn send
+  #    loc wr csr.ena --> test BUSY=1; test rem rbuf.busy; test attn sent
   $cpu cp \
     -ribr pca.rbuf -edata [regbld ibd_pc11::RRBUF] \
     -wma  pca.rcsr        [regbld ibd_pc11::RCSR ena] \
@@ -149,9 +148,9 @@ if {$type == 0} {                # unbuffered --------------------------
     -wma  pca.rcsr        [regbld ibd_pc11::RCSR ena] \
     -rma  pca.rcsr -edata [regbld ibd_pc11::RCSR busy] \
     -ribr pca.rbuf -edata [regbld ibd_pc11::RRBUF rbusy]
-  # Note: pc11_buf send an attn only when reader buffer is emptied
-  #       pc11_buf does not send an attn when ENA set 1 and not data 
-  # test that no attn send
+  # Note: pc11_buf sends an attn only when reader buffer is emptied
+  #       pc11_buf does not send an attn when ENA set 1 and no data 
+  # test that no attn sent
   rlc exec -attn -edata 0x0
   #    rem wr buf --> test DONE=1
   #    loc rd buf --> test DONE=0; test rem rbuf.busy=0
@@ -175,7 +174,7 @@ if {$type == 0} {                # unbuffered --------------------------
     -wma  pca.rcsr        [regbld ibd_pc11::RCSR ena] \
     -rma  pca.rcsr -edata [regbld ibd_pc11::RCSR busy] \
     -ribr pca.rbuf -edata [regbld ibd_pc11::RRBUF rbusy]
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
   #    rem wr buf --> test DONE=1 (1 cmd delay)
   #    loc wr buf --> test DONE=0; test rem rbuf.busy=0  (do write here !!)
@@ -256,7 +255,7 @@ if {$type == 0} {                # unbuffered --------------------------
     -rma   pca.rcsr -edata [regbld ibd_pc11::RCSR done] \
     -rma   pca.rbuf -edata 0x55 \
     -ribr  pca.rbuf -edata [regbld ibd_pc11::RRBUF {rfuse 1}]
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
   #    loc wr csr.ena --> test DONE=1 (1 cmd delay)
   #    loc rd buf     --> test data; test rbuf.fuse=0; test attn seen

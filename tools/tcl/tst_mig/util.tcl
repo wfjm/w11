@@ -1,4 +1,3 @@
-# $Id: util.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2018-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -186,7 +185,7 @@ namespace eval tst_mig {
     return $rval
   }
   #
-  # conv_raw2t: convert xadc temp value to degree celsius --------------------
+  # conv_raw2t: convert xadc temp value to degree Celsius --------------------
   # 
   proc conv_raw2t {val} {
     return [expr {(($val / 4096.) * 503.975) - 273.14}]
@@ -337,7 +336,7 @@ namespace eval tst_mig {
     return ""
   }
   #
-  # test_pat: test PAT function, analyse ready patterns ----------------------
+  # test_pat: test PAT function, analyze ready patterns ----------------------
   # 
   proc test_pat {{gcnt 16} {pcnt 4}} {
     set crdyzero 0

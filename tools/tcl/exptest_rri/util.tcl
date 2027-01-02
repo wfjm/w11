@@ -1,4 +1,3 @@
-# $Id: util.tcl 1197 2019-07-27 10:03:21Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -98,7 +97,7 @@ proc sv_config {} {
   switch -- $::genv(xil_ide) {
     viv     { sv_config_viv }
     ise     { sv_config_ise }
-    default { bailout "unsuported IDE '$::genv(xil_ide)'" }
+    default { bailout "unsupported IDE '$::genv(xil_ide)'" }
   }
   
   return

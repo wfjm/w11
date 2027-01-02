@@ -1,4 +1,3 @@
-# $Id: test_rbtest_sim.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2013 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -31,7 +30,7 @@ namespace eval rbemon {
     rlc exec -wreg em.rdiv 0 -estat $esdval $esdmsk
     rlc log "    - data - 01 10 va00 va01 va02 va03 va04 va05 va06 va07 va08 va09"
     #
-    # Note: avoid chars which will be escpaped, like 10000000, for this test
+    # Note: avoid chars which will be escaped, like 10000000, for this test
     #
     foreach {pat ena01 ena10 exp} \
       [list [bvi b 00000000] 1 1 [list 0 0 0 0 0 0 0 0 1 0]\

@@ -1,4 +1,3 @@
-# $Id: test_seq.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2016-2018 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -18,7 +17,7 @@ package require rlink
 
 namespace eval tst_sram {
   #
-  # test_seq_srum: helper: run sequencer and check status
+  # test_seq_srun: helper: run sequencer and check status
   #
   proc test_seq_srun {{sstat 0} {tout 10.} {seaddr 0} {sedath 0} {sedatl 0}} {
     variable nscmd
@@ -255,7 +254,7 @@ namespace eval tst_sram {
     # expects state from fail srun of previous test with
     #   seaddr=0x0004   sedath=0xb1a1 sedatl=0x9181
     
-    # re-check fail bit status bit set from previous test
+    # re-check fail status bit set from previous test
     rlc exec \
       -rreg sr.sstat  -edata [regbld tst_sram::SSTAT veri fail] $sm \
       -rreg sr.seaddr -edata 0x0004 \
@@ -268,7 +267,7 @@ namespace eval tst_sram {
       -rreg sr.seaddr -edata 0x0004 \
       -rreg sr.sedath -edata 0xb1a1 \
       -rreg sr.sedatl -edata 0x9181
-    # init 0x1 --> reset SEQ, add registers cleared
+    # init 0x1 --> reset SEQ, all registers cleared
     rlc exec \
       -init sr.mdih   0x0001 \
       -rreg sr.sstat  -edata 0 $sm \
@@ -310,7 +309,7 @@ namespace eval tst_sram {
     #   now c=1100 <-> 3=0011
     test_seq_setxor 0x00 0x0000 0xf0f0 0xf0f0
     test_seq_srun   [regbld tst_sram::SSTAT xord veri]  $tout
-    # read and check mem data (in 440...443, now xord'ed)
+    # read and check mem data (in 440...443, now xor'ed)
     rlc exec \
       -wreg sr.maddrh 0x0000 \
       -wreg sr.maddrl 0x0440 \
@@ -349,7 +348,7 @@ namespace eval tst_sram {
     # start sequencer with xord=1,xora=1 and maddr=2000,mdi=f0f0f0f0
     test_seq_setxor 0x00 0x2000 0xf0f0 0xf0f0
     test_seq_srun   [regbld tst_sram::SSTAT xord xora veri]  $tout
-    # read and check mem data (in 2440...2443, data xord'ed)
+    # read and check mem data (in 2440...2443, data xor'ed)
     rlc exec \
       -wreg sr.maddrh 0x0000 \
       -wreg sr.maddrl 0x2440 \
@@ -358,14 +357,14 @@ namespace eval tst_sram {
                               0x3242 0x5262 \
                               0x3343 0x5363}
 
-    # finally check, that sedat hold pure mem data
+    # finally check, that sedat holds pure mem data
     # list of 4 mem write and 4 read commands
     set clist {}
     lappend clist { 0 w 1111 0x000550 0xc0b0a090};
     lappend clist { 0 w 1111 0x000551 0xc1b1a191};
     lappend clist { 0 w 1111 0x000552 0xc2b2a292};
     lappend clist { 0 w 1111 0x000553 0xc3b3a393};
-    lappend clist { 0 r 1111 0x000550 0x00000000};  # add read deta wrong
+    lappend clist { 0 r 1111 0x000550 0x00000000};  # add read data wrong
     lappend clist { 0 r 1111 0x000551 0x00000000};
     lappend clist { 0 r 1111 0x000552 0x00000000};
     lappend clist { 0 r 1111 0x000553 0x00000000};
@@ -376,7 +375,7 @@ namespace eval tst_sram {
     test_seq_setxor 0x00 0x4000 0xf0f0 0xf0f0
     test_seq_srun   [regbld tst_sram::SSTAT xord xora veri]  $tout \
                           4 0x3040 0x5060
-    # read and check mem data (in 4550...4553, data xord'ed)
+    # read and check mem data (in 4550...4553, data xor'ed)
     rlc exec \
       -wreg sr.maddrh 0x0000 \
       -wreg sr.maddrl 0x4550 \
@@ -446,7 +445,7 @@ namespace eval tst_sram {
     test_seq_setxor $maddrh_seq 0xfff0 0x0000 0x0000
     test_seq_srun   [regbld tst_sram::SSTAT loop xora veri]  $tout \
                        5 0x0111 0x2131
-    # check that maddr do not increment (fail on first loop !)
+    # check that maddr does not increment (fail on first loop !)
     rlc exec \
       -rreg sr.maddrh -edata $maddrh_seq \
       -rreg sr.maddrl -edata 0xfff0
@@ -581,7 +580,7 @@ namespace eval tst_sram {
     #-------------------------------------------------------------------------
     if {[iswide]} {
       rlc log "  test 11: wloop option"
-      # like test previous test 7, but now using wloop
+      # like previous test 7, but now using wloop
       # list of 4 mem write and 4 read commands
       set clist {}
       lappend clist { 0 w 1111 0x000000 0x00102030};

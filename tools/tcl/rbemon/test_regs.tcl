@@ -1,4 +1,3 @@
-# $Id: test_regs.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2015 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -73,7 +72,7 @@ namespace eval rbemon {
     #
     #-------------------------------------------------------------------------
     rlc log "  test 4: verify that CNTL.clr returns to 0"
-    set npoll 64;               # wait 64 rbus cycles, than test
+    set npoll 64;               # wait 64 rbus cycles, then test
     rlc exec \
       -wreg em.cntl [regbld rbemon::CNTL clr] \
       -rblk em.cntl $npoll \

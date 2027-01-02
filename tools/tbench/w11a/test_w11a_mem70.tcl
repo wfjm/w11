@@ -1,4 +1,3 @@
-# $Id: test_w11a_mem70.tcl 1346 2023-01-06 12:56:08Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2017-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -36,8 +35,8 @@ rlc log [format "  --> detected memory size: %4d kB" [expr {$msize/1024}]]
 # --------------------------------------------------------------------
 rlc log "  Test 1: cache basic rmiss test - is data from mem on rmiss ?"
 # - the new configurable cache can be as big as 128 kByte
-# - the hit/miss tests below will work for up maximal cache size and use
-#   22bit mode access and two areas 128 kByte appart
+# - the hit/miss tests below will work for up to maximal cache size and use
+#   22bit mode access and two areas 128 kByte apart
 #       wah/wal    00/0000xx  or 000000xx
 #       wah/wal    02/0000xx  or 004000xx
 #   write two areas
@@ -118,7 +117,7 @@ while {$msize < $msize2} {
 }
 set mstep [expr {$msize2 >> 2}]
 set nstep [expr {int($msize / $mstep)}]
-rlc log [format "  --> %d chuncks with %4d kB" $nstep [expr {$mstep/1024}]]
+rlc log [format "  --> %d chunks with %4d kB" $nstep [expr {$mstep/1024}]]
 
 # write data
 set maddrlow   0

@@ -1,4 +1,3 @@
-# $Id: test_w11a_inst_quick.tcl 1325 2022-12-07 11:52:36Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -8,7 +7,7 @@
 # 2022-07-12  1254   1.0    Initial version
 #
 # Quick instruction test.
-#   Most arithmetic instructions are used, usully for a single value
+#   Most arithmetic instructions are used, usually for a single value
 #   Full testing with all corner cases is done in tcode cpu_basics.mac  
 #
 
@@ -102,13 +101,13 @@ data:   .word   123456          ; mov r1,(r3)+ (#4711,  #123456)
         .word   100200          ; asr (r3)+    (#100200)   
         .word   000200          ; asl (r3)+    (#200)   
         .word   100200          ; asl (r3)+    (#100200)   
-        .word   177000          ; add r1,(r3)+ (#4711, ,#177000)
+        .word   177000          ; add r1,(r3)+ (#4711, #177000)
         .word   000200          ; adc (r3)+    (#200)
         .word   004701          ; sub r1,(r3)+ (#4711,  #4701)
         .word   000200          ; sbc (r3)+    (#200)
         .word   111000          ; swab (r3)+   (#111000)
         .word   111111          ; sxt (r3)+    (#111111)
-        .word   070707          ; xor r1,(r3)+ (#070707)
+        .word   070707          ; xor r1,(r3)+ (#4711, #070707)
         .word   111111          ; sxt (r3)+    (#111111)
 ;
 ; data check, values after instruction
@@ -135,7 +134,7 @@ chkdat: .word   004711          ; mov r1,(r3)+ (#4711,  #123456)
         .word   140100          ; asr (r3)+    (#100200)   
         .word   000400          ; asl (r3)+    (#200)   
         .word   000400          ; asl (r3)+    (#100200)   
-        .word   003711          ; add r1,(r3)+ (#4711, ,#177000)
+        .word   003711          ; add r1,(r3)+ (#4711, #177000)
         .word   000201          ; adc (r3)+    (#200)
         .word   177770          ; sub r1,(r3)+ (#4711,  #4701)
         .word   000177          ; sbc (r3)+    (#200)
@@ -168,7 +167,7 @@ chkcc:  .word   000020          ; 0000; mov r1,(r3)+ (#4711,  #123456)
         .word   000032          ; N0V0; asr (r3)+    (#100200)   
         .word   000020          ; 0000; asl (r3)+    (#200)   
         .word   000023          ; 00VC; asl (r3)+    (#100200)   
-        .word   000021          ; 000C; add r1,(r3)+ (#4711, ,#177000)
+        .word   000021          ; 000C; add r1,(r3)+ (#4711, #177000)
         .word   000020          ; 0000; adc (r3)+    (#200)
         .word   000031          ; N00C; sub r1,(r3)+ (#4711,  #4701)
         .word   000020          ; 0000; sbc (r3)+    (#200)
@@ -301,7 +300,7 @@ chkdat: .byte   123             ; movb r1,(r3)+  (#123,  #333)
 chkcc:
         .word   000020          ; 0000; movb r1,(r3)+ (#123, #333)
         .word   000021          ; 000C; cmpb r1,(r3)+ (#123, #333)
-        .word   000030          ; N000; cmpb r1,(r3)+ (#321, #111)  
+        .word   000030          ; N000; cmpb r2,(r3)+ (#321, #111)  
         .word   000024          ; 0Z00; cmpb r1,(r3)+ (#123, #123)  
         .word   000024          ; 0Z00; clrb (r3)+    (#333)
         .word   000020          ; 0000; bitb r1,(r3)+ (#123, #11)    

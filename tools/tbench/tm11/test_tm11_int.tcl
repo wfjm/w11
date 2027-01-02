@@ -1,4 +1,3 @@
-# $Id: test_tm11_int.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -97,7 +96,7 @@ proc tmpproc_dotest {cpu symName args} {
 
   set tout 10.;                   # FIXME_code: parameter ??
 
-# setup defs hash, first defaults, than write over concrete run values  
+# setup defs hash, first defaults, then write over concrete run values  
   args2opts opts {i.cr     0 \
                   i.bc     0 \
                   i.ba     0 \
@@ -143,7 +142,7 @@ proc tmpproc_dotest {cpu symName args} {
   return
 }
 
-# discard pending attn to be on save side
+# discard pending attn to be on the safe side
 rlc wtlam 0.
 rlc exec -attn
 

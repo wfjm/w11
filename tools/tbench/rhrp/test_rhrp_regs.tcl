@@ -1,4 +1,3 @@
-# $Id: test_rhrp_regs.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -28,7 +27,7 @@ if {![ibd_rhrp::setup]} {
 rlc set statmask  $rw11::STAT_DEFMASK
 rlc set statvalue 0
 
-# de-configure all drives (and clear errros and reset vv)
+# de-configure all drives (and clear errors and reset vv)
 $cpu cp -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 0] \
         -wibr rpa.ds  [regbld ibd_rhrp::DS erp vv] \
         -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 1] \
@@ -100,7 +99,7 @@ foreach bae {077 071 000} {
 
 rlc log "    A1.5: loc write cs1.bae, read l+r bae+cs1.bae ------"
 
-$cpu cp -wibr rpa.bae 070;      # set 3 lbs of bae
+$cpu cp -wibr rpa.bae 070;      # set 3 msbs of bae
 
 foreach cs1bae {03 01 00} {
   set cs1val [regbldkv ibd_rhrp::CS1 bae $cs1bae]
@@ -137,7 +136,7 @@ $cpu cp -wma  rpa.cs2 [regbld ibd_rhrp::CS2 {unit 0}] \
         -wma  rpa.cs2 [regbld ibd_rhrp::CS2 {unit 2}] \
         -rma  rpa.cs1 -edata $funcu2 $funcmsk
 
-# Note: rem read of cs1.func always gives func frozen a go for xfer function !
+# Note: rem read of cs1.func always gives func frozen at go for xfer function !
 #       therefore no rem read cs1.func test here
 
 rlc log "  A2: test wc; ensure wc,ba distinct ------------------------"
@@ -419,7 +418,7 @@ $cpu cp -wma  rpa.cs2 [regbld ibd_rhrp::CS2 {unit 0}] \
 
 rlc log "    E1.5: show func=dclr distinct ----------------------"
 
-# clear unit 1, that that 1 clr and 0+2 untouched
+# clear unit 1, check that 1 clr and 0+2 untouched
 $cpu cp -wma  rpa.cs2 [regbld ibd_rhrp::CS2 {unit 1}] \
         -wma  rpa.cs1 [ibd_rhrp::cs1_func $ibd_rhrp::FUNC_DCLR] \
         -wma  rpa.cs2 [regbld ibd_rhrp::CS2 {unit 0}] \

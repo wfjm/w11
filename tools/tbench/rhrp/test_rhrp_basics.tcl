@@ -1,4 +1,3 @@
-# $Id: test_rhrp_basics.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -11,7 +10,7 @@
 #  1. ibus/rbus ack (for cs1:cs3) and no ack (cs3+2)
 #  2. unit enable/disable and cs2.ned response
 #  3. drive type logic
-#  4. readability of all regs (enabled and diabled unit, check cs2.ned)
+#  4. readability of all regs (enabled and disabled unit, check cs2.ned)
 
 # ----------------------------------------------------------------------------
 rlc log "test_rhrp_basics: basic access tests --------------------------------"
@@ -144,7 +143,7 @@ set tbl [list rpa.cs1  1 \
         ]
 
 # Note: First unit 1 (enabled) selected, and cs1.tre=1 done
-#       Than unit 1 (disabled) selected, and registered read
+#       Then unit 1 (disabled) selected, and registers read
 #       This ensures that cs2.ned is really cleared, because a cs1.tre=1
 #       write while a disabled drive is selected will clear and set ned !!
 set cs2msk [regbld ibd_rhrp::CS2 ned {unit -1}]

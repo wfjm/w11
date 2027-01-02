@@ -1,4 +1,3 @@
-# $Id: test_dl11_rx.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -156,7 +155,7 @@ if {$type == 0} {                # unbuffered --------------------------
     -rma   tta.rcsr -edata [regbld ibd_dl11::RCSR done] \
     -rma   tta.rbuf -edata 0x55 \
     -ribr  tta.rbuf -edata [regbld ibd_dl11::RRBUF {rfuse 1}]
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
   #    loc rd buf     --> test data; test rbuf.fuse=0; test attn seen
   $cpu cp \

@@ -1,4 +1,3 @@
-# $Id: util.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2013-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -105,7 +104,7 @@ namespace eval rw11 {
       append urlopt ";bck=$opt(nbck)"
     }
 
-    # setup list if DL11 controllers
+    # setup list of DL11 controllers
     set dllist {}
     lappend dllist "tta" "8000"
     if {$opt(ndl) == 2} {

@@ -1,4 +1,3 @@
-# $Id: test_lp11_all.tcl 1364 2023-02-02 11:18:54Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -96,7 +95,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc log "  A2: test data response (unbuffered) -----------------------"
   rlc log "    A2.1: loc write, rem read --------------------------"
   #    loc wr buf --> test DONE=0
-  #    loc rd buf --> test DONE=0  (loc read is noop); test attn send
+  #    loc rd buf --> test DONE=0  (loc read is noop); test attn sent
   #    rem wr buf --> test DONE=1
   $cpu cp \
     -wma  lpa.buf 0107 \
@@ -118,7 +117,7 @@ if {$type == 0} {                # unbuffered --------------------------
     -wibr lpa.csr 0x0 \
     -rma  lpa.csr -edata [regbld ibd_lp11::CSR done] \
     -ribr lpa.buf -edata [regbld ibd_lp11::RBUF {fuse 0} {data 031} ]
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
 
   rlc log "    A2.3: 7 bit data; done set on breset ---------------"
@@ -151,7 +150,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc log "  A2: test data response (basic fifo; AWIDTH=$type) --------"
   rlc log "    A2.1: loc write, rem read --------------------------"
   #    loc wr buf --> test DONE=1
-  #    loc rd buf --> test DONE=1  (loc read is noop); test attn send
+  #    loc rd buf --> test DONE=1  (loc read is noop); test attn sent
   #    loc wr buf --> test DONE=1
   #    loc wr buf --> test DONE=1
   #    rem wr buf --> test VAL=1,FUSE=3
@@ -179,12 +178,12 @@ if {$type == 0} {                # unbuffered --------------------------
     -wma  lpa.buf 034 \
     -wibr lpa.csr 0x0 \
     -ribr lpa.buf -estaterr
-  # test that no attn send
+  # test that no attn sent
   rlc exec -attn -edata 0x0
 
   rlc log "    A2.3: loc write, rem blk read abort; 7 bit data ----"
   #   loc wr two char; rem blk rd three char --> expect 2 and error
-  #   test 7 bit data path trunctation
+  #   test 7 bit data path truncation
   $cpu cp \
     -wma   lpa.buf 0340 \
     -wma   lpa.buf 0037 \
@@ -472,7 +471,7 @@ if {$type == 0} {                # unbuffered --------------------------
 }
 
 $cpu cp -rpc -edata $sym(stop);           # check proper stop pc
-if {$haltseen == 0} {  $cpu cp -creset }; # kill rouge code
+if {$haltseen == 0} {  $cpu cp -creset }; # kill rogue code
 
 # harvest any dangling attn
 rlc exec -attn 

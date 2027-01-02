@@ -1,4 +1,3 @@
-# $Id: test_cmon_regs.tcl 1178 2019-06-30 12:39:40Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -22,7 +21,7 @@ if {[$cpu get hascmon] == 0} {
 rlc log "  A basic register access tests -----------------------------"
 
 rlc log "    A1: write/read cntl---------------------------------"
-# test that starting captures option flags, and that stoping keeps them
+# test that starting captures option flags, and that stopping keeps them
 # test that NOOP is a noop and doesn't change flags
 $cpu cp \
   -wreg cm.cntl [regbld rw11::CM_CNTL {func "STA"}] \

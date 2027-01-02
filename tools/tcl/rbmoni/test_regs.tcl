@@ -1,4 +1,3 @@
-# $Id: test_regs.tcl 1177 2019-06-30 12:34:07Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -33,7 +32,7 @@ namespace eval rbmoni {
     #-------------------------------------------------------------------------
     rlc log "  A basic register access tests -----------------------------"
     rlc log "    A1: write/read cntl---------------------------------"
-    # test that starting captures option flags, and that stoping keeps them
+    # test that starting captures option flags, and that stopping keeps them
     # test that NOOP is a noop and doesn't change flags
     rlc exec \
       -wreg rm.cntl [regbld rbmoni::CNTL {func "STA"}] \

@@ -1,4 +1,3 @@
-# $Id: shell_egd.tcl 1374 2023-02-18 10:30:46Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -81,7 +80,7 @@ namespace eval rw11 {
       }
     }
 
-    # check of only options specified --> update default opts
+    # check if only options specified --> update default opts
     if {$saddr eq ""} {
       if {$opt_lr ne ""} {set shell_egd_lrdef $opt_lr}
       if {$opt_am ne ""} {set shell_egd_amdef $opt_am}
@@ -456,7 +455,7 @@ namespace eval rw11 {
         if {$rdsc ne "" && [info exists $rdsc]} {
           set val [regbldkv $rdsc {*}$val]
         } else {
-          error "-E: missing or invalid register desciptor '$rdsc'"
+          error "-E: missing or invalid register descriptor '$rdsc'"
         }
         
       } else {

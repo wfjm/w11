@@ -1,4 +1,3 @@
-# $Id: test_deuna_func.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2017-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -21,7 +20,7 @@ if {![ibd_deuna::setup]} {
 rlc set statmask  $rw11::STAT_DEFMASK
 rlc set statvalue 0
 
-# discard pending attn to be on save side
+# discard pending attn to be on the safe side
 rlc wtlam 0.
 rlc exec -attn
 

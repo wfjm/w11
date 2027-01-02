@@ -1,4 +1,3 @@
-# $Id: test_cp_cpubasics.tcl 1347 2023-01-07 12:48:58Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -20,7 +19,7 @@
 # ----------------------------------------------------------------------------
 rlc log "test_cp_cpubasics: Test very basic cpu interface gymnastics ---------"
 rlc log "  A1: start/stop/step basics --------------------------------"
-rlc log "    load simple linear code via lsasm"
+rlc log "    load simple linear code via ldasm"
 
 #
 $cpu ldasm -lst lst -sym sym {
@@ -83,7 +82,7 @@ proc tmpproc_checkr2inc {val} {
 }
 
 #
-rlc log "    load simple loop code via lsasm"
+rlc log "    load simple loop code via ldasm"
 $cpu ldasm -lst lst -sym sym {
         . = 1000
 start:  inc   r2

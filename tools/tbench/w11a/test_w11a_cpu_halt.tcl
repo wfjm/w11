@@ -1,4 +1,3 @@
-# $Id: test_w11a_cpu_halt.tcl 1347 2023-01-07 12:48:58Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -12,7 +11,7 @@
 # The other two, sfail and vfail, are internal bug checks, no known way
 # to check them, and if there were, the CPU core would be fixed.
 #
-# Both vecfet and recset can only happen with MMU enabled.
+# Both vecfet and recser can only happen with MMU enabled.
 
 # ----------------------------------------------------------------------------
 rlc log "test_w11a_cpu_halt: test CPU fatal halt conditions ------------------"
@@ -92,7 +91,7 @@ stop3:
         .blkw   32.
 stack4:
 start4: mov     #stack4,sp      ; stack in page 1
-; map page 0 still read-only; set STKLIM to prevent stack pusk
+; map page 0 still read-only; set STKLIM to prevent stack push
         mov     #stack4,cp.slr
 ; enable MMU and execute stack push
         mov     #m0.ena,mmr0

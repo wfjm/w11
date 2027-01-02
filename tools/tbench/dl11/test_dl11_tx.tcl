@@ -1,4 +1,3 @@
-# $Id: test_dl11_tx.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -77,7 +76,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc log "    A2.1: loc write, rem read ------------------------"
   #               --> test        XFUSE=0
   #    loc wr buf --> test RDY=0  XFUSE=1
-  #    loc rd buf --> test RDY=0  (loc read is noop); test attn send
+  #    loc rd buf --> test RDY=0  (loc read is noop); test attn sent
   #    rem wr buf --> test RDY=1  XFUSE=0
   $cpu cp \
     -ribr tta.rbuf -edata [regbld ibd_dl11::RRBUF {xfuse 0}] \
@@ -111,7 +110,7 @@ if {$type == 0} {                # unbuffered --------------------------
   rlc log "  A2: test data response (basic fifo; AWIDTH=$type) --"
   rlc log "    A2.1: loc write, rem read; rbuf.xfuse check -------"
   #    loc wr buf --> test RDY=1  rbuf.xfuse=1
-  #    loc rd buf --> test RDY=1  (loc read is noop); test attn send
+  #    loc rd buf --> test RDY=1  (loc read is noop); test attn sent
   #    loc wr buf --> test RDY=1  rbuf.xfuse=2
   #    loc wr buf --> test RDY=1  rbuf.xfuse=3
   #    rem wr buf --> test VAL=1,FUSE=3  rbuf.xfuse=2
@@ -142,7 +141,7 @@ if {$type == 0} {                # unbuffered --------------------------
 
   rlc log "    A2.2: loc write, rem blk read abort; 8 bit data --"
   #   loc wr two char; rem blk rd three char --> expect 2 and error
-  #   test 7 bit data path trunctation
+  #   test 7 bit data path truncation
   $cpu cp \
     -wma   tta.xbuf 0340 \
     -wma   tta.xbuf 0037 \
@@ -420,7 +419,7 @@ if {$type == 0} {                # unbuffered --------------------------
 }
 
 $cpu cp -rpc -edata $sym(stop);           # check proper stop pc
-if {$haltseen == 0} {  $cpu cp -creset }; # kill rouge code
+if {$haltseen == 0} {  $cpu cp -creset }; # kill rogue code
 
 # harvest any dangling attn
 rlc exec -attn 

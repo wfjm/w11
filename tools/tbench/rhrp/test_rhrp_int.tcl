@@ -1,4 +1,3 @@
-# $Id: test_rhrp_int.tcl 1365 2023-02-02 11:46:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -26,7 +25,7 @@ if {![ibd_rhrp::setup]} {
 rlc set statmask  $rw11::STAT_DEFMASK
 rlc set statvalue 0
 
-# de-configure all drives (and clear errros and reset vv)
+# de-configure all drives (and clear errors and reset vv)
 $cpu cp -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 0] \
         -wibr rpa.ds  [regbld ibd_rhrp::DS erp vv] \
         -wibr rpa.cs1 [ibd_rhrp::rcs1_wunit 1] \
@@ -131,7 +130,7 @@ poll:   inc     pcnt            ; count polls
 ; 
 2$:     bit     #rp.erp,@#rp.ds ; ds.erp = 1 ? any controller errors ?
         beq     3$
-        mov     #<rp.fcl+rp.go>,@#rp.cs1 ; than do drive clear 
+        mov     #<rp.fcl+rp.go>,@#rp.cs1 ; then do drive clear 
 ; 
 3$:     bit     #rp.tre,@#rp.cs1 ; cs1.tre = 1 ? any transfer errors ?
         beq     4$
@@ -184,7 +183,7 @@ proc tmpproc_dotest {cpu symName args} {
 
   set tout 10.;                   # FIXME_code: parameter ??
 
-# setup defs hash, first defaults, than write over concrete run values  
+# setup defs hash, first defaults, then write over concrete run values  
   args2opts opts  {i.cs2    0 \
                    i.da     0 \
                    i.dc     0 \
@@ -292,7 +291,7 @@ proc tmpproc_dotest {cpu symName args} {
   return
 }
 
-# discard pending attn to be on save side
+# discard pending attn to be on the safe side
 rlc wtlam 0.
 rlc exec -attn
 

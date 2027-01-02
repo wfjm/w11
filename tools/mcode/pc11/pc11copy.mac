@@ -1,4 +1,3 @@
-; $Id: pc11copy.mac 1367 2023-02-06 14:11:34Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -52,7 +51,7 @@ stack:
 ; start/stop area ---------------------------------
 ;
 start:  br      start1
-stop1:  halt                            ; sucessfull stop
+stop1:  halt                            ; successful stop
 stop:   reset                           ; and allow re-start
 ;
 ; main program ------------------------------------
@@ -111,7 +110,7 @@ vh.ptr: tst     @#pr.csr                ; at eof ?
 200$:   bic     #pr.ie,@#pr.csr         ; stop reader
         rti
 
-; eof detected. ensure program halts after the final puncher interupt is taken
+; eof detected. ensure program halts after the final puncher interrupt is taken
 ; do a wait loop while puncher active, puncher will end program (Simh compat)
 300$:   cmp     (sp)+,(sp)+             ; drop vector
         spl     0                       ; allow interrupts
@@ -160,7 +159,7 @@ perr:   halt                            ; puncher error halt
 ; kw11-l interrupt handler ------------------------
 ;   checks that
 ;     1. kl.mon is set  (to detect spurious interrupts)
-;     2. that kp is tricking
+;     2. that kp is ticking
 ;
 vh.kwl: tstb    @#kl.csr                ; done, moni set ?
         bpl     klerr
@@ -190,7 +189,7 @@ kpold:  halt
 ; kw11-p interrupt handler ------------------------
 ;   checks that
 ;     1. kp.mon is set  (to detect spurious interrupts)
-;     2. that kl is tricking (if kl stops, kpcnt saturates)
+;     2. that kl is ticking (if kl stops, kpcnt saturates)
 ;
 vh.kwp: tstb    @#kp.csr                ; done, moni set ?
         bpl     kperr

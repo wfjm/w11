@@ -1,4 +1,3 @@
-; $Id: setup_w11a_max.scmd 1381 2023-03-12 12:16:45Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2008-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -52,7 +51,7 @@ set cons telnet=5670
 ; terminal interface options
 ;   the default tti time=0 setting gives 50 chars/sec, slow
 ;   setting time=50000 (means 1 char every 50000 instructions) is much
-;   faster and seems still save for old DEC OS like XXDP, RT-11, RXS11-M
+;   faster and seems still safe for old DEC OS like XXDP, RT-11, RSX11-M
 ;
 set cons log=simh_dl0.log
 dep tti time 50000

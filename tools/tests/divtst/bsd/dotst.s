@@ -1,17 +1,16 @@
-/ $Id: dotst.s 1276 2022-08-12 10:25:13Z mueller $
 / SPDX-License-Identifier: GPL-3.0-or-later
 / Copyright 2014-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 /
 / called from C as 
 /    dotst(idat, odat)
 / with
-/    idat[0]   divident high (even r)
-/    idat[1]   divident low  (odd  r)
+/    idat[0]   dividend high (even r)
+/    idat[1]   dividend low  (odd  r)
 /    idat[2]   divisor
 / and returns in odat
 /    odat[0]   psw
 /    odat[1]   quotient (even r)
-/    odat[2]   reminder (odd  r)
+/    odat[2]   remainder (odd  r)
 /
 / Revision History:
 / Date         Rev Version  Comment

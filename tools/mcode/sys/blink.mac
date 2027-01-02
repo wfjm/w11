@@ -1,4 +1,3 @@
-; $Id: blink.mac 1367 2023-02-06 14:11:34Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2019-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -90,7 +89,7 @@ nultsk: mov     curspd,r5               ; load speed
         mov     r0,r1
         clr     r0
         div     #nstyle,r0              ; calculate: rand % nstyle
-        mov     r1,cursty               ; reminder is new style index
+        mov     r1,cursty               ; remainder is new style index
         asl     r1                      ; index to offset
         call    @initbl(r1)             ; call initializer
         br      nultsk

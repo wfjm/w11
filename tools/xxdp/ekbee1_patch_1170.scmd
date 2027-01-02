@@ -1,4 +1,3 @@
-; $Id: ekbee1_patch_1170.scmd 1382 2023-03-18 21:02:11Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2022-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -8,7 +7,7 @@
 ;
 ; AP: skip test 046: 18-bit mapping adder ------------------------------------
 ;   uses maintenance bit, unsupported in SimH
-;   Note: all par/pdr setup's done, only tests skiped
+;   Note: all par/pdr setup's done, only tests skipped
 ;         the next tests seem to depend on the par/pdr settings
 ;
 dep 047720 000412
@@ -29,7 +28,7 @@ dep 051042 000412
 ;   window. It expects CPUERR 020 because UBMAP is disabled in MMR3.
 ;   SimH doesn't simulate the UNIBUS window and is configured to have a
 ;   memory hole instead. So access aborts with NXM instead of timeout.
-;   Patch the testing instruction to it expects NXM in CPUERR
+;   Patch the testing instruction so it expects NXM in CPUERR
 ;
 dep 052212 000040
 ;
@@ -38,7 +37,7 @@ dep 052212 000040
 ; AP: patch test 57: ACF = 5 -------------------------------------------------
 ;   Tests 055, 056, and 057 verify trap response and check mmr0(6:1) which
 ;   isn't frozen for traps. The instruction is 'mov mmr0,pmmr0' with the
-;   src page 7 (IO page) and dst page 1 (where variables are). The test from
+;   src page 7 (IO page) and dst page 1 (where variables are). The test
 ;   expects for mmr0 011003, the destination page. With SimH one gets 011011,
 ;   the last explicit update of MMR0. SimH only updates MMR0 when relevant
 ;   and not on every access as a real 11/70 or w11 does.
@@ -64,7 +63,7 @@ dep 055404 000137
 dep 055406 055554
 ;
 ; AP: skip test 067: verify MMR0(7) ------------------------------------------
-;   Tests verifies MMR0(7) instruction complete. Not implemented in SimH.
+;   Test verifies MMR0(7) instruction complete. Not implemented in SimH.
 ;   The test loops-up.
 ;
 dep 056536 000137
@@ -72,7 +71,7 @@ dep 056540 057120
 ;
 ; AP: patch test 122: KT BEND ------------------------------------------------
 ;   Tests MMU vs NXM,ODD,RED behavior
-;   The 1st part tests NXM vs MMU. On a KB11-C handles NXM earlier then MMU (!) 
+;   The 1st part tests NXM vs MMU. A KB11-C handles NXM earlier than MMU (!) 
 ;   On a KB11-E MMU takes precedence (as one expects and SimH, e11, and w11 do).
 ;   It is tempting to patch the code such that KB11-E behavior is tested. But
 ;   that code path is buggy, doesn't clear MMR0, and causes a followup error in
@@ -81,7 +80,7 @@ dep 056540 057120
 ;
 dep 076300 000240
 ;
-;   The 2nd part tests RED vs MMU. On a 11/70 the MMR0 abort bits are not set
+;   The 2nd part tests RED vs MMU. On an 11/70 the MMR0 abort bits are not set
 ;   in case of a stack in a non-resident page with an address below STKLIM.
 ;   Simh and w11 do set the MMR0 abort bit, and take a fatal stack error.
 ;   Patch test to change instruction under test 'clr (sp) -> clr -(sp)' so that
@@ -94,7 +93,7 @@ dep 076366 005046
 ;   Fails for same reasons as ekbbf0 test 042.
 ;   ekbee1 error print out is buggy, only prints the header and not the table,
 ;   therefore only header seen.
-;   Patch test 123 like for for ekbbf0, use 'mov (sp)+,-(sp)'.
+;   Patch test 123 like for ekbbf0, use 'mov (sp)+,-(sp)'.
 ;
 dep 076666 012646
 ;

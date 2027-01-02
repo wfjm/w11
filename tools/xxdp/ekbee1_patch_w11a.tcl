@@ -1,4 +1,3 @@
-# $Id: ekbee1_patch_w11a.tcl 1381 2023-03-12 12:16:45Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2022-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -8,7 +7,7 @@
 #
 # AP: skip test 046: 18-bit mapping adder ------------------------------------
 #   uses maintenance bit, unsupported in SimH
-#   Note: all par/pdr setup's done, only tests skiped
+#   Note: all par/pdr setup's done, only tests skipped
 #         the next tests seem to depend on the par/pdr settings
 #
 dep 047720 000412
@@ -29,7 +28,7 @@ dep 051042 000412
 #   window. It expects CPUERR 020 because UBMAP is disabled in MMR3.
 #   w11 doesn't simulate the UNIBUS window and has a memory hole instead.
 #   So access aborts with NXM instead of timeout.
-#   Patch the testing instruction to it expects NXM in CPUERR.
+#   Patch the testing instruction so it expects NXM in CPUERR.
 ;
 dep 052212 000040
 #
@@ -66,13 +65,13 @@ dep 055406 055554
 #   w11 implements MMR0(7) instruction complete but has a different MMR1
 #   response. The 11/70 decrements SP twice before the 1st push, MMR1 has
 #   therefore 173366 after a 1st push abort. The w11 decrements SP before
-#   each push, MMR1 has therefore 000366 1st push abort. Test is patched.
+#   each push, MMR1 has therefore 000366 after a 1st push abort. Test is patched.
 #
 dep 057010 000366
 #
 # AP: patch test 122: KT BEND ------------------------------------------------
 #   Tests MMU vs NXM,ODD,RED behavior
-#   The 1st part tests NXM vs MMU. On a KB11-C handles NXM earlier then MMU (!) 
+#   The 1st part tests NXM vs MMU. A KB11-C handles NXM earlier than MMU (!) 
 #   On a KB11-E MMU takes precedence (as one expects and SimH, e11, and w11 do).
 #   It is tempting to patch the code such that KB11-E behavior is tested. But
 #   that code path is buggy, doesn't clear MMR0, and causes a followup error in
@@ -81,7 +80,7 @@ dep 057010 000366
 #
 dep 076300 000240
 #
-#   The 2nd part tests RED vs MMU. On a 11/70 the MMR0 abort bits are not set
+#   The 2nd part tests RED vs MMU. On an 11/70 the MMR0 abort bits are not set
 #   in case of a stack in a non-resident page with an address below STKLIM.
 #   w11 does set the MMR0 abort bit, and take a fatal stack error.
 #   Patch test to ignore that (beq 10$ -> br 10$) MMR0 abort bit is set.

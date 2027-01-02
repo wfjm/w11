@@ -1,4 +1,3 @@
-; $Id: ekbbf0_patch_1170.scmd 1336 2022-12-23 19:31:01Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -42,7 +41,7 @@ dep 017376 000137
 dep 017400 017766
 ;
 ; AP: skip test 040: red zone trap -------------------------------------------
-;   It check red zone aborts. It uses 'mov r0,(sp)' and 'clr (sp)' to
+;   It checks red zone aborts. It uses 'mov r0,(sp)' and 'clr (sp)' to
 ;   trigger aborts. SimH implements only the J11 behavior, essentially -(sp).
 ;   Same theme as for test 036, therefore test skipped.
 ;   Note: the statements of test 040 disable tbit in case it's on, like in odd
@@ -55,7 +54,7 @@ dep 020452 021136
 ; AP: skip test 042: SL comparator test 1 ------------------------------------
 ;   Systematically checks STKLIM vs SP and generated traps and aborts.
 ;   This test is only executed when switch 03 is set (badly documented!)
-;   If enabled, the test fails for all combinations because the instuction
+;   If enabled, the test fails for all combinations because the instruction
 ;   under test is 'mov (sp),(sp)'. SimH implements only the J11 behavior for
 ;   stack limit tests, see test 036. The test can be executed when the
 ;   instruction is replaced by 'mov (sp)+,-(sp)'.
@@ -64,7 +63,7 @@ dep 021534  012646
 ;
 ; AP: skip test 063: WAIT ----------------------------------------------------
 ;   It checks that no tbit trap is done after a WAIT.
-;   Only LSI11, 11/45 and 11/70 behave like this, all other modes trap.
+;   Only LSI11, 11/45 and 11/70 behave like this, all other models trap.
 ;   SimH implements the general behavior for all models.
 ;   Test therefore skipped.
 ;

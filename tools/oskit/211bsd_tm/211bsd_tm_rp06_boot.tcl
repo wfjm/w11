@@ -1,5 +1,3 @@
-# $Id: 211bsd_tm_rp06_boot.tcl 1139 2019-04-27 14:00:38Z mueller $
-#
 # Setup file for creating a 211bsd RP06 system from a TM11 dist kit
 #
 # Usage:
@@ -7,7 +5,7 @@
 # console_starter -d DL0 &
 # console_starter -d DL1 &
 # create_disk --typ=rp06 --bad 211bsd_rp06.dsk
-# ti_w11 -xxx @211bsd_tm_boot.tcl        ( -xxx depends on sim or fpga connect)
+# ti_w11 -xxx @211bsd_tm_rp06_boot.tcl        ( -xxx depends on sim or fpga connect)
 #
 
 # setup w11 cpu

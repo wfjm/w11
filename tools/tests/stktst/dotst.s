@@ -1,4 +1,3 @@
-/ $Id: dotst.s 1269 2022-08-05 06:00:38Z mueller $
 / SPDX-License-Identifier: GPL-3.0-or-later
 / Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 /
@@ -68,7 +67,7 @@ testh:  cmpb    $'h,r1
 testx:
 
 / apply sp aligns and offset. In python pseudo code do
-/   # segmemt align
+/   # segment align
 /   if idat[3] > 0:
 /     sp &= ~017777
 /     sp -= 8192 * (idat[3]-1)
@@ -81,7 +80,7 @@ testx:
 /
         mov     sp,r4
 / handle -p
-        tst     6(r2)                       / idat[3] -s count > 0 ?
+        tst     6(r2)                       / idat[3] -p count > 0 ?
         ble     optc
         bic     $017777,r4                  / sp &= ~017777
         mov     6(r2),r1

@@ -1,5 +1,3 @@
-; $Id: u7ed_rp_boot.scmd 1381 2023-03-12 12:16:45Z mueller $
-;
 ; Setup file for Unix 7th Edition RP04 based system
 ;
 ; Usage:
@@ -7,7 +5,7 @@
 ;
 do ../../simh/setup_w11a_max.scmd
 ;
-; u7ed crashes on SimH with a 4M or 3M memory configuratiion
+; u7ed crashes on SimH with a 4M or 3M memory configuration
 ; --> set memory to 2M
 set cpu 2M
 ;

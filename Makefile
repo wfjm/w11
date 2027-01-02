@@ -1,4 +1,3 @@
-# $Id: Makefile 1371 2023-02-10 11:14:03Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2011-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -162,7 +161,7 @@ SIM_viv += rtl/sys_gen/w11a/cmoda7/tb
 .PHONY : clean_sim_ise clean_sim_ise_tmp
 .PHONY : clean_sym_ise clean_sim_viv clean_sym_ise_tmp clean_sym_viv_tmp 
 #
-# all directories most be declared as phony targets
+# all directories must be declared as phony targets
 .PHONY : $(SYN_ise) $(SIM_ise)
 .PHONY : $(SYN_viv) $(SIM_viv)
 #

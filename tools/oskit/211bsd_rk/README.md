@@ -43,9 +43,9 @@ Download, unpack and copy the disk images (*.dsk), e.g.
   pdp11 211bsd_rk_boot.scmd
   ```
 
-- Hit `<ENTER>` in the `xterm` window to connnect to backend server.
+- Hit `<ENTER>` in the `xterm` window to connect to backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        70Boot from rk(0,0,0) at 0177404
        : {<CR>}
@@ -91,17 +91,17 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        login: 
   ```
 
-  The login prompt is sometimes mangled with system messages, if its not
+  The login prompt is sometimes mangled with system messages, if it's not
   visible just hit `<ENTER>` to get a fresh one.
   ```
        login: {root}
        erase, kill ^U, intr ^C
   ```
 
-  Now the system is in multi-user mode, daemons runnng. You can explore
+  Now the system is in multi-user mode, daemons running. You can explore
   the system, e.g. with a `pstat -T` or a `mount` command. The second
   `xterm` can be activated too, it will connect to a second emulated DL11.
-  At the end is important to shutdown properly with a `halt`:
+  At the end it is important to shutdown properly with a `halt`:
   ```
        # {pstat -T}
         10/186 files
@@ -121,7 +121,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        halting
   ```
 
-  While the system was running the server process display the
+  While the system was running the server process displays the
   ```
        cpu0> 
   ```

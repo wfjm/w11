@@ -68,7 +68,7 @@ the top-level directories are
 
 ### Note on freecores/w11
 The [freecores team](http://freecores.github.io/) created in 2014 a
-copy of almost all OpenCores cores in Github under
+copy of almost all OpenCores cores in GitHub under
 [freecores](https://github.com/freecores). This created
 [freecores/w11](https://github.com/freecores/w11)
 which is 

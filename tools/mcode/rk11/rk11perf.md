@@ -1,7 +1,7 @@
 # Performance tester for RK11
 The `rk11perf.tcl` script measures the performance of RK11 `read` and `write`
 transfer requests. It tests transfer sizes of 1, 2, 4, 8, 12, 16, 24, and
-32 disk blocks of 512 bytes.. To study backpressure due to CPU activities, four
+32 disk blocks of 512 bytes. To study backpressure due to CPU activities, four
 different CPU run modes are tested:
 ```
    0   CPU executes a WAIT instruction
@@ -9,18 +9,18 @@ different CPU run modes are tested:
    2   CPU executes `ashc @v,r2` with v=31. (the currently slowest instruction)
    3   CPU copies data with maximal cache contention
 ```
-The scripts prints a table with test results, typical results are given below.
+The script prints a table with test results, typical results are given below.
 
 For a test of the bare rlink speed see [dmaperf](../rlink/dmaperf.md).
 When comparing, note that an RK11 `read` request causes a memory write
-via a `wblk` and a RK11 `write` request causes a memory read via an `rblk`.
+via a `wblk` and an RK11 `write` request causes a memory read via an `rblk`.
 
 ### Start on w11
 See general notes on
 - [FPGA Board setup](../../../doc/w11a_board_connection.md)
 - [Rlink and Backend Server setup](../../../doc/w11a_backend_setup.md)
 
-To run the `noboot` code use
+To run the `rk11perf` code use
 ```bash
     ti_w11 <opt> -b @rk11perf_run.tcl
 ```
@@ -58,7 +58,7 @@ serial link speed of 12 MBit/s. `rk11perf.tcl` gives on a Basys3 board
 ```
 For small transfer sizes the throughput is limited by the link command latency
 while for larger transfer sizes the throughput approaches the link speed.
-Some Backpressure from CPU activities is seen for the `ashc @v,r2` case
+Some backpressure from CPU activities is seen for the `ashc @v,r2` case
 for read requests.
 
 #### Cypress FX2 based board

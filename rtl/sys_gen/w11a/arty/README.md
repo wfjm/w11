@@ -26,7 +26,7 @@ An alternative design that uses only BRAM is available as
 
 ### <a id="usage">Usage</a>
 
-The board has only 4 LEDs plus 4 RGB-LEDS and offers only a compactified
+The board has only 4 LEDs plus 4 RGB-LEDs and offers only a compactified
 console light emulation.
 The memory size of 3840 kB allows starting all [oskits](../../../../tools/oskit).
 
@@ -46,8 +46,8 @@ The sys_w11a_arty design is often FPGA tested with
 [ostest](../../../../tools/bin/ostest) against all
 [oskits](../../../../tools/oskit).
 
-- **2019-06-05**: reduce clock to 72 MHz, Vivado 2919.1 fails with 75 MHz 
-- **2019-01-27**: reduce clock to 75 MHz, Vivado 2918.3 fails with 80 MHz 
+- **2019-06-05**: reduce clock to 72 MHz, Vivado 2019.1 fails with 75 MHz 
+- **2019-01-27**: reduce clock to 75 MHz, Vivado 2018.3 fails with 80 MHz 
 - **2018-11-18**: initial version, runs with 80 MHz using Vivado 2017.4
 
 

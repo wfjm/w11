@@ -41,7 +41,7 @@ Derived from the [211bsd_rp](../211bsd_rp/CHANGELOG.md). A new kernel with
 ```
   NETHER      1             # was   0, enable ethernet
   NDE         1             # was   0, enable DEUNA
-  NSL         1             # was   1, remove slip
+  NSL         0             # was   1, remove slip
 ```
 
 In /etc/netstart the networking is enabled with

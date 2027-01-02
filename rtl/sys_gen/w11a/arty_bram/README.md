@@ -28,12 +28,12 @@ A design with full SDRAM memory support is available as
 
 ### <a id="usage">Usage</a>
 
-The board has only 4 LEDs plus 4 RGB-LEDS and offers only a compactified
+The board has only 4 LEDs plus 4 RGB-LEDs and offers only a compactified
 console light emulation.
 The memory size of 176 kB allows starting a few
 [oskits](../../../../tools/oskit).
 u5ed works fine. XXDP, RT11 and RSX-11M should work. 211bsd will not boot,
-neither most RSX-11M+ systems.
+neither will most RSX-11M+ systems.
 
 For complete instructions on how to run operating system images,
 [see w11a_os_guide](../../../../doc/w11a_os_guide.md).

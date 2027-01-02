@@ -11,7 +11,7 @@ See notes on
 - **and read [README_license.md](README_license.md) !!**
 
 ### Installation
-A disk images for XXDP V2.2 and V2.5 are available from bitsavers  
+Disk images for XXDP V2.2 and V2.5 are available from bitsavers  
 http://bitsavers.trailing-edge.com/bits/DEC/pdp11/discimages/rl02
 ```
          xxdp22.rl02.gz
@@ -32,7 +32,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 ### Usage
 
-- Start disk imge in SimH simulator (see section SimH in
+- Start disk image in SimH simulator (see section SimH in
   [w11a_os_guide](../../../doc/w11a_os_guide.md#user-content-simh))
   ```
        pdp11 xxdp22_rl_boot.scmd
@@ -50,7 +50,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 - Hit `<ENTER>` in the `xterm` window to connect to SimH or backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return.
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return).
   ```
      XXDP V2.2 boot dialog:
 

@@ -10,14 +10,14 @@ different CPU run modes are tested:
    2   CPU executes `ashc @v,r2` with v=31. (the currently slowest instruction)
    3   CPU copies data with maximal cache contention
 ```
-The scripts prints a table with test results, typical results are given below.
+The script prints a table with test results, typical results are given below.
 
 ### Start on w11
 See general notes on
 - [FPGA Board setup](../../../doc/w11a_board_connection.md)
 - [Rlink and Backend Server setup](../../../doc/w11a_backend_setup.md)
 
-To run the `noboot` code use
+To run the `dmaperf` code use
 ```bash
     ti_w11 <opt> -b @dmaperf_run.tcl
 ```

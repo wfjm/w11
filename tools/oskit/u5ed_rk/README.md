@@ -25,7 +25,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 - Start backend server and boot system (see section Rlink in
   [w11a_os_guide](../../../doc/w11a_os_guide.md#user-content-rlink))
   ```
-       boot script:  uv5_rk_boot.tcl
+       boot script:  u5ed_rk_boot.tcl
        example:      ti_w11 <opt> @u5ed_rk_boot.tcl
                      where <opt> is the proper option set for the board.
   ```
@@ -37,7 +37,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
 
 - Hit `<ENTER>` in the xterm window to connect to backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        @{unix}
        

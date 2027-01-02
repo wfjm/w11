@@ -1,6 +1,6 @@
 # DL11 echo tester
 
-The `dl11echo` code simply echos any input entered on the console DL11 device.
+The `dl11echo` code simply echoes any input entered on the console DL11 device.
 Default is direct echo, only modification is to add a `LF` after `CR`.
 Other modes can be selected by two ESC plus a character:
 ```

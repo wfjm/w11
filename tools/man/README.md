@@ -1,4 +1,4 @@
-This directory tree contains *man pages** and is organized in
+This directory tree contains **man pages** and is organized in
 
 | Directory | Content |
 | --------- | ------- |

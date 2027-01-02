@@ -6,4 +6,4 @@ and is organized in
 | [lib](lib)             | routine library |
 | [mlib](mlib)           | macro library |
 | [tests](tests)         | asm-11 test suite |
-| [tests-err](tests-err) | asm-11 test suite (error resonse part) |
+| [tests-err](tests-err) | asm-11 test suite (error response part) |

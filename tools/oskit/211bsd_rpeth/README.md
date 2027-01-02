@@ -1,4 +1,4 @@
-## Notes on oskit: 2.11BSD system on a RP06 volume with Ethernet
+## Notes on oskit: 2.11BSD system on an RP06 volume with Ethernet
 
 ### General remarks
 See notes on
@@ -11,7 +11,7 @@ See notes on
 ### System properties and intended usage
 - patch level is #447 plus [fpsim+tcsh patch](https://wfjm.github.io/blogs/211bsd/2017-06-06-kernel-panic-here-doc-tcsh.html)
 - for history see [CHANGELOG.md](CHANGELOG.md)
-- This system is build with Ethernet based networking via a DEUNA network
+- This system is built with Ethernet based networking via a DEUNA network
   interface. The `RETRONFPETH` kernel is configured with
   ```
     NETHER 1        # ethernet support
@@ -41,9 +41,9 @@ Download, unpack and copy the disk images (*.dsk), e.g.
                      where <opt> is the proper option set for the board.
   ```
 
-- Hit `<ENTER>` in the `xterm` window to connnect to backend server.
+- Hit `<ENTER>` in the `xterm` window to connect to backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        70Boot from xp(0,0,0) at 0176700
        : {<CR>}
@@ -93,17 +93,17 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        login:
   ```
 
-  The login prompt is sometimes mangled with system messages, if its not
+  The login prompt is sometimes mangled with system messages, if it's not
   visible just hit `<ENTER>` to get a fresh one.
   ```
        login: {root}
        erase, kill ^U, intr ^C
   ```
 
-  Now the system is in multi-user mode, daemons runnng. You can explore
+  Now the system is in multi-user mode, daemons running. You can explore
   the system, e.g. with a `pstat -T` or a `mount` command. The second
   `xterm` can be activated too, it will connect to a second emulated DL11.
-  At the end is important to shutdown properly with a `halt`:
+  At the end it is important to shutdown properly with a `halt`:
   ```
        # {pstat -T}
         48/186 files
@@ -123,7 +123,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        halting
   ```
 
-  While the system was running the server process display the
+  While the system was running the server process displays the
   ```
        cpu0> 
   ```

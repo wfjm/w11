@@ -29,14 +29,14 @@ The board has 16 LEDs and allows a nice console light emulation.
 The memory size of 176 kB allows starting a few
 [oskits](../../../../tools/oskit).
 u5ed works fine. XXDP, RT11 and RSX-11M should work. 211bsd will not boot,
-neither most RSX-11M+ systems.
+neither will most RSX-11M+ systems.
 
 For complete instructions on how to run operating system images,
 [see w11a_os_guide](../../../../doc/w11a_os_guide.md).
 The default setup is:
 
 ```
-  SWI = 00000000 00101000   (gives console light display on LEDS)
+  SWI = 00000000 00101000   (gives console light display on LEDs)
   ti_w11 -tuD,12M,break,xon  @<oskit-name>_boot.tcl
 ```
 

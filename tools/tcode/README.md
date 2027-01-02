@@ -29,5 +29,5 @@ A [Makefile](Makefile) is provided with the targets
   make <tcode>.tw11     run on w11  GHDL simulation (for C7)
 ```
 
-The `Makefile` starts the codes with `SYSID` settings constent with the
+The `Makefile` starts the codes with `SYSID` settings consistent with the
 execution environment.

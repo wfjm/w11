@@ -26,7 +26,7 @@ An alternative design that uses only BRAM is available as
 
 ### <a id="usage">Usage</a>
 
-The board has only 4 LEDs plus 2 RGB-LEDS and offers only a very rudimentary
+The board has only 4 LEDs plus 2 RGB-LEDs and offers only a very rudimentary
 console light emulation.
 The memory size of 3840 kB allows starting all [oskits](../../../../tools/oskit).
 

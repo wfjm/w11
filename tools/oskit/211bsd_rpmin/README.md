@@ -1,4 +1,4 @@
-## Notes on oskit: 2.11BSD system on a RP06 volume - minimal memory system
+## Notes on oskit: 2.11BSD system on an RP06 volume - minimal memory system
 
 ### General remarks
 See notes on
@@ -15,7 +15,7 @@ See notes on
 - This system is created for usage on systems with limited memory. The
   `RETRONFPMIN` kernel is configured with
 ```
-    NBUF 40         # only 60 blocks disk cache (usual is 160)
+    NBUF 40         # only 40 blocks disk cache (usual is 160)
     MAXUSERS 10     # this reduces number of file, process, ... slots
     INET NO         # no networking available
 ```
@@ -48,10 +48,10 @@ Download, unpack and copy the disk images (*.dsk), e.g.
   pdp11 211bsd_rpmin_boot.scmd
   ```
 
-- Hit `<ENTER>` in the `xterm` window to connnect to backend server.
+- Hit `<ENTER>` in the `xterm` window to connect to backend server.
   System with as low as 512 kB memory can be used, like in example below.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        70Boot from xp(0,0,0) at 0176700
        : {<CR>}
@@ -97,17 +97,17 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        login:
   ```
 
-  The login prompt is sometimes mangled with system messages, if its not
+  The login prompt is sometimes mangled with system messages, if it's not
   visible just hit `<ENTER>` to get a fresh one.
   ```
        login: {root}
        erase, kill ^U, intr ^C
   ```
 
-  Now the system is in multi-user mode, daemons runnng. You can explore
+  Now the system is in multi-user mode, daemons running. You can explore
   the system, e.g. with a `pstat -T` or a `mount` command. The second
   `xterm` can be activated too, it will connect to a second emulated DL11.
-  At the end is important to shutdown properly with a `halt`:
+  At the end it is important to shutdown properly with a `halt`:
   ```
        # {pstat -T}
         16/122 files
@@ -127,7 +127,7 @@ Download, unpack and copy the disk images (*.dsk), e.g.
        halting
   ```
 
-  While the system was running the server process display the
+  While the system was running the server process displays the
   ```
        cpu0> 
   ```

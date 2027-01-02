@@ -21,7 +21,7 @@ Download, unpack and copy the tape images (*.tap), e.g.
 
 ### Usage
 
-- This is a tape distribution kit and tailoed to be installed on massbus
+- This is a tape distribution kit and tailored to be installed on massbus
   disks of RP or RM type. The 211bsd system doesn't contain a ready to 
   use boot block for RP07 disks, while RM03 and RP05 disks are too small 
   for a full 211bsd system. Therefore RP06 and RM05 disks are the supported
@@ -42,18 +42,18 @@ Download, unpack and copy the tape images (*.tap), e.g.
                      where <opt> is the proper option set for the board.
   ```
 
-- Hit `<ENTER>` in the `xterm` window to connnect to backend server.
+- Hit `<ENTER>` in the `xterm` window to connect to backend server.
   The boot dialog in the console `xterm` window will look like
-  (required input is in `{..}`, with `{<CR>}` denoting a carriage return:
+  (required input is in `{..}`, with `{<CR>}` denoting a carriage return):
   ```
        70Boot from tm(0,0,0) at 0172522
        : 
   ```
 
-  This prompt of the `mtboot` monitor, from which the different steps of
+  This is the prompt of the `mtboot` monitor, from which the different steps of
   the installation procedure can be started.
 
-### Install 211bsd from tape on a RP06 disk
+### Install 211bsd from tape on an RP06 disk
 The tape distribution contains 8 files
 ```
      file  #records  length  Contents
@@ -72,7 +72,7 @@ The installation will
 - partition the disk with disklabel
 - create the root file system with mkfs
 - re-store the root file system with restor
-- than boot 211bsd from disk into single user mode
+- then boot 211bsd from disk into single user mode
 - write the boot block
 - create the `/usr` file system
 - load the `/usr` file with tar from tape (three steps)
@@ -199,7 +199,7 @@ End of tape
 #### Install 211bsd, disk phase
 
 The last command boots 211bsd from the just created disk, which has now
-a root file system, but not yet a hardward boot block. In the following
+a root file system, but not yet a hardware boot block. In the following
 - `#` is now the shell prompt
 - `!!` indicates comments
 - indented lines show output
@@ -264,7 +264,7 @@ a root file system, but not yet a hardward boot block. In the following
   /dev/xp0c      154094    87043    67051    56%    /usr
 ```
 
-#### test boot created sysyem
+#### test boot created system
 
 ```
 # halt
@@ -278,7 +278,7 @@ on ti_w11 prompt
 
 from now on like in [README for 211bsd_rpset](../211bsd_rp/README.md).
 
-### Install 211bsd from tape on a RM05 disk
+### Install 211bsd from tape on an RM05 disk
 
 The procedure is very similar to an RP06 install, the only differences are
 - disk partitioning (creating disklabel)

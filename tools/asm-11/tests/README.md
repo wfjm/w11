@@ -2,7 +2,7 @@ This directory holds asm-11 test bench files.
 
 The test bench files are self-checking and annotated with the expected
 compilation result for checking with [asm-11_expect](../../bin/asm-11_expect).
-All test cases expected to compile without errors.
+All test cases are expected to compile without errors.
 The error response is tested in a separate test bench fileset located
 in the [tests-err](../tests-err) directory.
 

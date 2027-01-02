@@ -2,7 +2,7 @@
 
 ### SimH: `JSR SP` pushes modified `SP` value
 
-In the logic of the `JSR` instruction is the given register the
+In the logic of the `JSR` instruction the given register is the
 _linkage register_, meant to be used for parameter passing.
 `JSR` pushes the _linkage register_ to the stack, and the matching `RTS`
 will restore it. That works fine for `R0` to `R5` and for `PC`.
@@ -17,9 +17,9 @@ to stack. The specification simply says
 and the question is whether the side effect of the left side happens before
 the right side is evaluated.
 
-The 11/70 implementation saves the value of the linkage register value in
+The 11/70 implementation saves the value of the linkage register in
 an internal register in `JSR.00` before the `SP` is decremented in `JSR.20`
-and write the saved valued to stack in `JSR.30`. See flow 11:
+and writes the saved value to stack in `JSR.30`. See flow 11:
 ```
   JSR.00:   PCA := DR               ; save dst addr in PCA
             SR  := GS[SF] if -SF7   ; get modified source field reg to SR
@@ -29,7 +29,7 @@ and write the saved valued to stack in `JSR.30`. See flow 11:
   JSR.20    DR,GR[6] := DR-2        ; step SP back for push
   JSR.30    write BR to DR          ; write old source field to stack
   JSR.40    GR[SF] := PCB           ; old PC goes to src field reg
-            PCB := PCA              ; dst addr goes tp PC
+            PCB := PCA              ; dst addr goes to PC
 ```
 
 Therefore, the 11/70 writes the original `SP` value.

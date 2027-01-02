@@ -11,7 +11,7 @@ As consequence, `RTI` _can_ be used on an 11/70 to exit from an interrupt driver
 and exactly one trace trap will happen when an interrupt is honored after
 a traced instruction. On all other models, `RTT` _can_ be used to exit from
 an interrupt driver to prevent a double trace trap, one before the interrupt
-and one after the hander exit.
+and one after the handler exit.
 
 SimH uses the J11 service order with interrupts having the lowest priority for
 all PDP-11 models.

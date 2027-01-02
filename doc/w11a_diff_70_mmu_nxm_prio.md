@@ -21,7 +21,7 @@ So a case like the one described above is terminated with a vector 250 flow.
 The `ekbee1` diagnostic tests this behavior in test 122. In fact, the code
 distinguishes between the KB11-B/C processor and the KB11-E processor
 that never made it to market.
-In the case of KB11-C, NXM takes precedence over MMU, and and in the case of
+In the case of KB11-C, NXM takes precedence over MMU, and in the case of
 KB11-E, MMU takes precedence over NXM.
 
 In case of an MMU plus NXM double error, the w11 therefore behaves like

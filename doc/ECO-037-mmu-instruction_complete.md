@@ -32,7 +32,7 @@ instructions have no special treatment as in the 11/70. With this,
 the implementation of the `instruction complete` feature is quite simple.
 
 The `MMR0(7)` bit is loaded in each cycle from the `cpu_status` state flag
-`in_vecfow` if the `MMR0` abort status bits are not locked. This ensures that
+`in_vecflow` if the `MMR0` abort status bits are not locked. This ensures that
 the bit is '1' after a vector push abort and '0' in all other cases.
 
 The `MMR2` register is loaded from the virtual address

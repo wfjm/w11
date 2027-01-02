@@ -26,13 +26,13 @@
   ```
 
   `ekbee1` only checks whether this bit is set when expected, but does
-  _not_ verify that is stays '0' when it should.
+  _not_ verify that it stays '0' when it should.
 
 ### Analysis
 - part 1: ACF=1 traps on any access
   Caused by a simple mistake in the `ACF` handling in pdp11_mmu.vhd
   ```vhdl
-      case PARPDR.acf is                -- evaluate accecc control field
+      case PARPDR.acf is                -- evaluate access control field
       when "001" =>                     -- read-only; trap on read
         if CNTL.wacc='1' or CNTL.macc='1' then
           abo_rdonly := '1';
@@ -40,7 +40,7 @@
         dotrap := '1';                  -- <== BUG, should be 'not write'
   ```
 - part 2: PDR A bit is set for every access
-  Caused simplistic AIB handling in pdp11_mmu.vhd
+  Caused by simplistic AIB handling in pdp11_mmu.vhd
   ```vhdl
         if doabort = '0' then
           AIB_SETA <= '1';              -- <== BUG, should be 'dotrap'
@@ -49,8 +49,8 @@
   ```
 
 ### Fixes
-- part 1: `AIB_SETA <= dotrap;`
-- part 2: `dotrap := not iswrite;`
+- part 1: `dotrap := not iswrite;`
+- part 2: `AIB_SETA <= dotrap;`
 
 ### Hindsight
 Took 13 years to fix. The MMU traps and `PDR` A and W bits are 11/45 and 11/70

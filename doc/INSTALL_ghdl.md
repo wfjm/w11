@@ -5,11 +5,11 @@ The w11 project uses the open source VHDL simulator **GHDL**.
 It used to be part of most distributions. Unfortunately the Debian maintainer 
 for GHDL refused at some point to integrate GHDL into Debian 4 "Etch".
 GHDL was part of Debian 5 "Lenny", and again of Debian 6 "Squeeze", and was 
-missing again in Debian 7 "Wheezy", Debian 8 "Jessy", and Debian 9 "Stretch".
+missing again in Debian 7 "Wheezy", Debian 8 "Jessie", and Debian 9 "Stretch".
 It was finally re-integrated in Debian 10 "Buster" (with V0.35) and
 Debian 11 "Bullseye" (with V1.0.0).
 
-The glitch at Debian unfortunately lead to the removal of GHDL from Ubuntu, 
+The glitch at Debian unfortunately led to the removal of GHDL from Ubuntu, 
 which is based on Debian. Ubuntu 10.04 "Lucid" up to 11.10 "Oneiric" included 
 GHDL,  while 12.04 LTS "Precise", 14.04 LTS "Trusty", 16.04 LTS "Xenial",
 and 18.04 "Bionic" didn't. It was finally re-integrated in Ubuntu in

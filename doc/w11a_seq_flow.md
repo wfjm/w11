@@ -13,7 +13,7 @@ The states are
 | green        | states for main opcode handling |
 | red          | states for error handling |
 
-The grey `fork_...` hexagons represent three transition groups which are 
+The gray `fork_...` hexagons represent three transition groups which are 
 common to the control flow of several states. There is no corresponding 
 state, these symbols just help to reduce the number of transition lines 
 on the flow chart.

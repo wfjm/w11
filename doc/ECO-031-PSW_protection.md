@@ -10,7 +10,7 @@ No Symptoms. Was discovered in a code review.
 ### Background
 The privilege escalation protection for RTT/RTI ensures that a lower
 privileged code can't increase the mode. In non-kernel mode, this is done
-by or'ing' the new pm,cm,rset values to the existing value. With
+by or'ing the new pm,cm,rset values to the existing value. With
 ```
   kernel 00
   super  01
@@ -20,7 +20,7 @@ this fulfills the objective.
 
 ### Analysis
 A code review showed a discrepancy between SimH and w11a handling
-In SimH this is done in in pdp11_cpu.c in put_PSW()
+In SimH this is done in pdp11_cpu.c in put_PSW()
 ```
   if (prot) {                                       /* protected? */
       cm = cm | ((val >> PSW_V_CM) & 03);           /* or to cm,pm,rs */
@@ -41,7 +41,7 @@ In w11a in pdp11_psr.vhd the handling was
                      R_PSW.cmode or DIN(psw_ibf_cmode);
       R_PSW.rset  <= R_PSW.rset or DIN(psw_ibf_rset);
 ```
-Unclear why for `pmode` the `cmode` bits where or'ed in too.
+Unclear why for `pmode` the `cmode` bits were or'ed in too.
 Further analysis
 - a scan through documentation did not find a hint
 - EK-KB11C-TM-001_1170procMan.pdf page 132 states
@@ -51,7 +51,7 @@ Further analysis
   - pm has the logic to set it from cm in vector pushes
   - but in the RTT/RTI update case, pm is handled like cm and reset
 
-And EK-KB11C-TM-001_1170procMan.pdf page 223 has the clear statememt
+And EK-KB11C-TM-001_1170procMan.pdf page 223 has the clear statement
 
 > After executing the User program's request, the Kernel program returns
 > control to the User program by an RTI. Before doing this, the Kernel

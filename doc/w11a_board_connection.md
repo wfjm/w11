@@ -1,6 +1,6 @@
 # FPGA Board connection setup
 
-The recommended connection setups for configuration and operation the supported
+The recommended connection setups for configuration and operation of the supported
 boards are
 
 - [Arty A7](https://wfjm.github.io/home/w11/inst/boards.html#digi_arty) or
@@ -10,7 +10,7 @@ boards are
 
 - [Basys3](https://wfjm.github.io/home/w11/inst/boards.html#digi_basys3)
   - connect USB cable to micro-USB connector labeled 'PROG'
-  - to configure via ivado hardware server `make <sys>.vconfig`
+  - to configure via Vivado hardware server `make <sys>.vconfig`
 
 - [Cmod A7](https://wfjm.github.io/home/w11/inst/boards.html#digi_cmoda7)
   - connect USB cable to micro-USB connector
@@ -24,7 +24,7 @@ boards are
   - to configure via Vivado hardware server `make <sys>.vconfig`
 
 - [Nexys3](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexys3)
-  - use Cypress FX for configure and and rlink communication
+  - use Cypress FX for configure and rlink communication
   - connect USB cable to micro-USB connector labeled 'USB PROG'
   - to configure via FX2 and jtag tool `make <sys>.jconfig`
 

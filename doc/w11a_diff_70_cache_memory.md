@@ -17,6 +17,6 @@ limited subset of the functionality:
 - the following registers return zero on reads and ignore writes
   - 177740 low error address register
   - 177742 high error address register
-  - 177744 memory system errior register
+  - 177744 memory system error register
   - 177750 memory system maintenance register
   - 177762 memory system upper size register

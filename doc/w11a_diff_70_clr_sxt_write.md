@@ -13,7 +13,7 @@ The J11 does only a `DATO` in all three cases. See point 36 in the
 PDP-11 differences table.
 
 The w11a uses the `dstw` flow for all three instructions, and in this
-case behaves like a J11 and rather than an 11/70.
+case behaves like a J11 rather than an 11/70.
 
 This subtle difference might cause observable effects when reading a
 device register changes the state of a device.

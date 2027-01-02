@@ -13,7 +13,7 @@ of the write prevails, simply because an explicit `PSW` write is done
 _after_ the instruction level condition code update and overwrites it.
 
 However, an address error abort on the last write would leave the CPU in a
-state with modified condition codes, which violates of the second requirement.
+state with modified condition codes, which violates the second requirement.
 
 A detailed analysis shows that this bug has in practice no consequences
 - `SXT` depends on the `N` bit, but this bit is not changed by this
@@ -24,7 +24,7 @@ A detailed analysis shows that this bug has in practice no consequences
 
 Confirmed deficiency, might be fixed in a future release.
 
-The w11 implements instruction aborts correctly, the condition codes are not
+The w11 implements instruction aborts correctly, the condition codes are
 unchanged when an instruction is aborted. The corresponding tests are skipped
 when executed on SimH
 (see [cpu_details.mac](../tools/tcode/cpu_details.mac) tests B3.1-3).

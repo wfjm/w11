@@ -107,7 +107,7 @@ Key steps are
       cd $RETROBASE/tools/oskit/<oskit-name>
       ti_w11 <options> @<oskit-name>_boot.tcl
 
-  Hit `<ENTER>` in the `DL0vt100` console window to connect, than follow
+  Hit `<ENTER>` in the `DL0vt100` console window to connect, then follow
   the expected startup sequence on the console `DL0vt100` is described in the
   README in the oskit directory.
 
@@ -147,7 +147,7 @@ The recipe was tested
         # set board switches to SWI = 00000000 00101000
         ti_w11 -tuD,12M,break,cts  @211bsd_rp_boot.tcl
 
-  - in window `DL0 vt100` hit `<ENTER>` to connect to backend, than see output
+  - in window `DL0 vt100` hit `<ENTER>` to connect to backend, then see output
     and do required inputs as written in the
     [README](../tools/oskit/211bsd_rp/README.md):
   
@@ -166,4 +166,4 @@ The recipe was tested
   - when done with exploring 2.11BSD do proper system shutdown
     - in 211bsd session type `shutdown -h now`
     - in `ti_w11` session wait for `CPU attention` and `H:cpu0` prompt,
-      than exit with `^D`.
+      then exit with `^D`.

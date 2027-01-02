@@ -1,8 +1,8 @@
 # Installation of urjtag
 
-`urjtag` is a available as Debian/Ubuntu package since long time.
+`urjtag` is available as Debian/Ubuntu package for a long time,
 but with quite varying quality:
-  - Debian Squeeze and Ubuntu 11.10 (oneiric) or were **broken** due to a
+  - Debian Squeeze and Ubuntu 11.10 (oneiric) were **broken** due to a
     string size limitation problem
   - Ubuntu 12.04 **works**
   - Ubuntu 14.04 **works**
@@ -23,8 +23,8 @@ with a version number of `#2007` or higher and
 
 works fine with a connected `nexys3` board all is fine.
 
-Otherwise install from sources. I prefer in install in `$HOME/usr_local`
-to keep distribution packages and self-compiled things separate. Do do
+Otherwise install from sources. I prefer to install in `$HOME/usr_local`
+to keep distribution packages and self-compiled things separate. To do so
 
     cd <your source directory>
     time git clone https://git.code.sf.net/p/urjtag/git urjtag

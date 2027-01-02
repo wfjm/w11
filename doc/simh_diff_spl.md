@@ -2,7 +2,7 @@
 
 ### SimH: `SPL` doesn't have 11/70 behavior
 
-On an 11/70, the `SPL` instruction in the 11/70 always fetches the next
+On an 11/70, the `SPL` instruction always fetches the next
 instruction regardless of current mode, pending device, or even console
 interrupts. This behavior is used in some xxdp diagnostic codes to prepare
 a situation suitable for interrupt response testing.

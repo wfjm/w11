@@ -9,7 +9,7 @@ has no effect on the logic of the code running on the system.
 The w11 project uses the `SYSID` to encode the execution environment.
 This allows distinguishing between operation on a real w11 and operation
 in a software emulation under SimH or E11.
-It can be used on test and verification codes to reconcile implementation
+It can be used in test and verification codes to reconcile implementation
 differences.
 
  Usage of the w11 `SYSID` register

@@ -23,8 +23,8 @@
 - Release [w11a_V0.73](#user-content-w11a_v0.73)
 - Release [w11a_V0.72](#user-content-w11a_v0.72)
 - Release [w11a_V0.71](#user-content-w11a_v0.71)
-- [CHANGELOG for w11a_V.60 to w11a_V0.70](CHANGELOG-w11a_V0.60-w11a_V0.70.md)
-- [CHANGELOG for w11a_V.50 to w11a_V0.60](CHANGELOG-w11a_V0.50-w11a_V0.60.md)
+- [CHANGELOG for w11a_V0.60 to w11a_V0.70](CHANGELOG-w11a_V0.60-w11a_V0.70.md)
+- [CHANGELOG for w11a_V0.50 to w11a_V0.60](CHANGELOG-w11a_V0.50-w11a_V0.60.md)
 
 <!-- --------------------------------------------------------------------- -->
 ---
@@ -37,15 +37,15 @@
   feature was simply forgotten. This is now properly implemented and 
   results in a bit faster cache line load times. The overall performance
   of a w11a design is measurably, but marginally better.
-- many unit tests still used a ISE environment. All board independent
+- many unit tests still used an ISE environment. All board independent
   tests were converted now to a Vivado environment, only tests which
-  really depend an FPGA not supported by Vivado stay with ISE.
+  really depend on an FPGA not supported by Vivado stay with ISE.
 - a total of 82 unit or system tests are currently available. Many of them
   can be executed by different simulation engines, GHDL or the ISE/Vivado 
-  build-in simulators, and for different stages of the implementation flow, 
+  built-in simulators, and for different stages of the implementation flow, 
   from initial behavioral simulation over post-synthesis functional to final 
   post-routing timing simulation. This results in a large number of possible
-  tests. All test benches are all self-checking, but the execution of them
+  tests. All test benches are self-checking, but the execution of them
   was so far not sufficiently automatized.
   This was addressed with `tbrun`, a test bench driver, which obtains a
   list of all available test benches from configuration files, selects
@@ -64,7 +64,7 @@
   bi-directional bus delay.
 - so far test benches ended by stopping the clock, all processes were 
   written such that they enter a permanent wait, which causes the simulation
-  to stop. Worked for fine behavioral simulations, but fails when Xilinx 
+  to stop. Worked fine for behavioral simulations, but fails when Xilinx 
   MMCMs are involved in post-synthesis simulations. The UNISIM models 
   apparently have timed waits. The test benches were modified to stop via a
   report with severity failure, the test environment detects this specific
@@ -81,7 +81,7 @@
 
 ### Summary
 - upgraded CRAM controller, now with 'page mode' support
-- new test bench driver tbrun, give automatized test bench execution
+- new test bench driver tbrun, gives automatized test bench execution
 
 ### New features
 
@@ -189,7 +189,7 @@
   the code base used under ISE, leading to sub-optimal results under Vivado.
   - the FSM inference under Vivado is quirky and has several issues. The
     most essential one prevented re-coding with 'one_hot' encoding, which
-    lead to high logic depth and low clock rates. Proper work-arounds were
+    led to high logic depth and low clock rates. Proper work-arounds were
     applied to almost all FSMs, now Vivado infers all (but one) properly
     and re-codes them as 'one_hot'. That is especially important for the
     pdp11_sequencer, which has 113 states. The sys_w11a_n4 system can now
@@ -208,9 +208,9 @@
     Artix-7 as default target. The makefiles for ISE with a Spartan-6 target
     are available as `Makefile.ise` and via the `makeise` command.
   - a message filter (`xviv_msg_filter`) has been developed which lists only
-    the unexpected message of a synthesis or implementation run. Filter
+    the unexpected messages of a synthesis or implementation run. Filter
     rule sets (`.vmfset` files) are available for all designs.
-  - full support for the Vivado simuator `xsim` has been added, there are
+  - full support for the Vivado simulator `xsim` has been added, there are
     make targets to build a behavioral simulation as well as post-synthesis,
     post-optimize, and post-routing functional and timing models. All these
     models are now created in separate sub-directories and can now co-exist.
@@ -227,10 +227,10 @@
     via rlink on all Arty, Basys3 and Nexys4 designs. The Vivado build flow
     initializes this register with the build timestamp. This allows to
     verify the build time of a design at run time.
-- the cache used by the w11a (`pdp11_cache`) was initialy developed with the
+- the cache used by the w11a (`pdp11_cache`) was initially developed with the
   tight block ram resources of the early Spartan-3 systems in mind. It had
   8 kByte and used 5 BRAMs of size 18 kBit. With very little changes the 
-  implenenation is now parametrized, and can generate also 16,32, 64 and 
+  implementation is now parametrized, and can generate also 16,32, 64 and 
   even 128 kByte caches which also use the 36 kBit BRAMs on the Artix.
   There is a trade-off between cache sizes and clock rate due to routing
   delays to the BRAM blocks. The w11a on the nexys4 runs with 16 kByte
@@ -244,7 +244,7 @@
 - resolved known issue V0.64-3: So far the arty, basys3 and nexys4 serial 
   port, based on a `FTDI FT2232`, was often operated at 10 MBaud. This rate 
   is in fact not supported by FTDI, the chip will use 8 instead of 10 MBaud.
-  Due to auto-bauding, which simly adapts to the actual baud rate, this went
+  Due to auto-bauding, which simply adapts to the actual baud rate, this went
   undetected for some time. Now all designs use a serport block clocked with
   120 MHz and can be operated with 12 MBaud. 
 
@@ -317,7 +317,7 @@
       - tb_tst_serloop.vhd            - use serport_(uart_rxtx|xontx)_tb
     - rtl/vlib/*/tb/tb_*.vbom       - use -UUT attribute
     - rtl/vlib/*/tb/tbd_*.vbom      - use generic_clk_100mhz.xdc
-    - rtl/vlib/comlib/comlib.vhd    - leave return type unconstraint
+    - rtl/vlib/comlib/comlib.vhd    - leave return type unconstrained
     - rtl/vlib/simlib/simlib.vhd    - add writetimens()
     - rtl/w11a
       - pdp11_bram_memctl.vhd         - use memory inference now
@@ -368,7 +368,7 @@
   - **V0.72-1**: since Vivado 2016.1 xelab builds models which use DPI in a
       mixed VHDL-Verilog language environment.
   - **V0.72-2**: now full support to build behavioral as well as functional and
-      timing simulations with xsim. See V.073-1 and 0.73-2 for caveats.
+      timing simulations with xsim. See V0.73-1 and V0.73-2 for caveats.
   - **V0.64-7**: flow control issues with simulation models resolved
   - **V0.64-3**: basys3, nexys4 and arty designs support now 12 MBaud.
 - new issues:
@@ -414,9 +414,9 @@
   external C code. The rlink test bench code so far relies on VHPI, which
   is supported by GHDL, but not by ISE ISim or Vivado xsim. The code was
   restructured and can use now DPI or VHPI to support both GHDL and
-  Vivado. Unfortunately has Vivado 2015.4 a bug, DPI doesn't work in a
+  Vivado. Unfortunately Vivado 2015.4 has a bug, DPI doesn't work in a
   mixed VHDL-Verilog language environment (see Known issues), so the
-  code base is there, but utilization will habe to wait.
+  code base is there, but utilization will have to wait.
 - Vivado synthesis by default keeps hierarchy. This leads to doubly defined
   modules if a component is used in both test bench and unit under test.
   To avoid this copies of s7_cmt_sfs and some serport_* modules were
@@ -449,7 +449,7 @@
       - rtl/sys_gen/tst_rlink       - rlink tester
         - arty/sys_tst_rlink_arty     - for Arty
       - rtl/sys_gen/w11a            - w11a
-        - arty_bram/sys_w11a_br_arty  - for Arty (BRAM only, 176 MByte)
+        - arty_bram/sys_w11a_br_arty  - for Arty (BRAM only, 176 kByte)
 
 ### Changes
 
@@ -491,9 +491,9 @@
   - **V0.64-5**: w11a_tb_guide.txt covers xsim tests too.
 
 - new issues:
-  - **V0.72-1**: Vivado 2015.4 xelab crashes when DPI is used in a mxied
+  - **V0.72-1**: Vivado 2015.4 xelab crashes when DPI is used in a mixed
     VHDL-Verilog language environment. This prevents currently to
-    build a xsim simulation model for rlink based test benches.
+    build an xsim simulation model for rlink based test benches.
   - **V0.72-2**: xsim simulations with timing annotation not yet available.
 
 <!-- --------------------------------------------------------------------- -->
@@ -510,10 +510,10 @@
     designs 2 are available
   - `dmcmon`: CPU state monitor. A buffer of configurable size which holds
     a wide range of information on execution of the most recent
-    instructions. Tracing can be a instruction as well as on
+    instructions. Tracing can be on instruction as well as on
     micro cycle level.
   - `dmscnt`: micro state counter. A counter array which allows to monitor
-    in which micro state the CPU time is spend, separated for
+    in which micro state the CPU time is spent, separated for
     kernel and supervisor/user mode.
 - These three units together with the already existing ibus monitor allow
   a very detailed and specific monitoring and debugging of the CPU.
@@ -535,12 +535,12 @@
 ### Summary
 - new reference system
   - switched to Vivado 2015.4 (from 2014.4)
-    Note: 2015.4 has WebPACK support for Logic Analyser and HLS. Both are
-    not used so far, but the logic analyser may come in handy soon.
+    Note: 2015.4 has WebPACK support for Logic Analyzer and HLS. Both are
+    not used so far, but the logic analyzer may come in handy soon.
   - switched to tcl8.6 (from tcl8.5)
-    Note: tcl8.6 is default tcl in Ubuntu 2014.04LTS, but up to now the
+    Note: tcl8.6 is default tcl in Ubuntu 14.04LTS, but up to now the
     tclshcpp helper was linked against tcl8.5. So far no tcl8.6
-    langauge features are used, but may be in future.
+    language features are used, but may be in future.
 
 ### New features
 

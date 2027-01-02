@@ -1,7 +1,7 @@
 # w11 I/O emulation setup
 
 All UNIBUS peripherals which exchange data (currently DL11, DZ11, LP11, PC11,
-DEUNA, RK11, RL11, RPRH, and TM11) are currently emulated via a backend
+DEUNA, RK11, RL11, RHRP, and TM11) are currently emulated via a backend
 process. For details see
 [w11 architecture](https://wfjm.github.io/home/w11/impl/architecture.html)
 description.
@@ -37,7 +37,7 @@ The communication between the FPGA board and backend server can be via
   - A 460k Baud connection gives in practice a disk throughput of ~20 kB/s. 
     This allows to test the system but is a bit slow for real usage.
   - USB-RS232 cables with an FTDI `FT232R` chip work fine, tests with Prolific 
-    Technology `PL2303` based cable never gave reliable connections for higher 
+    Technology `PL2303` based cables never gave reliable connections for higher 
     Baud rates.
 
 Recommended setup for best performance (boards ordered by vintage):
@@ -48,8 +48,8 @@ Recommended setup for best performance (boards ordered by vintage):
 | [Arty A7](https://wfjm.github.io/home/w11/inst/boards.html#digi_arty)     | USB-UART bridge        | 12M Baud     |  1090 kB/sec |
 | [Basys3](https://wfjm.github.io/home/w11/inst/boards.html#digi_basys3)    | USB-UART bridge        | 12M Baud     |  1090 kB/sec |
 | [Cmod A7](https://wfjm.github.io/home/w11/inst/boards.html#digi_cmoda7)   | USB-UART bridge        | 12M Baud     |  1090 kB/sec |
-| [Nexys A7](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexysa7) | USB-UART bridge        | 12M Baud     |  1090 kb/sec |
-| [Nexys4](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexys4)    | USB-UART bridge        | 12M Baud     |  1090 kb/sec |
+| [Nexys A7](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexysa7) | USB-UART bridge        | 12M Baud     |  1090 kB/sec |
+| [Nexys4](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexys4)    | USB-UART bridge        | 12M Baud     |  1090 kB/sec |
 | [Nexys3](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexys3)    | Cypress FX2 USB        | USB2.0 speed | 30000 kB/sec |
 | [Nexys2](https://wfjm.github.io/home/w11/inst/boards.html#digi_nexys2)    | Cypress FX2 USB        | USB2.0 speed | 30000 kB/sec |
 | [S3board](https://wfjm.github.io/home/w11/inst/boards.html#digi_s3board)  |  RS232+USB-RS232 cable | 460k Baud    |    41 kB/sec |

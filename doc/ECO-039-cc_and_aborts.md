@@ -34,7 +34,7 @@ similar problem, but in different flows.
 ### Analysis
 Simply moving the condition code updates into the `*_w` states that conclude
 the last write fixes the abort problem, but will overwrite the condition codes,
-which is a violation the first requirement and causes errors in xxdp code
+which is a violation of the first requirement and causes errors in xxdp code
 `eqkce1` for tests 036, 043 and 053.
 
 ### Fixes
@@ -45,7 +45,7 @@ logic: a `CCWE` request is ignored in the cycle following a `PSW` write access.
 
 In a first round, the `dstw` flow was fixed. The condition code requests
 `ndpcntl.psr_ccwe := '1';` were removed from the flow entry states `s_dstw_def`,
-`s_dstw_inc`, `s_dstw_dec`, and `s_dstw_ind` and add to the two exit states
+`s_dstw_inc`, `s_dstw_dec`, and `s_dstw_ind` and added to the two exit states
 `s_dstw_def_w` and `s_dstw_inc_w`.
 
 In a second round, the `MTP*` and `MFP*` instructions, which use the `dsta`

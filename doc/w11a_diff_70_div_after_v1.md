@@ -16,7 +16,7 @@ not zero, and the sign is unambiguously determined by the inputs.
 The SimH simulator also behaves like this. A real J11 and a real 11/70
 can have N=0 even when dividend and divisor have opposite signs. And a
 real 11/70 can have Z=1. Bottom line is, that the w11 differs from the
-behavior of both the real 11/70 and the real J11 behavior.
+behavior of both the real 11/70 and the real J11.
 
 The state of the result registers is also unspecified after a DIV with V=1.
 SimH and a real J11 never modify a register when V=1 is set. A real 11/70
@@ -28,4 +28,4 @@ and the log files for different systems in the
 [data](../tools/tests/divtst/data/README.md) directory.
   
 No software should depend on the unspecified behavior of the CPU, therefore
-this is considered as the acceptable implementation difference.
+this is considered as an acceptable implementation difference.

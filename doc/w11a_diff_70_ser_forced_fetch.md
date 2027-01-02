@@ -10,7 +10,7 @@ a vector flow of a stack error abort. The processor manual states
 > SVC.90, thus guaranteeing the execution of the first instruction of the  
 > error subroutine before any other error can be processed.
 
-The rationale behind was apparently to ensure that the handler, which
+The rationale behind this was apparently to ensure that the handler, which
 is called with `SP=0` pointing to an emergency stack, can set up a new
 stack before any other condition interferes.
 

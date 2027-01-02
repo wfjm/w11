@@ -12,7 +12,7 @@ implement demand paging or dynamic extension of stack segments.
 The 11/70 and 11/45 are the only PDP-11 processors that also support the
 recovery of an MMU abort of a stack push during trap or interrupt processing.
 To distinguish between an instruction and a trap processing abort the
-`MMR1` has a bit called `instruction completed`. It is will be set to 0
+`MMR0` has a bit called `instruction completed`. It will be set to 0
 whenever an instruction is aborted and is 1 after a trap service flow is
 aborted. The `MMR2` contains the vector address in the latter case.
 

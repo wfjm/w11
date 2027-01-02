@@ -1,12 +1,12 @@
 # e11 simulator setup
 
-The "Ersatz-11" or `e11` a PDP-11 software emulator available from
-[www.dbit.com](http://www.dbit.com/). It is commercial project, closed
+The "Ersatz-11" or `e11` is a PDP-11 software emulator available from
+[www.dbit.com](http://www.dbit.com/). It is a commercial project, closed
 source, but can be used with some limitations free of charge for
 non-commercial applications.
 
 The device emulation concept of E11 is quite different compared to SimH.
-The operation and behavior of the two emulators differs therefore
+The operation and behavior of the two emulators differ therefore
 - the console DL11 is always connected to the session window for E11.
   It is not possible to connect it to a telnet session as done for SimH.
 - it is not possible to set the 2nd DL11 into 7-bit mode
@@ -25,7 +25,7 @@ configure E11 to reflect the w11a setup as closely as possible:
 - [setup_w11a_max.ecmd](../tools/e11/setup_w11a_max.ecmd)  
   Full configuration for the w11a, in addition
   - processor: 4 Mbyte memory (as on Nexys and Arty type boards)
-  - periphery: in addition DZ11, RL11/RL02, RM70/RP06, TM11/TU10
+  - periphery: in addition DZ11, RL11/RL02, RH70/RP06, TM11/TU10
 
 **Note**: tested with E11 V7.4, might not work with V7.3 and earlier.
 
@@ -38,7 +38,7 @@ configuration and are used with
       console_starter -s -d DZ0 &
       console_starter -s -d DZ1 &
   ```
-   **Note**: the provided setup files use the same ports a SimH, thus `-s` used.
+   **Note**: the provided setup files use the same ports as SimH, thus `-s` used.
 
 - the simulator is usually started with an `.ecmd` initialization file, for
   [oskits](../tools/oskit/README.md) for example with

@@ -22,7 +22,7 @@ and expects that these accesses are done to I space.
 They are done to D space instead.
 
 ### Analysis
-The w11 used D space only for `(pc)+` and `@(pc)+` specifiers.    
+The w11 used I space only for `(pc)+` and `@(pc)+` specifiers.    
 The w11a has 4 specifier flows
 - srcr: for source read
 - dstr: for destination read (in `CMP`, `BIT`, `TST`, ...)
@@ -32,7 +32,7 @@ A code review showed what was OK and what needed a fix
 ```
 s_srcr_def      OK                 mov (pc),r0
 s_srcr_inc      OK                 mov #123,r0
-s_dstr_def      FIXED              cmp,#123,(pc)
+s_dstr_def      FIXED              cmp #123,(pc)
 s_dstr_inc      OK                 cmp r0,#123
 s_dstw_def      FIXED              mov r0,(pc)    modifies I space code !
 s_dstw_inc      FIXED for mode=2   mov r0,#133    modifies I space code !
@@ -49,5 +49,5 @@ pdp11_sequencer.vhd.
 
 ### Hindsight
 Took 13 years to fix. The fixed address modes are of very little practical
-value and are not used in normal code. And certainly used not when running
+value and are not used in normal code. And certainly not used when running
 with kernel D mode enabled.

@@ -1,6 +1,6 @@
 # Guide to install and build w11a systems, test benches and support software
 
-###  Table of content
+###  Table of contents
   
 - [Download](#user-content-download)
 - [System requirements](#user-content-sysreq)
@@ -24,12 +24,12 @@ working directory with the name represented as `<install-dir>`
 
         git clone https://github.com/wfjm/w11
 
-- use the latest snapshop under `master`
+- use the latest snapshot under `master`
 
         cd <install-dir>
         git checkout master
 
-- to use tagged verions list available tags
+- to use tagged versions list available tags
       
         cd <install-dir>
         git tag -l
@@ -94,7 +94,7 @@ variables:
 | :------- | :------ |
 | `RETROBASE`     | must refer to the installation root directory |
 | `PATH`          | the tools binary directory `$RETROBASE/tools/bin` must be in the path |
-|                 | current working directory `.` must be in the path (expected e.g. by `TBW`) |
+|                 | current working directory `.` must be in the path (expected e.g. by `tbw`) |
 | `LD_LIBRARY_PATH` | the tools library directory `$RETROBASE/tools/lib` must be in the library path |
 | `MANPATH`       | the tools man page directory `$RETROBASE/tools/man` should be in the man path |
 | `TCLINC`        | pathname for includes of Tcl runtime library |
@@ -132,7 +132,7 @@ For Cypress FX2 (on Nexys2/3) related setup see
 
 The build system for test benches also supports test benches run against the
 gate level models derived after synthesis or place&route. In this case GHDL
-has to link against a compiled a `UNISIM`, `UNIMACRO` or `SIMPRIM` library.
+has to link against a compiled `UNISIM`, `UNIMACRO` or `SIMPRIM` library.
 The details are described in
 - [README_buildsystem_Vivado.md](README_buildsystem_Vivado.md#user-content-ghdllibs)
 - [README_buildsystem_ISE.md](README_buildsystem_ISE.md#user-content-ghdllibs)
@@ -161,7 +161,7 @@ To build all sharable libraries
     make -j 4
 
 Default is to compile with `-O2` and without `-g`. These options can be
-overwritten with the `CXXOPTFLAGS` environment variable (or make option).
+overridden with the `CXXOPTFLAGS` environment variable (or make option).
 To build with `-O3` optimize use
 
     make -j 4 CXXOPTFLAGS=-O3
@@ -257,7 +257,7 @@ chain can be downloaded from
 http://www.retro11.de/data/oc_w11/bitkits/ .
 
 This area is organized in folders for different releases. The tarball
-file names contain information about release, Xlinix tool, and design:
+file names contain information about release, Xilinx tool, and design:
 
     <release>_<tool>_<design>.tgz
 

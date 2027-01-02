@@ -2,7 +2,7 @@
 
 ### MMU maintenance mode not implemented
 
-The 11/70 has an MMU maintenance mode, actived with `MMR0` bit 8.
+The 11/70 has an MMU maintenance mode, activated with `MMR0` bit 8.
 When activated, only destination mode references will be relocated.
 
 The w11 does not implement this feature.

@@ -1,4 +1,3 @@
-; $Id: cpu_selftest.mac 1358 2023-01-27 10:37:36Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2022-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -24,7 +23,7 @@
 ;   A2    11/70 self test
 ;
 ; Test A1 -- 11/34 self test ++++++++++++++++++++++++++++++++++++++++++
-;  adopted from tb_pdp11core_stim.dat code 34
+;  adapted from tb_pdp11core_stim.dat code 34
 ;  heavily inspired from 23-248F1, the 11/04-34 Diagnostic PROM
 ;
 ta0101: clr     r0              ; r0=000000 c=0
@@ -110,7 +109,7 @@ ta0101: clr     r0              ; r0=000000 c=0
 9999$:  iot                     ; end of test A1
 ;
 ; Test A2 -- 11/70 self test ++++++++++++++++++++++++++++++++++++++++++
-;  adopted from tb_pdp11core_stim.dat code 35
+;  adapted from tb_pdp11core_stim.dat code 35
 ;  heavily inspired from 23-616F1, the 11/60-70 Diagnostic PROM
 ;
 ta0201: 
@@ -224,7 +223,7 @@ ta0201:
 ;
 ; Test B1 -- 2.11BSD cpuprobe ++++++++++++++++++++++++++++++++++++++++
 ;   The key decisions of the 2.11BSD cpu model detection. Only the sequence
-;   leading to a 11/70 detection is done, all other branches end in a halt.
+;   leading to an 11/70 detection is done, all other branches end in a halt.
 ;   Full code is in /usr/src/sys/pdpstand/M.s starting as cpuprobe.
 ;
 tb0101: vecset  v..iit,1000$            ; vector  4 handler
@@ -235,11 +234,11 @@ tb0101: vecset  v..iit,1000$            ; vector  4 handler
         mov     #100$,1100$             ; setup catcher
         mfpt                            ; only 22,44 and J11 have MFPT
         halt
-100$:   br      1200$                   ; that's all, should be a 11/70
+100$:   br      1200$                   ; that's all, should be an 11/70
 ;
 1000$:  mov     1100$,(sp)              ; set up return
         bne     1010$                   ; catcher set ?
-        halt                            ; halt of none set
+        halt                            ; halt if none set
 1010$:  clr     1100$                   ; reset catcher
         rti
 ;

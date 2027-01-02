@@ -1,8 +1,7 @@
-; $Id: test_0350_macro_concat.mac 1373 2023-02-16 11:21:26Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
-; test .macro concatination, the ' operator
+; test .macro concatenation, the ' operator
 ;
         .asect
         . = 1000
@@ -10,7 +9,7 @@
 ; list macro expansion
         .list   me,cnd
 ;
-; define and use macro with a concatinated label
+; define and use macro with a concatenated label
 ; check label creation with .if df
 ;
         .macro  tconc1  a,b,dst
@@ -21,7 +20,7 @@ a'b:    clr     dst
         .error  ; label xxyy not defined
         .endc
 ;
-; define and use macro with a concatinated string
+; define and use macro with a concatenated string
         .macro  tconc2  a,b
         .ascii  /a'b/                   ;;!! $l1
         .endm

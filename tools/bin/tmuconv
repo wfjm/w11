@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: tmuconv 1348 2023-01-08 13:33:01Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2008-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -518,7 +517,7 @@ $nopts += 1 if $opts{t_emm};
 $nopts += 1 if $opts{t_vf};
 $nopts += 1 if $opts{t_ib};
 
-if ($nopts == 0) {                          # if no opts, assume t_id i_vf
+if ($nopts == 0) {                          # if no opts, assume t_id t_vf
   $opts{t_id} = 1;
   $opts{t_vf} = 1;
 }
@@ -752,7 +751,7 @@ sub do_file {
 	    }
 	    $ru_str .= sprintf " r%o%o", $rset, $adst;
 	  }
-          if ($opts{t_ru06} and not $opts{t_ru}) { # only r_ru06
+          if ($opts{t_ru06} and not $opts{t_ru}) { # only t_ru06
             $ru_str = "" if $adst eq "7";
           }
 	}
@@ -762,7 +761,7 @@ sub do_file {
 #   uses cycles with vm_emmreq_req = '1'
 #                    vm_emsres_ack_r = '1'
 #                    vm_emsres_ack_w = '1'
-#                    vm_emsreq_cancel = '1'
+#                    vm_emmreq_cancel = '1'
 #
       if ($opts{t_em} or $opts{t_emm} or $opts{t_vf}) {
 	if ($val_curr[$ind_vm_emmreq_req]) {
@@ -851,8 +850,8 @@ sub do_file {
       }  # if t_em or t_vf
 #
 # handle t_ib
-#   uses cycles with sy_ibmreq_re = '1' or sy_ibmreq_we = '1'
-#                    sy_ibsres_ack = '1'
+#   uses cycles with vm_ibmreq_re = '1' or vm_ibmreq_we = '1'
+#                    vm_ibsres_ack = '1'
 #                    vm_ibsres_busy '1' -> '0' transition
 #
       if ($opts{t_ib}) {
@@ -1064,7 +1063,7 @@ sub bailout {
 #-------------------------------------------------------------------------------
 
 sub print_help {
-  print "usage: tmuconf <command> file\n";
+  print "usage: tmuconv <command> file\n";
   print "  --help           this message\n";
   print "  --dump           dump all information\n";
   print "  --cdump          dump only changes relative to prev cycle\n";

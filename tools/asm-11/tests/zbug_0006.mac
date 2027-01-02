@@ -1,13 +1,12 @@
-; $Id: zbug_0006.mac 1360 2023-01-29 11:51:48Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2023- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; for asm-11 prior rev 1360
 ;
-; ISSUE: faulty handling of unnary +/- in expresions
+; ISSUE: faulty handling of unary +/- in expressions
 ;
-; REASON: error in parser (didnt allow uop after bop) and
-;         error in sign sign handling for '*" and '/' operator
+; REASON: error in parser (didn't allow uop after bop) and
+;         error in sign handling for '*' and '/' operator
 ;
         .asect
         . = 1000

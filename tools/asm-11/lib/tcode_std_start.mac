@@ -1,4 +1,3 @@
-; $Id: tcode_std_start.mac 1357 2023-01-26 19:24:10Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2015-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
@@ -75,7 +74,7 @@ start:  reset                   ; general reset
 300$:   mov     #v..iit+2,v..iit ; reset to iit vector catcher
         clr     v..iit+2
 ;
-; analyse sysid information
+; analyze sysid information
 ;
         movb    swsyid+1,r0     ; get sysid upper byte
         mov     r0,r1

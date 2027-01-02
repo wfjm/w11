@@ -1,4 +1,3 @@
-# $Id: gwutil.tcl 1336 2022-12-23 19:31:01Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2016-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -76,7 +75,7 @@ namespace eval gwtools {
     # setup display after gdo files processed
     # this ensures that Zoom_Best_Fit works correctly
     gtkwave::setMarker 0;                    # -> initial values shown 
-    gtkwave::/Edit/Set_Trace_Max_Hier 3;     # -> good comprise
+    gtkwave::/Edit/Set_Trace_Max_Hier 3;     # -> good compromise
     gtkwave::/Time/Zoom/Zoom_Best_Fit;       # -> best initial picture
 
     set t2 [clock milliseconds]

@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: vbomconv 1202 2019-08-13 17:23:16Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2007-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -112,7 +111,7 @@ my $is_sim  = 0;                            # simulation target (generic)
 my $is_ise  = 0;                            # ISE    target
 my $is_viv  = 0;                            # vivado target
 my $is_any  = 0;                            # ignore tags (for --flist)
-my $is_bsim = 0;                            # is behavioural simulation
+my $is_bsim = 0;                            # is behavioral simulation
 my $is_fsim = 0;                            # is functional simulation
 my $is_tsim = 0;                            # is timing simulation
 my $is_veri = 0;                            # is verilog model based
@@ -171,7 +170,7 @@ if (scalar(@ARGV) != 1) {
 my $nproc = `nproc`;
 chomp $nproc;
 
-# check that only one action is defined, mark xst, gdhl, or isim class
+# check that only one action is defined, mark xst, ghdl, or isim class
 
 foreach (keys %opts) {
   $nactions += 1 unless ($_ eq "trace" || $_ eq "xlpath");
@@ -250,7 +249,7 @@ while (@vbom_queue) {
 $vbom_rank{$eff_vbom} = {min=>1, max=>1};
 scan_vbom($eff_vbom);
 
-# separate sym (uut) and sim (tb) parts
+# separate syn (uut) and sim (tb) parts
 do_synsim($uut);
 
 # sort file table, build file list (decreasing rank)
@@ -412,7 +411,7 @@ if ($opts{ghdl_i} || $opts{ghdl_i_cmd}) {
 }
 
 # --ghdl_m -- ghdl make command --------------------------------------
-# Note: the 'buildin' make used by the -m option of ghdl does not
+# Note: the 'built-in' make used by the -m option of ghdl does not
 #       check for object files linked with -Wl, e.g. vhpi objects.
 #       To force a re-elaboration the old executable is deleted first.
 #       If used from make with proper dependencies, this will just do
@@ -588,14 +587,14 @@ if ($opts{vsyn_prj}) {
 
 if ($opts{vsim_prj}) {
   # Note: use a separate workdir for each sim_mode and each model (given
-  # by stem). This allows to have all co-existant, and to delete the workdir
+  # by stem). This allows to have all co-existent, and to delete the workdir
   # each time one of them is re-build.
   my $workdir = "xsim.${sim_mode}.${stem}";
   my $fname_forwarder = "${stem}_XSim";
   $fname_forwarder =~ s/_([sorept]sim)_XSim/_XSim_$1/;
 
   print "#!/bin/bash\n";
-  # pipefail ensures that in pipes like xvlog | tee ect the exits status is
+  # pipefail ensures that in pipes like xvlog | tee etc the exit status is
   # from the last failed command, and not simply from last command (tee).
   # that ensures that the xvlog exit codes can be tested
   print "set -o pipefail\n";
@@ -615,8 +614,8 @@ if ($opts{vsim_prj}) {
 
   # compile verilog before vhdl !
   # currently verilog only used for DPI interface code or simulation models
-  # xvhdl relies in strict compilation order, also across languages, and fails
-  # when a not yet compiled module is instantiated via entiry work.xxx
+  # xvhdl relies on strict compilation order, also across languages, and fails
+  # when a not yet compiled module is instantiated via entity work.xxx
 
   if (scalar @srcfile_list_v) {
     print "# ---------- xvlog step\n";
@@ -898,7 +897,7 @@ if ($opts{dep_vsim}) {
 
     # Note: when --dep_vsim is used for a _ssim.vbom read_vbom will remap
     #   _ssim.vhd to _ssim.v depending on $xsim_lang. [ept]sim always uses
-    #   verilog, that's why there is a explict mapping below.
+    #   verilog, that's why there is an explicit mapping below.
 
     foreach my $type (qw(o r e p t)) {
       my $stem_xsim = $stem_vsim;
@@ -1314,7 +1313,7 @@ sub read_vbom {
     push @{$vbom_files{$vbom}}, $fullname;
     print STDERR "--- add    $fullname\n" if $do_trace;
 
-    # if a vbom, queue if not not already read
+    # if a vbom, queue if not already read
     if ($fullname =~ m{\.vbom$} && not exists $vbom_done{$fullname} ) {
        push @vbom_queue, $fullname;
        print STDERR "--- queue  $fullname\n" if $do_trace;
@@ -1500,14 +1499,14 @@ sub bailout {
 #-------------------------------------------------------------------------------
 
 sub print_help {
-  print "usage: vbomconf <command> file.vbom\n";
+  print "usage: vbomconv <command> file.vbom\n";
   print "  --help           this message\n";
   print "  --trace          trace recursive processing of vbom's\n";
   print "  --dep_ghdl       generate ghdl dependencies for make\n";
   print "  --dep_xst        generate xst  dependencies for make\n";
   print "  --dep_isim       generate isim dependencies for make\n";
   print "  --dep_vsyn       generate vsyn dependencies for make\n";
-  print "  --ghdl_a         generate and execute ghdl -a  (analyse)\n";
+  print "  --ghdl_a         generate and execute ghdl -a  (analyze)\n";
   print "  --ghdl_a_cmd     like ghdl_a, but only print command, no exec\n";
   print "  --ghdl_i         generate and execute ghdl -i  (inspect)\n";
   print "  --ghdl_i_cmd     like ghdl_i, but only print command, no exec\n";

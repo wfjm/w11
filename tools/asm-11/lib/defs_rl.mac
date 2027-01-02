@@ -1,8 +1,7 @@
-; $Id: defs_rl.mac 1184 2019-07-10 20:39:44Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2019- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
-; definitions for RL11 controler
+; definitions for RL11 controller
 ; 
 ; vector address/priority definition
 ; 
@@ -31,7 +30,7 @@
         rl.frn=000016           ; read data no header check
         rl.drd=000001
 ;
-; symbol definitions for rl.mp after get statu command
+; symbol definitions for rl.mp after get status command
 ; 
         rl.wge=002000           ; write gate error
         rl.dse=000400           ; drive select error

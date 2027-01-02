@@ -2,7 +2,7 @@
 ; Copyright 2027- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
 ; test .end
-; case: missing .endc causes to E error, also when the condition is false
+; case: missing .endc causes an E error, also when the condition is false
 ;   asm-11_expect ignores dropped lines, the E is checked by make allnolst
 ;
         .asect

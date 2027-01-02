@@ -1,8 +1,7 @@
-; $Id: defs_xu.mac 1387 2023-03-27 07:29:02Z mueller $
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright 2017-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 ;
-; definitions for DEUNA controler
+; definitions for DEUNA controller
 ;   uses also xf,xm,xr,xs,xt,r2,r3,t2,t3 name prefixes for clarity
 ;
 ; vector address/priority definition
@@ -64,7 +63,7 @@
         xf.rma=000006           ; RMAL:   read  mcast MAC list
         xf.wpa=000005           ; WPA:    write physical MAC
         xf.rpa=000004           ; RPA:    read  physical MAC
-        xf.rda=000002           ; RPDA:   read  default MAC
+        xf.rda=000002           ; RDPA:   read  default MAC
         xf.no =000000           ; NOOP:   no operation
 ;
 ; mode register, write/read via PCB[1]
@@ -72,12 +71,12 @@
         xm.pro=100000           ; PROM: promiscuous mode
         xm.eam=040000           ; ENAL: enable all multicast
         xm.dcr=020000           ; DRDC: disable chaining on receive
-        xm.tpa=010000           ; TPAD: transmit message paddinf enable
-        xm.etc=004000           ; ETC:  enable collision check
-        xm.pro=001000           ; DMNT: disable maintenance message
+        xm.tpa=010000           ; TPAD: transmit message padding enable
+        xm.ect=004000           ; ECT:  enable collision check
+        xm.dmn=001000           ; DMNT: disable maintenance message
         xm.dtc=000010           ; DTCR: disable transmit CRC
         xm.lop=000004           ; LOOP: internal loopback mode
-        xm.pro=000001           ; HDPX: half-suplex mode
+        xm.hdx=000001           ; HDPX: half-duplex mode
 ;
 ; status register, write/read via PCB[1]
 ;
@@ -94,7 +93,7 @@
 ; transmit descriptor offsets
 ;
         xt.len=0                ; SLEN[15:00] segment length
-        xt.buf=2                ; SEGB[15:00] segment base MDB
+        xt.buf=2                ; SEGB[15:00] segment base LSB
         xt.fl2=4                ; flags and SEGB[17:16]
         xt.fl3=6                ; flags
 ;
@@ -117,7 +116,7 @@
 ; receive descriptor offsets
 ;
         xr.len=0                ; SLEN[15:01] segment length
-        xr.buf=2                ; SEGB[15:00] segment base MDB
+        xr.buf=2                ; SEGB[15:00] segment base LSB
         xr.fl2=4                ; flags and SEGB[17:16]
         xr.fl3=6                ; flags and MLEN
 ;

@@ -47,7 +47,7 @@ v2:     .word   v1
         word    a+b+1                   ;;!= l1 = 000004
         word    <^b1010+b-2*a>          ;;!= l1 = 000012
 ;
-; define and a macro with 3 arguments (use . and $ in key names)
+; define a macro with 3 arguments (use . and $ in key names)
 ;
         .macro  test x .x $x
         .word   x                       ;;!! 001001

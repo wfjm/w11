@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # wrapper for the acroread command used in Xilinx ISE/Vivado
-# it cleans up the environment, and redirects to ocular
+# it cleans up the environment, and redirects to okular
 # following a suggestion of Clifford Wolf
 #
 unset LD_LIBRARY_PATH

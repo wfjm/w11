@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: ticonv_pdpcp 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2013-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -53,7 +52,7 @@ print "\n";
 while (<IFILE>) {
   chomp;
   s/--.*//;                                 # drop all -- style comments
-  s/\s*$//;                                 # drop traing blanks
+  s/\s*$//;                                 # drop trailing blanks
   next if m/^#/;
 
   # print "$_\n";

@@ -1,4 +1,3 @@
-# $Id: 92-retro-usb-persistent.rules 1205 2020-04-19 08:24:55Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2017-2020 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -9,13 +8,13 @@
 # Notes:
 # - the FT2232C has two interfaces, 1st: JTAG, 2nd: UART
 # - the persistent name points to the 2nd, the USB UART
-# - the rule uses ENV{} and not ATTRS{} because The serial number and the
+# - the rule uses ENV{} and not ATTRS{} because the serial number and the
 #   interface number are properties of different device layers and multiple
 #   ATTRS{} must match in one layer
 #
 # !!------------------------------------------------------------------------!!
-# !! NOTE: this is an example, using the SERIAL_SHORT of the authors boards !!
-# !!       adopt ID_SERIAL_SHORT to your needs, use                         !!
+# !! NOTE: this is an example, using the SERIAL_SHORT of the author's boards !!
+# !!       adapt ID_SERIAL_SHORT to your needs, use                         !!
 # !!       udevadm info -q all -n /dev/ttyUSB1    # change USB1 to needs    !!
 # !!------------------------------------------------------------------------!!
 #

@@ -1,5 +1,4 @@
 #!/bin/sh
-# $Id: xilinx_vhdl_memcolltype_fix 1173 2019-06-29 16:27:50Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2007-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -12,8 +11,8 @@
 #    variable Read_B_Write_A  : memory_collision_type := Read_B_Write_A;
 #    variable Write_B_Read_A  : memory_collision_type := Write_B_Read_A;
 #
-# from vhd sources. These self-referencial init are wrong and cause ghdl to
-# choke. The awk script checks quite closely for this patterns.
+# from vhd sources. These self-referential inits are wrong and cause ghdl to
+# choke. The awk script checks quite closely for these patterns.
 
 for file in `egrep -l 'variable.*(Read|Write)_(A|B)_(Read|Write)_(A|B)' *.vhd`
 do

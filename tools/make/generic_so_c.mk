@@ -1,4 +1,3 @@
-# $Id: generic_so_c.mk 1168 2019-06-20 11:52:51Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2014-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -12,7 +11,7 @@
 # --> from C sources only!
 # --> with $(CC) rather than $(CXX)
 #
-# Before including, defined the following variables:
+# Before including, define the following variables:
 #   SOPATH    relative directory path of the library (def: $RETROBASE/tools/lib)
 #   SONAME    name of the library
 #   SOMAJV    major version number

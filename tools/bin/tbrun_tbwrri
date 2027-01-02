@@ -1,5 +1,4 @@
 #!/bin/bash
-# $Id: tbrun_tbwrri 1250 2022-07-10 10:21:03Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2014-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -189,11 +188,11 @@ if (( $waitns > 0 )) ; then
 fi
 
 if [[ -n "$optrlmon" ]] ; then
-  conf+=".rlmon 1;"          # enable rlmom
+  conf+=".rlmon 1;"          # enable rlmon
 fi
 
 if [[ -n "$optrbmon" ]] ; then
-  conf+=".rbmon 1;"          # enable rbmom
+  conf+=".rbmon 1;"          # enable rbmon
 fi
 
 # now build actual test command
@@ -207,7 +206,7 @@ if [[ -n "$optghw" ]] ; then
 fi
 cmdtb+=" 2>&1 \""
 
-# Note: the following ensurs that we always have 'fifo=,<options>' with an
+# Note: the following ensures that we always have 'fifo=,<options>' with an
 #       empty first field (the default fifo name)
 fifoopts=""
 if [[ -n "$opthxon" ]] ; then   fifoopts+=",xon"; fi

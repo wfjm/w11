@@ -1,11 +1,10 @@
 #!/bin/bash
-# $Id: xtwi 1172 2019-06-29 07:27:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2013-2019 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
 # Xilinx Tool Wrapper script for ISE:
 #   define XTWI_PATH
-#   usage  xwti <ise command>
+#   usage  xtwi <ise command>
 #
 #  Revision History:
 # Date         Rev Version  Comment
@@ -33,9 +32,9 @@ then
     exit 1
   fi
 
-  # provide clean environment when BARE_PATH ect defined
-  #   add prepend $HOME/usr_local/bin to path
-  #   add append $RETROBASE/tools/bin and '.' to path
+  # provide clean environment when BARE_PATH etc defined
+  #   prepend $HOME/usr_local/bin to path
+  #   append $RETROBASE/tools/bin and '.' to path
   #   '.' is needed to start tb's, which usually are in cwd
   if [ -n "$BARE_PATH" ]
   then
@@ -47,7 +46,7 @@ then
     fi 
   fi
 
-  # add bin_xilinx_wrapper to path (for firefox ect interceptors)
+  # add bin_xilinx_wrapper to path (for firefox etc interceptors)
   export PATH=$RETROBASE/tools/bin_xilinx_wrapper:$PATH
 
   # check whether 32 or 64 bit system (uname -m gives 'i686' or 'x86_64')

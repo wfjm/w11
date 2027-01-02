@@ -94,7 +94,7 @@ foreach my $arg (@{$opts{nlist}}) {
   }
 }
 
-# Permanant symbol table
+# Permanent symbol table
 my %pst = (
 # directives
  '.include' => {typ=>'dir'},                #
@@ -310,7 +310,7 @@ my %lst =
    '...top'  => {name=>'...top', typ=>'lbl', val=>0,  psect=>'.abs.'}
 );
 my $llbl_scope = '0';                       # current local label scope
-my $llbl_ascope = 0;                        # annonymous local label scope count
+my $llbl_ascope = 0;                        # anonymous local label scope count
 
 # macro table
 my %mst;
@@ -326,7 +326,7 @@ my $reptlvl = 0;                            # .rept definition depth
 # conditional assembly stack
 my @ifstk;                                  # if stack {tst=>0|1,cur=>0|1,dif=>n}
 my $ifcond;                                 # current if condition
-# .end handlinh
+# .end handling
 my $end = 0;
 
 # files
@@ -349,7 +349,7 @@ my $pass;
 my @t_pushback;
 
 my $dotlimit = 0;                           # '.' beyond 160000 or 177776
-my $defincdot = 0;                          # defered increment for '.'
+my $defincdot = 0;                          # deferred increment for '.'
 my $out_dot;                                # current . for output
 my @out_data;                               # output data
 
@@ -729,7 +729,7 @@ sub parse_line {
 
   printf "-- parse: '$line'\n" if $opts{tparse} || $opts{ttoken};
 
-  # basics flags
+  # basic flags
   add_flag(\%l, 'm') if scalar(@mexecstk);  # in macro execution
   # in .rept expansion, but not for the body of an outermost .rept definition
   add_flag(\%l, 'r') if scalar(@reptstk) > ($reptlvl > 0 ? 1 : 0);
@@ -855,7 +855,7 @@ sub parse_line {
             $l{lscope} = $l{tl}[-2]{val};
             $l{label} = $l{tl}[-2]{val};
             $state = 'start1';
-          # if neither label or assigmnent, handle as operation or directive
+          # if neither label or assignment, handle as operation or directive
           } else {
             pushback_token(\%l);
             $state = 'oper';
@@ -1007,7 +1007,7 @@ sub parse_line {
               } else {                      # bad condition -> A error
                 add_err(\%l, 'A');
               }
-            } else {                        # no conditiion -> A error
+            } else {                        # no condition -> A error
               add_err(\%l, 'A');
             }
             add_flag(\%l,'c');              # flag conditional block
@@ -1062,7 +1062,7 @@ sub parse_line {
                       add_err(\%l, 'AQ');   # no symbol after ? -> AQ error
                     }
                   } else {
-                    add_err(\%l, 'AQ');     # other then ? modifier -> AQ error
+                    add_err(\%l, 'AQ');     # other than ? modifier -> AQ error
                   }
                 } elsif ($$rt{tag} eq 'SYM') {     # if symbol
                   $key = $$rt{val};
@@ -1325,7 +1325,7 @@ sub parse_line {
                 add_err(\%l, 'Q');          # no symbol after \ -> Q error
               }
             } else {
-              add_err(\%l, 'Q');            # other then \ modifier -> Q error
+              add_err(\%l, 'Q');            # other than \ modifier -> Q error
             }
           } elsif ($$rt{tag} eq 'SYM' || $$rt{tag} eq 'MVAL') {  # symbol,value
             $val = $$rt{val};
@@ -1875,7 +1875,7 @@ sub parse_line {
   # Check that '.' doesn't grow beyond 160000 or 177776 (see incdot) and
   # that no code is generated between 160000 and 161000.
   # That stops code growth into the IO page, but allows to compile
-  # code for a m9312 type boot PROMs which start at 165000.
+  # code for m9312 type boot PROMs which start at 165000.
   if ($dotlimit ||
       (defined $l{dot} &&  $l{dot} > 0160000 &&  $l{dot} < 0161000)) {
     $dotlimit = 0;
@@ -1987,7 +1987,7 @@ sub setsym {
 
   if ($typ =~ m/^l?lbl$/ && exists $lst{$namelc} &&
       $lst{$namelc}{typ} ne 'udef' && $pass==1) {
-    # Note: 'M' etaging done in pass 2!
+    # Note: 'M' etagging done in pass 2!
     $lst{$namelc}{mdef} = 1;
     return;
   }
@@ -2387,7 +2387,7 @@ sub get_token1 {
     return finish_token(\%t, tag=> 'LBL', val=> $val);
   }
 
-  # looks assignment delimiter ('=','=:','==','==:') ?
+  # looks like assignment delimiter ('=','=:','==','==:') ?
   if ($c eq '=') {
     $val .= shift @$rcl;
     $val .= shift @$rcl if (scalar(@$rcl) && $$rcl[0] eq '=');
@@ -2774,7 +2774,7 @@ sub pass2_lst_end {
 # er fnF lnum    dot <upto 3w or 5b>      source
 # .. ddF dddd oooooo oooooo oooooo oooooo <source>
 # ..                 ooo ooo ooo ooo ooo  <source>
-# the flag denotes: MR: macro/rept def, mr: macro/repr exec, d: .if drop
+# the flag denotes: MR: macro/rept def, mr: macro/rept exec, d: .if drop
 
 sub pass2_lst_line {
   my ($rl,$fh) = @_;
@@ -2842,7 +2842,7 @@ sub pass2_lst_line {
     if (defined $rt && $$rt{tag} eq 'EOL' && defined $$rt{val}) { # comment seen
       my $comm = $$rt{val};
       $line = substr($line,0,length($line)-length($comm));  # drop comment
-      $line =~ s/\s*$//;                                    # drop traing blanks
+      $line =~ s/\s*$//;                                    # drop trailing blanks
     }
   }
   $str .= '  ' . $line;

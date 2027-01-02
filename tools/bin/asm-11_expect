@@ -1,5 +1,4 @@
 #!/usr/bin/perl -w
-# $Id: asm-11_expect 1355 2023-01-25 21:14:24Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2013-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -59,7 +58,7 @@ exit 0;
 #    1M   15                                      .macro  scall,dst
 #    1m   16 001000 004767 000002                 jsr     pc,t01sub
 #
-#EEfnoFlinno dot... word1. word2. word2.  : line with word data
+#EEfnoFlinno dot... word1. word2. word3.  : line with word data
 #EEfnoFlinno dot... by1 by2 by3 by4 by5   : line with byte data
 #
 #          1         2         3
@@ -148,7 +147,7 @@ sub do_file {
       $rest = substr($rest,1);
     }
 
-    # look for substition definitions
+    # look for substitution definitions
     if ($rest =~ m/;;!=\s*([a-zA-Z][a-zA-Z0-9]*)\s*=\s*(.*)$/) {
       $sub{$1} = $2;
     }

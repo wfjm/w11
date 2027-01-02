@@ -225,7 +225,7 @@ sub do_file {
     }
 
     # check for time line
-    # Note: don't root the pattern with /^ --> allow arbitary text before
+    # Note: don't root the pattern with /^ --> allow arbitrary text before
     #       the 'time' output. In practice 'time' output (to stderr by bash)
     #       and ghdl 'report' (also to stderr) get mixed and one might get
     #         tb_w11a_b3real 0m49.179s   user 0m0.993s   sys 0m0.293s

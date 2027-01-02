@@ -1,4 +1,3 @@
-# $Id: viv_tools_build.tcl 1242 2022-05-27 17:08:43Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2015-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -150,10 +149,10 @@ proc rvtb_default_build {stem step} {
   
   # general setups -----------------------------------------
   #   suppress message which don't convey useful information
-  set_msg_config -suppress -id {[DRC 23-20]};       # DSP48 output pilelining
+  set_msg_config -suppress -id {[DRC 23-20]};       # DSP48 output pipelining
   set_msg_config -suppress -id {[Project 1-120]};   # WebTalk mandatory
-  set_msg_config -suppress -id {[Common 17-186]};   # WebTalk info send
-  #   set message default limit to 200 (buildin default is 100)
+  set_msg_config -suppress -id {[Common 17-186]};   # WebTalk info sent
+  #   set message default limit to 200 (built-in default is 100)
   set_param messaging.defaultLimit 200
   #   set message limit to 5000 for some cases
   #     Synth 8-3331 : design xxx has unconnected port yyy
@@ -163,7 +162,7 @@ proc rvtb_default_build {stem step} {
   set_msg_config -id {[Synth 8-3332]} -limit 5000
   set_msg_config -id {[Synth 8-7129]} -limit 5000
   #   downgrade 'exceed allowable noise margins' from 'critical' to 'warnings'
-  #   otherwise some MIG designs will not accepted to generate a bit file
+  #   otherwise some MIG designs will not be accepted to generate a bit file
   #   see https://www.xilinx.com/support/answers/36141.html
   set_msg_config -id {[Designutils 20-923]} -new_severity {WARNING}
   

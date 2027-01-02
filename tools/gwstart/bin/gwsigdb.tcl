@@ -1,4 +1,3 @@
-# $Id: gwsigdb.tcl 1194 2019-07-20 07:43:21Z mueller $
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2016- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 #
@@ -66,7 +65,7 @@ namespace eval gwtools {
       }
     }
 
-    # collaps index list in [high:low]
+    # collapse index list in [high:low]
     foreach sig [array names sigtype] {
       if {[llength $sigtype($sig)]} {
         set ilist [lsort -integer $sigtype($sig)]
@@ -77,7 +76,7 @@ namespace eval gwtools {
       }
     }
 
-    # resort sighier lists (recursive adding of parents via  addsighier
+    # resort sighier lists (recursive adding of parents via  addsighier)
     #   can break sorting order
     foreach sig [array names sighier] {
       set sighier($sig) [lsort -dictionary $sighier($sig)]

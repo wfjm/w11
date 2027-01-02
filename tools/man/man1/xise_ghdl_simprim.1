@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: xise_ghdl_simprim.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2010-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -31,7 +30,7 @@ This allows using this script and \fBghdl\fP without an \fBxtwi\fP wrapper.
 Just use the \fBghdl\fP option
 
 .EX
-    -P${XWTI_PATH}/ISE_DE/ISE/ghdl/unisim
+    -P${XTWI_PATH}/ISE_DS/ISE/ghdl/simprim
 .EE
 
 to link to the SIMPRIM library.
@@ -42,7 +41,7 @@ In this case, the \fBxilinx_vhdl_chop\fP
 helper script will create individual source files for each model.
 For ISE 11 and later the modules are shipped as separate files.
 
-The Xilinx source code has since many releases some buggy statements with
+The Xilinx source code has had for many releases some buggy statements with
 self-referential initializations. They seem to be tolerated by the commercial
 tools but not by \fBghdl\fP.
 The \fBxilinx_vhdl_memcolltype_fix\fP
@@ -52,7 +51,7 @@ helper script simply removes them, no further problems seen so far.
 .SH OPTIONS
 Options added after the xise_ghdl_simprim command are simply forwarded to
 the 'ghdl -a' commands. In general, used to specify the optimize level.
-If no options given \fI-O2 -g\fP is used.
+If no options are given \fI-O2 -g\fP is used.
 
 .\" ------------------------------------------------------------------
 .SH ENVIRONMENT

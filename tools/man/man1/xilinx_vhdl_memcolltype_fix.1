@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: xilinx_vhdl_memcolltype_fix.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -8,7 +7,7 @@
 .TH XILINX_VHDL_MEMCOLLTYPE_FIX 1 2007-10-28 "Retro Project" "Retro Project Manual"
 .\" ------------------------------------------------------------------
 .SH NAME
-xilinx_vhdl_memcolltype_fix \- cleanup faulty VHDL in Xilinx libraries
+xilinx_vhdl_memcolltype_fix \- clean up faulty VHDL in Xilinx libraries
 .\" ------------------------------------------------------------------
 .SH SYNOPSIS
 .
@@ -28,7 +27,7 @@ The Xilinx \fIsimprim\fP and \fIunisim\fP libraries contain code like
   variable Write_B_Read_A  : memory_collision_type := Write_B_Read_A;
 .EE
 
-These are a self-referential init and causes \fBghdl\fP compilation errors.
+These are self-referential inits and cause \fBghdl\fP compilation errors.
 
 This script scans all \fI.vhd\fP files in the current working directory,
 and removes lines like this. Used by \fBxise_ghdl_simprim\fP,

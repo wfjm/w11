@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: file2tap.1 1237 2022-05-15 07:51:47Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2015-2022 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -29,7 +28,7 @@ file2tap \- create a tap format tape container from individual files
 .\" ------------------------------------------------------------------
 .SH DESCRIPTION
 Creates (\fB-c\fR) a new or appends (\fB-a\fR) to an existing tap format tape
-container file \fTNAM\fR and adds files. The tape record size is specified
+container file \fITNAM\fR and adds files. The tape record size is specified
 with a \fB-b\fR option followed by the record size in units 512 bytes.
 Each tape file is built from a comma-separated list of disk files \fIFLIST\fR,
 which are concatenated and written with a record size given by the last

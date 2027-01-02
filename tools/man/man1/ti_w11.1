@@ -108,7 +108,7 @@ use 2nd serport with switched xon (fusp, only for -s3,-n2,-n3)
 .RE
 .IP \fB-tmu\fP
 activate in simulations the trace and monitoring unit and write a trace of
-all w11 state transitions to file \fItmu_ofile\fP that can be analysed with
+all w11 state transitions to file \fItmu_ofile\fP that can be analyzed with
 \fBtmuconv\fP(1). Ignored for FPGA connections.
 .IP \fB-ghw\fP
 activate in simulations the GHDL wave dump, will write a dump file with the
@@ -164,7 +164,7 @@ The typical way to start a Nexys4 board.
 .IP "\fBti_w11 -n3 -e $RETROBASE/tools/mcode/dl11/dl11echo.mac\fR"
 Will start the \fItb_w11a_n3\fP test bench in \fBghdl\fP(1),
 compile the \fIdl11echo.mac\fP test program on the fly with \fBasm-11\fP(1),
-load and start it. This little test code echos console input. Use the w11 shell
+load and start it. This little test code echoes console input. Use the w11 shell
 command '< \fItext\fP' at the 'cpu0>' prompt to send \fItext\fP to the console.
 Just abort with ^C if you have seen enough.
 
@@ -172,7 +172,7 @@ Just abort with ^C if you have seen enough.
 Will start the \fItb_w11a_c7\fP test bench in \fBghdl\fP(1),
 compile the \fIcpu_basics.mac\fP test code on the fly with \fBasm-11\fP(1), load and
 start it, wait for CPU halted, and finally terminate. A tmu trace is written
-to file \fItmu_ofile\fP and can be analysed with \fBtmuconv\fP(1).
+to file \fItmu_ofile\fP and can be analyzed with \fBtmuconv\fP(1).
 .
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"

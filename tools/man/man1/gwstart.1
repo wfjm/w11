@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: gwstart.1 1369 2023-02-08 18:59:50Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2022-2023 by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -152,7 +151,7 @@ Add all signals with a name starting with \fItreq_\fP of the entity
 shorten the name pattern and write only the minimal required for uniqueness.
 .
 .IP "\fBgwaddsig -oct {**.vmbox.vm_addr}\fP" 4
-Add the signal \fIaddr\fP from entity \fI**.vmbox\fP to the display and use
+Add the signal \fIvm_addr\fP from entity \fI**.vmbox\fP to the display and use
 octal as data format.
 .
 .IP "\fBgwaddcom mmu\fP" 4
@@ -160,7 +159,7 @@ Adds a comment separator titled "mmu" to the display.
 .
 .IP "\fBgwadd vmbox\fP" 4
 Process the signal definition set \fIvmbox\fP. The command will search for a
-file \fImmu.tcl\fP in the gwadd seach path and source it.
+file \fIvmbox.tcl\fP in the gwadd search path and source it.
 .
 .\" ------------------------------------------------------------------
 .SH "SEE ALSO"

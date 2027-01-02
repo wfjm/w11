@@ -1,5 +1,4 @@
 .\"  -*- nroff -*-
-.\"  $Id: dasm-11.1 1286 2022-08-25 06:53:38Z mueller $
 .\" SPDX-License-Identifier: GPL-3.0-or-later
 .\" Copyright 2022- by Walter F.J. Mueller <W.F.J.Mueller@gsi.de>
 .\"
@@ -25,7 +24,7 @@ dasm-11 \- simple dis-assembler for PDP-11 binary code
 \fBdasm-11\fP is a simple disassembler for PDP-11 binary code.
 It reads a core dump in \fBlsm-11\fP(5) format from \fIFILE\fP.
 If \fIFILE\fP is '-' the core dump is read from \fIstdin\fP.
-If \fIFILE\fP ends on '.gz' it is expanded with \fBgunzip\fP(1) on-the-fly.
+If \fIFILE\fP ends with '.gz' it is expanded with \fBgunzip\fP(1) on-the-fly.
 The disassembled code is written in MACRO-11 format to \fIstdout\fP,
 followed by a symbol table, a cross-reference table, and a statistics summary.
 
@@ -69,7 +68,7 @@ auto-generated with type letter and a 3-4 digit number, the immediate values
 are numeric, and the whole output is flat without any annotation.
 
 All this is addressed in guided operation. Additional information is
-provided to \fBdasm-11\fP with 'diassembler steering' file, specified
+provided to \fBdasm-11\fP with a 'disassembler steering' file, specified
 via the \fB\-\-das\fP option. The steering file allows
 .RS 2
 .PD 0
@@ -98,7 +97,7 @@ to define interrupt vectors
 adds \fIpath\fP to the \fIdas\fP file include search path.
 The default search path is '.'  plus \fI$RETROBASE/tools/dasm-11/lib\fP if
 \fBRETROBASE\fP is defined. Each \fB\-I\fP adds \fIpath\fP after '.'.
-\fB\-I\fP can be given multiple times und must have a single path name.
+\fB\-I\fP can be given multiple times and must have a single path name.
 .
 .\" ----------------------------------------------
 .IP "\fB\-\-das=\fIfnam\fR"
@@ -125,7 +124,7 @@ interpret untagged data as code. Can be helpful to detect code sequences.
 .\" ----------------------------------------------
 .IP "\fB\-\-start=\fInn[,...]\fR"
 list of code start addresses. \fInn\fP is interpreted as octal number.
-Either a single value of a comma-separated list of values can be specified.
+Either a single value or a comma-separated list of values can be specified.
 Each address is used as starting point of code tagging.
 When \fBdasm-11\fP is used without a steering file and no \fB\-\-start\fP
 option is given, no code tagging will be done and the output is simply a
